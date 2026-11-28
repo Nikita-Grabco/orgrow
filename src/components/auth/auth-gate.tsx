@@ -65,9 +65,13 @@ function MissingConfiguration() {
  */
 export function AuthGate() {
   const { status, configured } = useAuth();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const navigate = useNavigate();
-  const onAccessPage = pathname === ACCESS_PATH;
+  // La ruta que se está pintando de verdad (no solo la URL): al redirigir a /acceso la URL
+  // cambia antes que las rutas activas, y renderizar <Outlet /> en ese instante pintaría la
+  // ruta privada anterior sin PlannerProvider (pantalla en blanco).
+  const onAccessPage = useRouterState({
+    select: (state) => state.matches.some((match) => match.pathname === ACCESS_PATH),
+  });
 
   useEffect(() => {
     if (!configured || status === "loading") return;
