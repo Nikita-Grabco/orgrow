@@ -1,4 +1,4 @@
-import { CATEGORY_IDS } from "@/config/categories";
+import { CATEGORY_IDS, readCustomCategory } from "@/config/categories";
 import { isValidISODate, toISODate } from "@/lib/dates";
 import { normalizeMilestones } from "@/lib/goals";
 import { createId } from "@/lib/planner";
@@ -27,6 +27,7 @@ function normalize(value: unknown, now: number): Goal | null {
     id: typeof raw["id"] === "string" && raw["id"] ? raw["id"] : createId("g"),
     title,
     category,
+    customCategory: readCustomCategory(raw["customCategory"]),
     dueDate: isValidISODate(raw["dueDate"]) ? raw["dueDate"] : null,
     startDate: isValidISODate(raw["startDate"]) ? raw["startDate"] : toISODate(new Date(now)),
     achievedAt: typeof raw["achievedAt"] === "number" ? raw["achievedAt"] : null,

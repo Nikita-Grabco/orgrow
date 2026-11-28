@@ -1,4 +1,4 @@
-import { CATEGORY_IDS } from "@/config/categories";
+import { CATEGORY_IDS, readCustomCategory } from "@/config/categories";
 import { createSampleHabits } from "@/data/sample-data";
 import { isValidISODate } from "@/lib/dates";
 import { createId } from "@/lib/planner";
@@ -77,6 +77,7 @@ function normalizeHabit(value: unknown, now: number): Habit | null {
     unit: kind === "count" ? unit : undefined,
     frequency: readFrequency(raw["frequency"]),
     category,
+    customCategory: readCustomCategory(raw["customCategory"]),
     archived: raw["archived"] === true,
     createdAt: typeof raw["createdAt"] === "number" ? raw["createdAt"] : now,
     updatedAt: typeof raw["updatedAt"] === "number" ? raw["updatedAt"] : now,

@@ -1,0 +1,78 @@
+import { useState } from "react";
+
+import { Chip } from "@/components/common/chip";
+import { Input } from "@/components/ui/input";
+import { CATEGORIES, CATEGORY_IDS, MAX_CUSTOM_CATEGORY } from "@/config/categories";
+import { cn } from "@/lib/utils";
+import type { CategoryId } from "@/types/planner";
+
+/** Color que usa una categoría escrita a mano (el de "Personal"). */
+export const CUSTOM_CATEGORY_COLOR: CategoryId = "personal";
+
+export interface CategoryValue {
+  category: CategoryId;
+  /** Texto libre; vacío o `undefined` = se usa una de las categorías fijas. */
+  customCategory: string | undefined;
+}
+
+interface CategoryPickerProps {
+  value: CategoryValue;
+  onChange: (next: CategoryValue) => void;
+}
+
+/** Las categorías de siempre más "Otro", que deja escribir la que quieras (deporte, estudios…). */
+export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
+  // `other` es el modo "Otro"; sigue activo mientras se escribe aunque el texto esté vacío.
+  const [other, setOther] = useState(value.customCategory !== undefined);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {CATEGORY_IDS.map((id) => (
+          <Chip
+            key={id}
+            selected={!other && value.category === id}
+            onClick={() => {
+              setOther(false);
+              onChange({ category: id, customCategory: undefined });
+            }}
+          >
+            <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
+            {CATEGORIES[id].label}
+          </Chip>
+        ))}
+        <Chip
+          selected={other}
+          onClick={() => {
+            setOther(true);
+            onChange({
+              category: CUSTOM_CATEGORY_COLOR,
+              customCategory: value.customCategory ?? "",
+            });
+          }}
+        >
+          Otro
+        </Chip>
+      </div>
+
+      {other && (
+        <Input
+          autoFocus
+          value={value.customCategory ?? ""}
+          onChange={(event) =>
+            onChange({ category: CUSTOM_CATEGORY_COLOR, customCategory: event.target.value })
+          }
+          placeholder="Escribe la categoría (deporte, estudios…)"
+          aria-label="Categoría personalizada"
+          maxLength={MAX_CUSTOM_CATEGORY}
+          className="h-10 rounded-xl"
+        />
+      )}
+    </div>
+  );
+}
+
+/** Texto limpio para guardar; `undefined` si no hay (se vuelve a la categoría fija). */
+export function cleanCustomCategory(value: string | undefined): string | undefined {
+  return value?.trim() || undefined;
+}

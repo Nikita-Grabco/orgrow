@@ -152,9 +152,12 @@ export function splitGoals(goals: Goal[]): { active: Goal[]; achieved: Goal[] } 
 }
 
 export function applyGoalPatch(goal: Goal, patch: GoalPatch): Goal {
-  return {
+  const { customCategory, ...rest } = patch;
+  const next: Goal = {
     ...goal,
-    ...Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)),
+    ...Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined)),
     updatedAt: Date.now(),
   };
+  if (customCategory !== undefined) next.customCategory = customCategory ?? undefined;
+  return next;
 }

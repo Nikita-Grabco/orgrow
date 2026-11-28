@@ -100,6 +100,8 @@ export interface HabitRow {
   frequency_days: number[] | null;
   frequency_times: number | null;
   category: CategoryId;
+  /** Ausente si `docs/supabase-custom-category.sql` aún no está aplicado. */
+  custom_category?: string | null;
   archived: boolean;
   created_at: string;
   updated_at: string;
@@ -116,6 +118,7 @@ export interface GoalRow {
   id: string;
   title: string;
   category: CategoryId;
+  custom_category?: string | null;
   due_date: string | null;
   start_date: string;
   achieved_at: string | null;
@@ -341,6 +344,7 @@ export function habitFromRow(row: HabitRow): Habit {
     unit: row.unit ?? undefined,
     frequency: frequencyFromRow(row),
     category: row.category,
+    customCategory: row.custom_category || undefined,
     archived: row.archived,
     createdAt: millisFromDb(row.created_at),
     updatedAt: millisFromDb(row.updated_at),
@@ -356,6 +360,7 @@ export function habitToInsert(input: NewHabitInput, id?: string) {
     step: input.step,
     unit: input.kind === "count" ? (input.unit ?? null) : null,
     category: input.category,
+    custom_category: input.customCategory,
     ...frequencyToDb(input.frequency),
   });
 }
@@ -368,6 +373,7 @@ export function habitToUpdate(patch: HabitPatch) {
     step: patch.step,
     unit: patch.unit,
     category: patch.category,
+    custom_category: patch.customCategory,
     archived: patch.archived,
     ...(patch.frequency ? frequencyToDb(patch.frequency) : {}),
   });
@@ -443,6 +449,7 @@ export function goalFromRow(row: GoalRow): Goal {
     id: row.id,
     title: row.title,
     category: row.category,
+    customCategory: row.custom_category || undefined,
     dueDate: row.due_date,
     startDate: row.start_date,
     achievedAt: row.achieved_at ? millisFromDb(row.achieved_at) : null,
@@ -457,6 +464,7 @@ export function goalToInsert(input: NewGoalInput & { startDate?: string }, id?: 
     id,
     title: input.title,
     category: input.category,
+    custom_category: input.customCategory,
     due_date: input.dueDate,
     start_date: input.startDate,
     milestones: input.milestones,
@@ -467,6 +475,7 @@ export function goalToUpdate(patch: GoalPatch) {
   return defined({
     title: patch.title,
     category: patch.category,
+    custom_category: patch.customCategory,
     due_date: patch.dueDate,
     achieved_at:
       patch.achievedAt === undefined

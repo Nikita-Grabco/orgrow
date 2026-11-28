@@ -125,6 +125,8 @@ export interface Habit {
   unit?: string | undefined;
   frequency: HabitFrequency;
   category: CategoryId;
+  /** Free-text category chosen by the user; replaces the label of `category`, which keeps the colour. */
+  customCategory?: string | undefined;
   archived: boolean;
   createdAt: number;
   updatedAt: number;
@@ -144,7 +146,7 @@ export interface HabitLog {
 
 export type NewHabitInput = Pick<
   Habit,
-  "name" | "kind" | "target" | "step" | "unit" | "frequency" | "category"
+  "name" | "kind" | "target" | "step" | "unit" | "frequency" | "category" | "customCategory"
 >;
 
 export type HabitPatch = Partial<
@@ -152,6 +154,8 @@ export type HabitPatch = Partial<
 > & {
   /** `null` clears the unit; `undefined` leaves it untouched. */
   unit?: string | null | undefined;
+  /** `null` clears the custom category; `undefined` leaves it untouched. */
+  customCategory?: string | null | undefined;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -213,6 +217,8 @@ export interface Goal {
   id: string;
   title: string;
   category: CategoryId;
+  /** Free-text category chosen by the user; replaces the label of `category`, which keeps the colour. */
+  customCategory?: string | undefined;
   /** Local calendar date "YYYY-MM-DD", or `null` for no deadline. */
   dueDate: string | null;
   /** Local calendar date the goal started; habit milestones count days from here. */
@@ -224,8 +230,14 @@ export interface Goal {
   updatedAt: number;
 }
 
-export type NewGoalInput = Pick<Goal, "title" | "category" | "dueDate" | "milestones">;
+export type NewGoalInput = Pick<
+  Goal,
+  "title" | "category" | "customCategory" | "dueDate" | "milestones"
+>;
 
 export type GoalPatch = Partial<
   Pick<Goal, "title" | "category" | "dueDate" | "milestones" | "achievedAt">
->;
+> & {
+  /** `null` clears the custom category; `undefined` leaves it untouched. */
+  customCategory?: string | null | undefined;
+};

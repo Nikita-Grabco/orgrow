@@ -1,4 +1,4 @@
-import { CATEGORY_IDS, NOTE_KIND_IDS, PRIORITY_IDS } from "@/config/categories";
+import { CATEGORY_IDS, NOTE_KIND_IDS, PRIORITY_IDS, readCustomCategory } from "@/config/categories";
 import { SPECIAL_DATE_KIND_IDS } from "@/config/special-dates";
 import { isValidISODate } from "@/lib/dates";
 import { normalizeMilestones } from "@/lib/goals";
@@ -230,6 +230,7 @@ function readGoal(raw: unknown, now: number): Goal | null {
     id,
     title,
     category,
+    customCategory: readCustomCategory(raw["customCategory"]),
     dueDate: isValidISODate(raw["dueDate"]) ? raw["dueDate"] : null,
     startDate: isValidISODate(raw["startDate"])
       ? raw["startDate"]
@@ -295,6 +296,7 @@ function readHabit(raw: unknown, now: number): Habit | null {
     ...(unit ? { unit } : {}),
     frequency,
     category,
+    customCategory: readCustomCategory(raw["customCategory"]),
     archived: raw["archived"] === true,
     createdAt,
     updatedAt: millis(raw["updatedAt"], createdAt),

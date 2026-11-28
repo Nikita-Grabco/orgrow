@@ -541,9 +541,10 @@ export function PlannerProvider({
       const habit = habits.find((item) => item.id === id);
       if (!habit) return;
 
-      const { unit, ...rest } = patch;
+      const { unit, customCategory, ...rest } = patch;
       const updated: Habit = { ...habit, ...rest, updatedAt: Date.now() };
       if (unit !== undefined) updated.unit = unit ?? undefined;
+      if (customCategory !== undefined) updated.customCategory = customCategory ?? undefined;
       if (updated.kind !== "count") updated.unit = undefined;
       if (updated.kind === "check") {
         updated.target = 1;

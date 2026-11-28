@@ -2,7 +2,11 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Chip } from "@/components/common/chip";
+import {
+  CategoryPicker,
+  cleanCustomCategory,
+  type CategoryValue,
+} from "@/components/common/category-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,18 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { CATEGORIES, CATEGORY_IDS } from "@/config/categories";
 import { MAX_MILESTONE_DAYS, MAX_MILESTONES, newMilestone } from "@/lib/goals";
 import { usePlanner } from "@/store/planner-store";
-import type {
-  CategoryId,
-  Goal,
-  Habit,
-  Milestone,
-  MilestoneLink,
-  NewGoalInput,
-  Task,
-} from "@/types/planner";
+import type { Goal, Habit, Milestone, MilestoneLink, NewGoalInput, Task } from "@/types/planner";
 
 type LinkKind = "none" | "task" | "habit";
 
@@ -189,7 +184,10 @@ function GoalForm({ mode, goal, onSubmit, onDelete }: FormProps) {
   const activeHabits = habits.filter((habit) => !habit.archived);
 
   const [title, setTitle] = useState(goal?.title ?? "");
-  const [category, setCategory] = useState<CategoryId>(goal?.category ?? "personal");
+  const [category, setCategory] = useState<CategoryValue>({
+    category: goal?.category ?? "personal",
+    customCategory: goal?.customCategory,
+  });
   const [dueDate, setDueDate] = useState(goal?.dueDate ?? "");
   const [milestones, setMilestones] = useState<Milestone[]>(goal?.milestones ?? []);
 
@@ -209,7 +207,8 @@ function GoalForm({ mode, goal, onSubmit, onDelete }: FormProps) {
     if (!cleanTitle) return;
     onSubmit({
       title: cleanTitle,
-      category,
+      category: category.category,
+      customCategory: cleanCustomCategory(category.customCategory),
       dueDate: dueDate || null,
       milestones: milestones
         .map((m) => ({ ...m, title: m.title.trim() }))
@@ -230,14 +229,7 @@ function GoalForm({ mode, goal, onSubmit, onDelete }: FormProps) {
       />
 
       <Field label="Categoría">
-        <div className="flex flex-wrap gap-2">
-          {CATEGORY_IDS.map((id) => (
-            <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
-              <span className={`size-2 rounded-full ${CATEGORIES[id].dot}`} />
-              {CATEGORIES[id].label}
-            </Chip>
-          ))}
-        </div>
+        <CategoryPicker value={category} onChange={setCategory} />
       </Field>
 
       <Field label="Fecha límite (opcional)">
@@ -309,7 +301,7 @@ export function GoalDialog() {
 
   function handleSubmit(input: NewGoalInput) {
     if (mode === "edit" && editing) {
-      editGoal(editing.id, input);
+      editGoal(editing.id, { ...input, customCategory: input.customCategory ?? null });
       toast.success("Objetivo actualizado", { description: input.title });
     } else {
       addGoal(input);

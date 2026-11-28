@@ -287,6 +287,7 @@ export function createSupabaseHabitsRepository(client: SupabaseClient): HabitsRe
             unit: habit.unit ?? null,
             frequency: habit.frequency,
             category: habit.category,
+            customCategory: habit.customCategory ?? null,
             archived: habit.archived,
           }),
         )
@@ -412,6 +413,7 @@ export function createSupabaseGoalsRepository(client: SupabaseClient): GoalsRepo
           goalToUpdate({
             title: goal.title,
             category: goal.category,
+            customCategory: goal.customCategory ?? null,
             dueDate: goal.dueDate,
             achievedAt: goal.achievedAt,
             milestones: goal.milestones,

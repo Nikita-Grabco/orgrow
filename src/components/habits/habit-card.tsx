@@ -46,6 +46,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
             <h2 className="truncate text-base font-bold text-foreground">{habit.name}</h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
+            {habit.customCategory && `${habit.customCategory} · `}
             {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} esta semana
             {offPlan && " · hoy no toca"}
           </p>

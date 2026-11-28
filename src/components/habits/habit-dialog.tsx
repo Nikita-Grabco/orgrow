@@ -1,6 +1,11 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import {
+  CategoryPicker,
+  cleanCustomCategory,
+  type CategoryValue,
+} from "@/components/common/category-picker";
 import { Chip } from "@/components/common/chip";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,11 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { CATEGORIES, CATEGORY_IDS } from "@/config/categories";
 import { WEEKDAY_INITIALS } from "@/lib/dates";
-import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
-import type { CategoryId, Habit, HabitKind, NewHabitInput } from "@/types/planner";
+import type { Habit, HabitKind, NewHabitInput } from "@/types/planner";
 
 type FrequencyMode = "daily" | "weekdays" | "weekly";
 
@@ -80,7 +83,10 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
   const [times, setTimes] = useState(
     habit?.frequency.type === "weekly" ? habit.frequency.times : 3,
   );
-  const [category, setCategory] = useState<CategoryId>(habit?.category ?? "salud");
+  const [category, setCategory] = useState<CategoryValue>({
+    category: habit?.category ?? "salud",
+    customCategory: habit?.customCategory,
+  });
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   function changeKind(next: HabitKind) {
@@ -127,7 +133,8 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
           : frequencyMode === "weekdays"
             ? { type: "weekdays", days: [...days].sort((a, b) => a - b) }
             : { type: "weekly", times },
-      category,
+      category: category.category,
+      customCategory: cleanCustomCategory(category.customCategory),
     });
   }
 
@@ -271,14 +278,7 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
       </Field>
 
       <Field label="Categoría">
-        <div className="flex flex-wrap gap-2">
-          {CATEGORY_IDS.map((id) => (
-            <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
-              <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
-              {CATEGORIES[id].label}
-            </Chip>
-          ))}
-        </div>
+        <CategoryPicker value={category} onChange={setCategory} />
       </Field>
 
       <DialogFooter className="gap-2 pt-2 sm:justify-between sm:gap-2">
@@ -314,7 +314,11 @@ export function HabitDialog() {
 
   function handleSubmit(input: NewHabitInput) {
     if (mode === "edit" && editing) {
-      editHabit(editing.id, { ...input, unit: input.unit ?? null });
+      editHabit(editing.id, {
+        ...input,
+        unit: input.unit ?? null,
+        customCategory: input.customCategory ?? null,
+      });
       toast.success("Hábito actualizado", { description: input.name });
     } else {
       addHabit(input);

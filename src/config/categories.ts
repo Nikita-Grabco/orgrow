@@ -39,6 +39,24 @@ export const CATEGORIES: Record<
 
 export const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[];
 
+/** Longitud máxima de una categoría escrita a mano. */
+export const MAX_CUSTOM_CATEGORY = 30;
+
+/** Valida una categoría escrita a mano leída de almacenamiento o de una copia. */
+export function readCustomCategory(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const clean = value.trim().slice(0, MAX_CUSTOM_CATEGORY);
+  return clean || undefined;
+}
+
+/** Etiqueta a mostrar: la escrita a mano si existe; si no, la de la categoría fija. */
+export function categoryLabel(item: {
+  category: CategoryId;
+  customCategory?: string | undefined;
+}): string {
+  return item.customCategory?.trim() || CATEGORIES[item.category].label;
+}
+
 export const PRIORITIES: Record<Priority, { label: string; dot: string }> = {
   alta: { label: "Alta", dot: "bg-priority-high" },
   media: { label: "Media", dot: "bg-priority-medium" },
