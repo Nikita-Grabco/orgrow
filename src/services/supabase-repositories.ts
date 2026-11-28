@@ -85,7 +85,7 @@ interface Failure {
 }
 
 /** Los repositorios lanzan siempre un `Error`; el store lo muestra y recarga. */
-function fail(error: Failure): never {
+export function fail(error: Failure): never {
   throw error instanceof Error ? error : new Error(error.message);
 }
 
@@ -95,7 +95,7 @@ interface OrderBy {
 }
 
 /** Lee la tabla completa, paginando, con un orden estable (el último criterio es el id). */
-async function fetchAll<Row>(
+export async function fetchAll<Row>(
   client: SupabaseClient,
   table: string,
   order: OrderBy[],
@@ -118,7 +118,7 @@ async function fetchAll<Row>(
 }
 
 /** Borra por id. No falla si la fila ya no existe: el resultado deseado ya se da. */
-async function removeById(client: SupabaseClient, table: string, id: string): Promise<void> {
+export async function removeById(client: SupabaseClient, table: string, id: string): Promise<void> {
   const { error } = await client.from(table).delete().eq("id", id);
   if (error) fail(error);
 }

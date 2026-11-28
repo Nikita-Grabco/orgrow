@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccesoRouteImport } from './routes/acceso'
 import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as AjustesRouteImport } from './routes/ajustes'
+import { Route as DineroRouteImport } from './routes/dinero'
 import { Route as HabitosRouteImport } from './routes/habitos'
 import { Route as NotasRouteImport } from './routes/notas'
 import { Route as ProductividadRouteImport } from './routes/productividad'
@@ -36,6 +37,11 @@ const AgendaRoute = AgendaRouteImport.update({
 const AjustesRoute = AjustesRouteImport.update({
   id: '/ajustes',
   path: '/ajustes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DineroRoute = DineroRouteImport.update({
+  id: '/dinero',
+  path: '/dinero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HabitosRoute = HabitosRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/acceso': typeof AccesoRoute
   '/agenda': typeof AgendaRoute
   '/ajustes': typeof AjustesRoute
+  '/dinero': typeof DineroRoute
   '/habitos': typeof HabitosRoute
   '/notas': typeof NotasRoute
   '/productividad': typeof ProductividadRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/acceso': typeof AccesoRoute
   '/agenda': typeof AgendaRoute
   '/ajustes': typeof AjustesRoute
+  '/dinero': typeof DineroRoute
   '/habitos': typeof HabitosRoute
   '/notas': typeof NotasRoute
   '/productividad': typeof ProductividadRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/acceso': typeof AccesoRoute
   '/agenda': typeof AgendaRoute
   '/ajustes': typeof AjustesRoute
+  '/dinero': typeof DineroRoute
   '/habitos': typeof HabitosRoute
   '/notas': typeof NotasRoute
   '/productividad': typeof ProductividadRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/acceso'
     | '/agenda'
     | '/ajustes'
+    | '/dinero'
     | '/habitos'
     | '/notas'
     | '/productividad'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/acceso'
     | '/agenda'
     | '/ajustes'
+    | '/dinero'
     | '/habitos'
     | '/notas'
     | '/productividad'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/acceso'
     | '/agenda'
     | '/ajustes'
+    | '/dinero'
     | '/habitos'
     | '/notas'
     | '/productividad'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   AccesoRoute: typeof AccesoRoute
   AgendaRoute: typeof AgendaRoute
   AjustesRoute: typeof AjustesRoute
+  DineroRoute: typeof DineroRoute
   HabitosRoute: typeof HabitosRoute
   NotasRoute: typeof NotasRoute
   ProductividadRoute: typeof ProductividadRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/ajustes'
       fullPath: '/ajustes'
       preLoaderRoute: typeof AjustesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dinero': {
+      id: '/dinero'
+      path: '/dinero'
+      fullPath: '/dinero'
+      preLoaderRoute: typeof DineroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/habitos': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccesoRoute: AccesoRoute,
   AgendaRoute: AgendaRoute,
   AjustesRoute: AjustesRoute,
+  DineroRoute: DineroRoute,
   HabitosRoute: HabitosRoute,
   NotasRoute: NotasRoute,
   ProductividadRoute: ProductividadRoute,

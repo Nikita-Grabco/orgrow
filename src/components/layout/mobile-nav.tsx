@@ -11,17 +11,17 @@ function MobileNavLink({ item }: { item: NavItem }) {
     <Link
       to={item.to}
       activeOptions={{ exact: item.exact ?? false }}
-      className="group flex flex-col items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
+      className="group flex flex-col min-w-0 items-center gap-1 py-2 text-[10px] font-semibold sm:text-[11px] text-muted-foreground transition-colors data-[status=active]:text-primary"
     >
       <span className="grid h-7 w-12 place-items-center rounded-full transition-colors group-data-[status=active]:bg-primary-soft">
         <item.icon className="size-5" strokeWidth={1.9} />
       </span>
-      {t(item.label)}
+      <span className="max-w-full truncate px-0.5">{t(item.mobileLabel ?? item.label)}</span>
     </Link>
   );
 }
 
-/** Barra inferior del móvil: las cinco secciones a partes iguales y el botón + flotando encima. */
+/** Barra inferior del móvil: las seis secciones a partes iguales y el botón + flotando encima. */
 export function MobileNav() {
   return (
     <>
@@ -29,7 +29,7 @@ export function MobileNav() {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-safe backdrop-blur-xl md:hidden"
         aria-label={t("Principal")}
       >
-        <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-center px-2">
+        <div className="mx-auto grid h-[68px] max-w-md grid-cols-6 items-center px-2">
           {NAV_ITEMS.map((item) => (
             <MobileNavLink key={item.to} item={item} />
           ))}
