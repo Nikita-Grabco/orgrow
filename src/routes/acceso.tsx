@@ -7,6 +7,7 @@ import { Brand } from "@/components/layout/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/lib/i18n";
 import { useAuth } from "@/store/auth-store";
 
 export const Route = createFileRoute("/acceso")({
@@ -31,12 +32,14 @@ function AccessPage() {
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   function switchMode(next: Mode) {
     setMode(next);
+    setConfirmPassword("");
     setError(null);
     setNotice(null);
   }
@@ -48,6 +51,10 @@ function AccessPage() {
     const cleanEmail = email.trim();
     if (!cleanEmail || !password) return;
     if (mode === "signup" && !nickname.trim()) return;
+    if (mode === "signup" && password !== confirmPassword) {
+      setError(t("Las contraseñas no coinciden."));
+      return;
+    }
 
     setPending(true);
     setError(null);
@@ -66,7 +73,7 @@ function AccessPage() {
         );
         if (signUpError) setError(signUpError);
         else if (needsConfirmation) {
-          setNotice("Cuenta creada. Revisa tu correo y confirma el enlace para poder entrar.");
+          setNotice(t("Cuenta creada. Revisa tu correo y confirma el enlace para poder entrar."));
           setMode("signin");
         }
       }
@@ -81,29 +88,29 @@ function AccessPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="sr-only">Acceso a Orgrow</h1>
+          <h1 className="sr-only">{t("Acceso a Orgrow")}</h1>
           <Brand link={false} />
           <p className="text-sm text-muted-foreground">
             {isSignup
-              ? "Crea tu cuenta para empezar a organizar tu día."
-              : "Entra para ver tus tareas y tus notas."}
+              ? t("Crea tu cuenta para empezar a organizar tu día.")
+              : t("Entra para ver tus tareas y tus notas.")}
           </p>
         </div>
 
         <div className="surface space-y-5 p-6">
           <div className="flex gap-2">
             <Chip selected={!isSignup} onClick={() => switchMode("signin")}>
-              Entrar
+              {t("Entrar")}
             </Chip>
             <Chip selected={isSignup} onClick={() => switchMode("signup")}>
-              Crear cuenta
+              {t("Crear cuenta")}
             </Chip>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
               <div className="space-y-2">
-                <Label htmlFor="nickname">¿Cómo te llamas?</Label>
+                <Label htmlFor="nickname">{t("¿Cómo te llamas?")}</Label>
                 <Input
                   id="nickname"
                   type="text"
@@ -113,7 +120,7 @@ function AccessPage() {
                   maxLength={40}
                   value={nickname}
                   onChange={(event) => setNickname(event.target.value)}
-                  placeholder="Tu nombre, el que verás en la app"
+                  placeholder={t("Tu nombre, el que verás en la app")}
                   className="h-11 rounded-xl"
                 />
               </div>
@@ -132,13 +139,13 @@ function AccessPage() {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="tucorreo@ejemplo.com"
+                placeholder={t("tucorreo@ejemplo.com")}
                 className="h-11 rounded-xl"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Contraseña</Label>
+              <Label htmlFor="password">{t("Contraseña")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -148,10 +155,34 @@ function AccessPage() {
                 minLength={6}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder={isSignup ? "Al menos 6 caracteres" : "Tu contraseña"}
+                placeholder={isSignup ? t("Al menos 6 caracteres") : t("Tu contraseña")}
                 className="h-11 rounded-xl"
               />
             </div>
+
+            {isSignup && (
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">{t("Repite la contraseña")}</Label>
+                <Input
+                  id="confirm-password"
+                  type="password"
+                  name="confirm-password"
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder={t("Escríbela otra vez")}
+                  aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
+                  className="h-11 rounded-xl"
+                />
+                {confirmPassword.length > 0 && confirmPassword !== password && (
+                  <p className="text-xs font-medium text-destructive">
+                    {t("Las contraseñas no coinciden.")}
+                  </p>
+                )}
+              </div>
+            )}
 
             {error && (
               <p
@@ -173,16 +204,21 @@ function AccessPage() {
             <Button
               type="submit"
               className="h-11 w-full"
-              disabled={pending || !email.trim() || !password || (isSignup && !nickname.trim())}
+              disabled={
+                pending ||
+                !email.trim() ||
+                !password ||
+                (isSignup && (!nickname.trim() || password !== confirmPassword))
+              }
             >
               {pending ? <Loader2 className="animate-spin" /> : <LogIn />}
-              {isSignup ? "Crear cuenta" : "Entrar"}
+              {isSignup ? t("Crear cuenta") : t("Entrar")}
             </Button>
           </form>
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          Tus datos solo son visibles para ti.
+          {t("Tus datos solo son visibles para ti.")}
         </p>
       </div>
     </div>

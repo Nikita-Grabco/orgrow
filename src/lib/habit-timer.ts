@@ -3,15 +3,18 @@ import { roundValue } from "@/lib/habits";
 import type { Habit } from "@/types/planner";
 
 /**
- * Cronómetro de hábitos de tiempo. Solo se guarda la hora de inicio de cada
- * cronómetro (por dispositivo, en localStorage): el tiempo transcurrido se
- * calcula con el reloj, así que sigue contando aunque se cierre la app y se
- * completa al volver a abrirla.
+ * Cronómetro de hábitos de tiempo, por dispositivo (localStorage). Se guarda el
+ * tiempo ya acumulado y, si está en marcha, la hora del último arranque: el
+ * transcurrido se calcula con el reloj, así que sigue contando aunque se cierre
+ * la app. Pausar congela lo acumulado y reanudar sigue desde ahí; el tiempo se
+ * suma al registro del día solo al terminar.
  */
 
 export interface RunningTimer {
-  /** Epoch millis del inicio. */
-  startedAt: number;
+  /** Epoch millis del último arranque; `null` mientras está en pausa. */
+  startedAt: number | null;
+  /** Milisegundos ya contados antes del último arranque. */
+  accumulated: number;
   /** Día del hábito al que se suma el tiempo, "YYYY-MM-DD". */
   date: string;
 }
@@ -34,11 +37,26 @@ export function isTimedHabit(habit: Habit): boolean {
   return secondsPerUnit(habit) !== null;
 }
 
-/** Unidades del hábito (min u h) que han pasado entre dos instantes. */
-export function elapsedUnits(habit: Habit, startedAt: number, now: number): number {
+/** Milisegundos a unidades del hábito (min u h). */
+export function unitsFromMs(habit: Habit, milliseconds: number): number {
   const perUnit = secondsPerUnit(habit);
   if (perUnit === null) return 0;
-  return Math.max(0, now - startedAt) / 1000 / perUnit;
+  return Math.max(0, milliseconds) / 1000 / perUnit;
+}
+
+/** Unidades del hábito (min u h) que han pasado entre dos instantes. */
+export function elapsedUnits(habit: Habit, startedAt: number, now: number): number {
+  return unitsFromMs(habit, now - startedAt);
+}
+
+export function isPaused(timer: RunningTimer): boolean {
+  return timer.startedAt === null;
+}
+
+/** Tiempo total contado por un cronómetro: lo acumulado más el tramo en marcha. */
+export function timerElapsedMs(timer: RunningTimer, now: number): number {
+  const running = timer.startedAt === null ? 0 : Math.max(0, now - timer.startedAt);
+  return timer.accumulated + running;
 }
 
 /** Valor del día tras sumar el cronómetro, sin pasar de la meta. */
@@ -68,10 +86,19 @@ export function parseTimers(raw: string | null): TimerMap {
     const result: TimerMap = {};
     for (const [habitId, value] of Object.entries(data)) {
       if (typeof value !== "object" || value === null) continue;
-      const { startedAt, date } = value as Record<string, unknown>;
-      if (typeof startedAt === "number" && Number.isFinite(startedAt) && typeof date === "string") {
-        result[habitId] = { startedAt, date };
-      }
+      const { startedAt, accumulated, date } = value as Record<string, unknown>;
+      if (typeof date !== "string") continue;
+      const paused = startedAt === null;
+      if (!paused && !(typeof startedAt === "number" && Number.isFinite(startedAt))) continue;
+      const saved =
+        typeof accumulated === "number" && Number.isFinite(accumulated) && accumulated > 0
+          ? accumulated
+          : 0;
+      result[habitId] = {
+        startedAt: paused ? null : (startedAt as number),
+        accumulated: saved,
+        date,
+      };
     }
     return result;
   } catch {
@@ -136,7 +163,27 @@ export function getServerTimers(): TimerMap {
 
 export function startTimer(habitId: string, now: Date): void {
   if (timers[habitId]) return;
-  persist({ ...timers, [habitId]: { startedAt: now.getTime(), date: toISODate(now) } });
+  persist({
+    ...timers,
+    [habitId]: { startedAt: now.getTime(), accumulated: 0, date: toISODate(now) },
+  });
+}
+
+/** Congela el tiempo contado hasta ahora. */
+export function pauseTimer(habitId: string, now: Date): void {
+  const timer = timers[habitId];
+  if (!timer || timer.startedAt === null) return;
+  persist({
+    ...timers,
+    [habitId]: { ...timer, startedAt: null, accumulated: timerElapsedMs(timer, now.getTime()) },
+  });
+}
+
+/** Sigue desde donde se pausó. */
+export function resumeTimer(habitId: string, now: Date): void {
+  const timer = timers[habitId];
+  if (!timer || timer.startedAt !== null) return;
+  persist({ ...timers, [habitId]: { ...timer, startedAt: now.getTime() } });
 }
 
 /** Quita el cronómetro y devuelve lo que llevaba, o `null` si no estaba en marcha. */

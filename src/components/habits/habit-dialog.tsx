@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { WEEKDAY_INITIALS } from "@/lib/dates";
+import { weekdayInitials } from "@/lib/dates";
 import { usePlanner } from "@/store/planner-store";
 import type { Habit, HabitKind, NewHabitInput } from "@/types/planner";
 
@@ -233,7 +233,7 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
 
         {frequencyMode === "weekdays" && (
           <div className="flex gap-1.5 pt-1" role="group" aria-label="Días de la semana">
-            {WEEKDAY_INITIALS.map((initial, day) => (
+            {weekdayInitials().map((initial, day) => (
               <Chip
                 key={initial + day}
                 selected={days.includes(day)}

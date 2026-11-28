@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
+
 export function EmptyState({
   icon,
   title,
@@ -14,8 +16,10 @@ export function EmptyState({
       <div className="mb-3 grid size-11 place-items-center rounded-full bg-primary-soft text-primary [&_svg]:size-5">
         {icon}
       </div>
-      <p className="text-sm font-semibold text-foreground">{title}</p>
-      {description && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{description}</p>}
+      <p className="text-sm font-semibold text-foreground">{t(title)}</p>
+      {description && (
+        <p className="mt-1 max-w-xs text-xs text-muted-foreground">{t(description)}</p>
+      )}
     </div>
   );
 }

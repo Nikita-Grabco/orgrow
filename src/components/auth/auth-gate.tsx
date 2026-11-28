@@ -13,6 +13,8 @@ import {
   importPlannerData,
 } from "@/services/supabase-repositories";
 import { PlannerProvider } from "@/store/planner-store";
+import { useLanguage } from "@/hooks/use-language";
+import { loadStoredLanguage, t } from "@/lib/i18n";
 import { useAuth } from "@/store/auth-store";
 
 export const ACCESS_PATH = "/acceso";
@@ -31,7 +33,7 @@ function AuthSplash() {
     <CenteredScreen>
       <Brand link={false} />
       <p className="animate-pulse text-sm font-medium text-muted-foreground" role="status">
-        Cargando tu día…
+        {t("Cargando tu día…")}
       </p>
     </CenteredScreen>
   );
@@ -66,6 +68,13 @@ function MissingConfiguration() {
 export function AuthGate() {
   const { status, configured } = useAuth();
   const navigate = useNavigate();
+  const language = useLanguage();
+
+  // El idioma guardado se aplica tras la hidratación; al cambiarlo, la pantalla se vuelve a montar
+  // (`key`) para que todos los textos se repinten, sin tocar los datos del usuario.
+  useEffect(() => {
+    loadStoredLanguage();
+  }, []);
   // La ruta que se está pintando de verdad (no solo la URL): al redirigir a /acceso la URL
   // cambia antes que las rutas activas, y renderizar <Outlet /> en ese instante pintaría la
   // ruta privada anterior sin PlannerProvider (pantalla en blanco).
@@ -85,7 +94,7 @@ export function AuthGate() {
 
   if (!configured) return <MissingConfiguration />;
 
-  if (onAccessPage) return <Outlet />;
+  if (onAccessPage) return <Outlet key={language} />;
 
   if (status !== "authenticated") return <AuthSplash />;
 
@@ -98,6 +107,7 @@ export function AuthGate() {
  */
 function AuthenticatedApp() {
   const { user } = useAuth();
+  const language = useLanguage();
   const userId = user?.id ?? null;
 
   // Datos en Supabase, con copia en el dispositivo y cola de cambios para cuando no hay red.
@@ -145,7 +155,7 @@ function AuthenticatedApp() {
       beforeLoad={importLocalData}
       syncOnFocus
     >
-      <AppShell>
+      <AppShell key={language}>
         <Outlet />
       </AppShell>
     </PlannerProvider>

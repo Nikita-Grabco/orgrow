@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
+
 /** Bloque con título para la página de ajustes. */
 export function SettingsSection({
   title,
@@ -21,8 +23,8 @@ export function SettingsSection({
       }
     >
       <div>
-        <h2 className="font-display text-xl font-semibold text-foreground">{title}</h2>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h2 className="font-display text-xl font-semibold text-foreground">{t(title)}</h2>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{t(description)}</p>}
       </div>
       {children}
     </section>

@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Gift } from "lucid
 import { useEffect, useState } from "react";
 
 import { useSwipeNav } from "@/hooks/use-swipe-nav";
+import { t } from "@/lib/i18n";
 
 import { ActivityList } from "@/components/activities/activity-list";
 import { Chip } from "@/components/common/chip";
@@ -19,7 +20,7 @@ import {
   monthLabel,
   shiftISOMonths,
   toISODate,
-  WEEKDAY_INITIALS,
+  weekdayInitials,
 } from "@/lib/dates";
 import { specialDatesOn } from "@/lib/special-dates";
 import { getActivitiesOn, getUpcomingActivities, groupActivitiesByDate } from "@/lib/planner";
@@ -72,7 +73,7 @@ export function CalendarPanel() {
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Mes anterior"
+            aria-label={t("Mes anterior")}
             onClick={() => anchor && setAnchorISO(shiftISOMonths(anchor, -1))}
           >
             <ChevronLeft />
@@ -80,7 +81,7 @@ export function CalendarPanel() {
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Mes siguiente"
+            aria-label={t("Mes siguiente")}
             onClick={() => anchor && setAnchorISO(shiftISOMonths(anchor, 1))}
           >
             <ChevronRight />
@@ -95,13 +96,13 @@ export function CalendarPanel() {
                 setSelectedISO(todayISO);
               }}
             >
-              Hoy
+              {t("Hoy")}
             </Chip>
           )}
         </div>
 
         <div className="grid grid-cols-7 gap-1 pb-1">
-          {WEEKDAY_INITIALS.map((initial) => (
+          {weekdayInitials().map((initial) => (
             <span
               key={initial}
               className="text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
@@ -129,7 +130,7 @@ export function CalendarPanel() {
                 key={dateISO}
                 type="button"
                 onClick={() => setSelectedISO(dateISO)}
-                aria-label={`Ver el día ${dayOfMonth(dateISO)}`}
+                aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
                 aria-pressed={isSelected}
                 className={cn(
                   "flex min-h-14 min-w-0 cursor-pointer flex-col gap-1 rounded-xl border border-border/70 p-1 text-left transition-colors hover:border-primary/40 hover:bg-secondary/50 sm:min-h-24 sm:p-1.5",
@@ -206,7 +207,7 @@ export function CalendarPanel() {
               <CalendarDays />
             </span>
             <span className="truncate">
-              {selected ? (isTodaySelected ? "Hoy y próximas" : longDateLabel(selected)) : " "}
+              {selected ? (isTodaySelected ? t("Hoy y próximas") : longDateLabel(selected)) : " "}
             </span>
           </h2>
           <Link
@@ -236,13 +237,15 @@ export function CalendarPanel() {
 
         {selectedActivities.length === 0 && followingGroups.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {isTodaySelected ? "Sin actividades hoy ni próximas." : "Sin actividades este día."}
+            {isTodaySelected
+              ? t("Sin actividades hoy ni próximas.")
+              : t("Sin actividades este día.")}
           </p>
         ) : (
           <div className="space-y-5">
             {selectedActivities.length > 0 && (
               <div>
-                {isTodaySelected && <p className="eyebrow mb-2.5">Hoy</p>}
+                {isTodaySelected && <p className="eyebrow mb-2.5">{t("Hoy")}</p>}
                 <ActivityList activities={selectedActivities} />
               </div>
             )}

@@ -1,7 +1,7 @@
 import { Gift } from "lucide-react";
 
 import { CATEGORIES } from "@/config/categories";
-import { dayOfMonth, isSameMonthISO, monthGridISO, WEEKDAY_INITIALS } from "@/lib/dates";
+import { dayOfMonth, isSameMonthISO, monthGridISO, weekdayInitials } from "@/lib/dates";
 import { getActivitiesOn } from "@/lib/planner";
 import { specialDatesOn } from "@/lib/special-dates";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export function MonthView({
   return (
     <div className="surface p-2 sm:p-4">
       <div className="grid grid-cols-7 gap-1 pb-2">
-        {WEEKDAY_INITIALS.map((initial) => (
+        {weekdayInitials().map((initial) => (
           <span
             key={initial}
             className="text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"

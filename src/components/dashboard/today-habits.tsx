@@ -18,6 +18,7 @@ import {
   logValue,
   roundValue,
 } from "@/lib/habits";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 
@@ -39,7 +40,7 @@ export function TodayHabits() {
       action={
         planned.length > 0 ? (
           <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-            {doneCount} de {planned.length}
+            {t("{done} de {total}", { done: doneCount, total: planned.length })}
           </span>
         ) : (
           <Link
@@ -47,7 +48,7 @@ export function TodayHabits() {
             search={{ vista: "habitos" }}
             className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
-            Hábitos <ArrowRight className="size-3" />
+            {t("Hábitos")} <ArrowRight className="size-3" />
           </Link>
         )
       }
@@ -72,7 +73,7 @@ export function TodayHabits() {
                     type="button"
                     onClick={() => setHabitValue(habit.id, todayISO, done ? 0 : 1)}
                     aria-pressed={done}
-                    aria-label={`${done ? "Desmarcar" : "Marcar"} ${habit.name}`}
+                    aria-label={`${done ? t("Desmarcar") : t("Marcar")} ${habit.name}`}
                     className={cn(
                       "grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       done ? "border-primary bg-primary text-primary-foreground" : "border-border",
@@ -86,7 +87,7 @@ export function TodayHabits() {
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    aria-label={`Sumar a ${habit.name}`}
+                    aria-label={`${t("Sumar a")} ${habit.name}`}
                     onClick={() =>
                       setHabitValue(habit.id, todayISO, roundValue(value + habit.step))
                     }

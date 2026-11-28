@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface SectionCardProps {
@@ -16,7 +17,7 @@ export function SectionCard({ title, icon, action, children, className }: Sectio
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
           {icon && <span className="text-primary [&_svg]:size-4">{icon}</span>}
-          {title}
+          {typeof title === "string" ? t(title) : title}
         </h2>
         {action}
       </div>

@@ -9,6 +9,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { t } from "@/lib/i18n";
 import { usePlanner } from "@/store/planner-store";
 
 interface AddMenuProps {
@@ -31,34 +32,34 @@ export function AddMenu({ children }: AddMenuProps) {
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent side="bottom" className="rounded-t-3xl pb-safe md:mx-auto md:max-w-md">
         <SheetHeader className="text-left">
-          <SheetTitle>¿Qué quieres añadir?</SheetTitle>
+          <SheetTitle>{t("¿Qué quieres añadir?")}</SheetTitle>
           <SheetDescription className="sr-only">
-            Elige si es una tarea, una actividad, una fecha importante o un objetivo.
+            {t("Elige si es una tarea, una actividad, una fecha importante o un objetivo.")}
           </SheetDescription>
         </SheetHeader>
         <div className="mt-4 grid gap-2">
           <ChoiceButton
             icon={<ListChecks className="size-5" />}
-            title="Tarea"
-            hint="Algo por hacer, con fecha límite y prioridad"
+            title={t("Tarea")}
+            hint={t("Algo por hacer, con fecha límite y prioridad")}
             onClick={() => choose(() => openAddTask())}
           />
           <ChoiceButton
             icon={<CalendarClock className="size-5" />}
-            title="Actividad"
-            hint="Un evento con hora de inicio y fin, o lugar"
+            title={t("Actividad")}
+            hint={t("Un evento con hora de inicio y fin, o lugar")}
             onClick={() => choose(() => openAddActivity())}
           />
           <ChoiceButton
             icon={<Gift className="size-5" />}
-            title="Fecha importante"
-            hint="Cumpleaños o aniversario que se repite cada año"
+            title={t("Fecha importante")}
+            hint={t("Cumpleaños o aniversario que se repite cada año")}
             onClick={() => choose(() => openAddSpecialDate())}
           />
           <ChoiceButton
             icon={<Target className="size-5" />}
-            title="Objetivo"
-            hint="Una meta a largo plazo dividida en hitos"
+            title={t("Objetivo")}
+            hint={t("Una meta a largo plazo dividida en hitos")}
             onClick={() => choose(() => openAddGoal())}
           />
         </div>

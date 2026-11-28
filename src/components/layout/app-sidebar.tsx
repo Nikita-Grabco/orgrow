@@ -5,6 +5,7 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { AddMenu } from "@/components/layout/add-menu";
 import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "@/config/navigation";
+import { t } from "@/lib/i18n";
 import { useAuth } from "@/store/auth-store";
 import { Brand } from "./brand";
 import { UserAvatar } from "./user-avatar";
@@ -20,26 +21,26 @@ export function AppSidebar() {
         <Brand className="hidden lg:flex" />
       </div>
 
-      <nav className="mt-10 flex flex-col gap-1" aria-label="Principal">
+      <nav className="mt-10 flex flex-col gap-1" aria-label={t("Principal")}>
         {NAV_ITEMS.map((item) => (
           <Link
             key={item.to}
             to={item.to}
             activeOptions={{ exact: item.exact ?? false }}
-            title={item.label}
+            title={t(item.label)}
             className="group flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-primary lg:justify-start"
           >
             <item.icon className="size-5 shrink-0" strokeWidth={1.9} />
-            <span className="hidden lg:inline">{item.label}</span>
+            <span className="hidden lg:inline">{t(item.label)}</span>
           </Link>
         ))}
       </nav>
 
       <div className="mt-6">
         <AddMenu>
-          <Button className="w-full px-0 lg:px-4" aria-label="Añadir">
+          <Button className="w-full px-0 lg:px-4" aria-label={t("Añadir")}>
             <Plus />
-            <span className="hidden lg:inline">Añadir</span>
+            <span className="hidden lg:inline">{t("Añadir")}</span>
           </Button>
         </AddMenu>
       </div>
@@ -47,14 +48,14 @@ export function AppSidebar() {
       <div className="mt-auto flex items-center justify-center gap-3 rounded-2xl lg:justify-start lg:border lg:border-sidebar-border lg:bg-card lg:p-3">
         <Link
           to="/ajustes"
-          title="Ajustes"
-          aria-label="Ajustes"
+          title={t("Ajustes")}
+          aria-label={t("Ajustes")}
           className="flex min-w-0 flex-1 items-center justify-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:justify-start"
         >
           <UserAvatar />
           <div className="hidden min-w-0 flex-1 lg:block">
             <p className="truncate text-sm font-bold text-foreground">{displayName}</p>
-            <p className="truncate text-xs text-muted-foreground">Ajustes</p>
+            <p className="truncate text-xs text-muted-foreground">{t("Ajustes")}</p>
           </div>
         </Link>
         <SignOutButton />

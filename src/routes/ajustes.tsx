@@ -6,6 +6,7 @@ import { DangerSection } from "@/components/settings/danger-section";
 import { DataSection } from "@/components/settings/data-section";
 import { NotificationsSection } from "@/components/settings/notifications-section";
 import { ProfileSection } from "@/components/settings/profile-section";
+import { LanguageSection } from "@/components/settings/language-section";
 import { useAuth } from "@/store/auth-store";
 
 export const Route = createFileRoute("/ajustes")({
@@ -30,6 +31,7 @@ function SettingsPage() {
       {/* El formulario toma sus valores iniciales del perfil: se vuelve a montar cuando este carga. */}
       <ProfileSection key={`${profileName}:${timezone ?? ""}`} />
       <AppearanceSection />
+      <LanguageSection />
       <NotificationsSection />
       <DataSection />
       <DangerSection />

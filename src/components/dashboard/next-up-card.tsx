@@ -10,6 +10,7 @@ import {
   toISODate,
 } from "@/lib/dates";
 import { getUpcomingActivities } from "@/lib/planner";
+import { t } from "@/lib/i18n";
 import { usePlanner } from "@/store/planner-store";
 
 /** Highlights the very next activity, with a countdown. */
@@ -27,7 +28,7 @@ export function NextUpCard() {
   return (
     <section className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-hero p-5 shadow-soft sm:p-6">
       <div className="flex items-center justify-between">
-        <p className="eyebrow">Siguiente evento</p>
+        <p className="eyebrow">{t("Siguiente evento")}</p>
         <Sparkles className="size-4 text-primary" />
       </div>
       {next ? (
@@ -57,7 +58,7 @@ export function NextUpCard() {
         </div>
       ) : (
         <p className="mt-4 font-display font-semibold text-xl text-foreground">
-          Sin más actividades. Disfruta.
+          {t("Sin más actividades. Disfruta.")}
         </p>
       )}
     </section>

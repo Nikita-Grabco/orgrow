@@ -4,6 +4,7 @@ import { SectionCard } from "@/components/common/section-card";
 import { TaskList } from "@/components/tasks/task-list";
 import { useToday } from "@/hooks/use-today";
 import { getOverdueTasks } from "@/lib/planner";
+import { t } from "@/lib/i18n";
 import { usePlanner } from "@/store/planner-store";
 
 /** Pending tasks whose date already passed. Hidden when there are none. */
@@ -16,7 +17,7 @@ export function OverdueTasks() {
 
   return (
     <SectionCard
-      title={`Atrasadas · ${overdue.length}`}
+      title={`${t("Atrasadas")} · ${overdue.length}`}
       icon={<AlertTriangle />}
       className="border-priority-high/40"
     >

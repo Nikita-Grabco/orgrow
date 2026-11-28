@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToday } from "@/hooks/use-today";
 import { toISODate } from "@/lib/dates";
 import { getProgress, getProgressMessage, getTasksDueOn } from "@/lib/planner";
+import { t } from "@/lib/i18n";
 import { usePlanner } from "@/store/planner-store";
 import { ProgressRing } from "./progress-ring";
 
@@ -29,11 +30,11 @@ export function TodayTasks() {
             </ProgressRing>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">
-                {getProgressMessage(percent, total)}
+                {t(getProgressMessage(percent, total))}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {completed} de {total} hechas
-                {pending > 0 && ` · quedan ${pending}`}
+                {t("{completed} de {total} hechas", { completed, total })}
+                {pending > 0 && ` · ${t("quedan {pending}", { pending })}`}
               </p>
             </div>
           </div>
@@ -52,7 +53,7 @@ export function TodayTasks() {
             <span className="grid size-6 place-items-center rounded-full bg-primary-soft text-primary">
               <Plus className="size-3.5" />
             </span>
-            Añadir tarea para hoy
+            {t("Añadir tarea para hoy")}
           </button>
         </>
       )}

@@ -7,6 +7,9 @@ import {
   HABIT_TIMERS_KEY,
   isTimedHabit,
   parseTimers,
+  pauseTimer,
+  resumeTimer,
+  timerElapsedMs,
   reachesTarget,
   secondsPerUnit,
   startTimer,
@@ -65,8 +68,13 @@ describe("habit timer", () => {
   it("ignores broken stored timers", () => {
     expect(parseTimers("no json")).toEqual({});
     expect(parseTimers(JSON.stringify({ a: { startedAt: 5, date: "2026-11-27" }, b: 3 }))).toEqual({
-      a: { startedAt: 5, date: "2026-11-27" },
+      a: { startedAt: 5, accumulated: 0, date: "2026-11-27" },
     });
+    expect(
+      parseTimers(
+        JSON.stringify({ p: { startedAt: null, accumulated: 4000, date: "2026-11-27" } }),
+      ),
+    ).toEqual({ p: { startedAt: null, accumulated: 4000, date: "2026-11-27" } });
   });
 });
 
@@ -81,10 +89,30 @@ describe("timer store", () => {
     const now = new Date(2026, 10, 27, 9, 0);
     startTimer("h1", now);
     startTimer("h1", new Date(2026, 10, 27, 10, 0));
-    expect(getTimers()["h1"]).toEqual({ startedAt: now.getTime(), date: "2026-11-27" });
+    expect(getTimers()["h1"]).toEqual({
+      startedAt: now.getTime(),
+      accumulated: 0,
+      date: "2026-11-27",
+    });
     expect(window.localStorage.getItem(HABIT_TIMERS_KEY)).toContain("h1");
     expect(takeTimer("h1")?.date).toBe("2026-11-27");
     expect(takeTimer("h1")).toBeNull();
+    unsubscribe();
+  });
+
+  it("pausa congela el tiempo y reanudar sigue desde ahí", () => {
+    const unsubscribe = subscribeTimers(() => {});
+    const t0 = new Date(2026, 10, 27, 9, 0, 0);
+    startTimer("h1", t0);
+    pauseTimer("h1", new Date(t0.getTime() + 30_000));
+    const paused = getTimers()["h1"]!;
+    expect(paused.startedAt).toBeNull();
+    expect(timerElapsedMs(paused, t0.getTime() + 999_000)).toBe(30_000);
+
+    const t1 = new Date(t0.getTime() + 600_000);
+    resumeTimer("h1", t1);
+    expect(timerElapsedMs(getTimers()["h1"]!, t1.getTime() + 15_000)).toBe(45_000);
+    expect(takeTimer("h1")?.date).toBe("2026-11-27");
     unsubscribe();
   });
 });
