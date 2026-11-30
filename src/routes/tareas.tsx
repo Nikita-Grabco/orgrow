@@ -5,12 +5,14 @@ import { useState } from "react";
 import { Chip } from "@/components/common/chip";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
+import { TodayTasks } from "@/components/dashboard/today-tasks";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { CATEGORIES, CATEGORY_IDS } from "@/config/categories";
 import { useToday } from "@/hooks/use-today";
+import { toISODate } from "@/lib/dates";
 import { getProgress, groupTasksByDate } from "@/lib/planner";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
@@ -43,6 +45,9 @@ function TasksPage() {
     (t) => (category === "todas" || t.category === category) && (showDone || !t.completed),
   );
   const groups = groupTasksByDate(filtered, today);
+  // "Hoy" ya lo cubre la tarjeta de arriba, así que no se repite como un grupo más.
+  const todayISO = today ? toISODate(today) : null;
+  const otherGroups = groups.filter((group) => group.key !== todayISO);
   const { pending } = getProgress(tasks);
 
   return (
@@ -59,6 +64,8 @@ function TasksPage() {
           </Button>
         }
       />
+
+      <TodayTasks />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
@@ -91,7 +98,7 @@ function TasksPage() {
         />
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-2">
-          {groups.map((group) => {
+          {otherGroups.map((group) => {
             const progress = getProgress(group.tasks);
             const overdue = group.tone === "overdue";
             return (

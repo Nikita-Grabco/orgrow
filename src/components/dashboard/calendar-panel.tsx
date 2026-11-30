@@ -67,7 +67,7 @@ export function CalendarPanel() {
     : [];
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-5">
+    <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-6 lg:grid-cols-5">
       <section className="surface min-w-0 select-none p-3 sm:p-5 lg:col-span-3" {...swipe}>
         <div className="mb-3 flex items-center gap-2">
           <Button
@@ -200,53 +200,56 @@ export function CalendarPanel() {
         </div>
       </section>
 
-      <section className="surface min-w-0 p-5 sm:p-6 lg:col-span-2">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-foreground">
-            <span className="text-primary [&_svg]:size-4">
-              <CalendarDays />
-            </span>
-            <span className="truncate">
-              {selected ? (isTodaySelected ? t("Mi día") : longDateLabel(selected)) : " "}
-            </span>
-          </h2>
-          <Link
-            to="/agenda"
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline"
-          >
-            Agenda <ArrowRight className="size-3" />
-          </Link>
-        </div>
-
-        {selectedSpecial.length > 0 && (
-          <ul className="mb-5 space-y-1.5">
-            {selectedSpecial.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => openEditSpecialDate(item.id)}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-left text-sm font-semibold text-primary"
-                >
-                  <Gift className="size-4 shrink-0" />
-                  <span className="truncate">{item.title}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <DayPlan dateISO={selected} />
-
-        {followingGroups.length > 0 && (
-          <div className="mt-6 space-y-5 border-t border-border pt-5">
-            {followingGroups.map((group) => (
-              <div key={group.date}>
-                <p className="eyebrow mb-2.5">{dueDateLabel(group.date, today)}</p>
-                <ActivityList activities={group.activities} />
-              </div>
-            ))}
+      <section className="surface min-w-0 lg:relative lg:col-span-2">
+        {/* En pantallas grandes el panel mide lo mismo que el calendario y se desplaza por dentro. */}
+        <div className="p-5 sm:p-6 lg:absolute lg:inset-0 lg:overflow-y-auto">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-foreground">
+              <span className="text-primary [&_svg]:size-4">
+                <CalendarDays />
+              </span>
+              <span className="truncate">
+                {selected ? (isTodaySelected ? t("Mi día") : longDateLabel(selected)) : " "}
+              </span>
+            </h2>
+            <Link
+              to="/agenda"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              Agenda <ArrowRight className="size-3" />
+            </Link>
           </div>
-        )}
+
+          {selectedSpecial.length > 0 && (
+            <ul className="mb-5 space-y-1.5">
+              {selectedSpecial.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => openEditSpecialDate(item.id)}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-left text-sm font-semibold text-primary"
+                  >
+                    <Gift className="size-4 shrink-0" />
+                    <span className="truncate">{item.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <DayPlan dateISO={selected} />
+
+          {followingGroups.length > 0 && (
+            <div className="mt-6 space-y-5 border-t border-border pt-5">
+              {followingGroups.map((group) => (
+                <div key={group.date}>
+                  <p className="eyebrow mb-2.5">{dueDateLabel(group.date, today)}</p>
+                  <ActivityList activities={group.activities} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
