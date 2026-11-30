@@ -61,6 +61,14 @@ const RULES: { match: RegExp; message: string }[] = [
     message: "No se pudo conectar con el servidor. Comprueba tu conexión.",
   },
   {
+    match: /captcha/i,
+    message: "No se pudo verificar el captcha. Recarga la página e inténtalo de nuevo.",
+  },
+  {
+    match: /error sending|sending (confirmation|recovery|magic|invite)|smtp|unexpected_failure/i,
+    message: "No se pudo enviar el correo de confirmación. Inténtalo más tarde.",
+  },
+  {
     match: /jwt|session|refresh token/i,
     message: "Tu sesión ha caducado. Vuelve a iniciar sesión.",
   },
