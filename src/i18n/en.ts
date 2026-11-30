@@ -133,5 +133,17 @@ export const EN: Record<string, string> = {
   "Las contraseñas no coinciden.": "The passwords don't match.",
   "Cuenta creada. Revisa tu correo y confirma el enlace para poder entrar.":
     "Account created. Check your email and confirm the link to sign in.",
-  "Tus datos solo son visibles para ti.": "Your data is only visible to you.",
+  "Tus datos están separados de los de otras personas.":
+    "Your data is kept separate from other people's.",
+  "Tengo 14 años o más y acepto los": "I am 14 or older and I accept the",
+  "y la": "and the",
+  "Términos de uso": "Terms of use",
+  "Política de privacidad": "Privacy policy",
+  Privacidad: "Privacy",
+  Términos: "Terms",
+  Volver: "Back",
+  "Última revisión": "Last review",
+  Contacto: "Contact",
+  Legal: "Legal",
+  "Qué datos guarda Orgrow y las reglas de uso.": "What data Orgrow keeps and the rules of use.",
 };

@@ -18,6 +18,8 @@ import { loadStoredLanguage, t } from "@/lib/i18n";
 import { useAuth } from "@/store/auth-store";
 
 export const ACCESS_PATH = "/acceso";
+/** Páginas que se pueden leer sin sesión (y también con ella, sin menú ni datos). */
+export const PUBLIC_PATHS: readonly string[] = ["/privacidad", "/terminos"];
 
 function CenteredScreen({ children }: { children: React.ReactNode }) {
   return (
@@ -82,19 +84,23 @@ export function AuthGate() {
     select: (state) => state.matches.some((match) => match.pathname === ACCESS_PATH),
   });
 
+  const onPublicPage = useRouterState({
+    select: (state) => state.matches.some((match) => PUBLIC_PATHS.includes(match.pathname)),
+  });
+
   useEffect(() => {
-    if (!configured || status === "loading") return;
+    if (!configured || status === "loading" || onPublicPage) return;
 
     if (status === "anonymous" && !onAccessPage) {
       void navigate({ to: ACCESS_PATH, replace: true });
     } else if (status === "authenticated" && onAccessPage) {
       void navigate({ to: "/", replace: true });
     }
-  }, [configured, status, onAccessPage, navigate]);
+  }, [configured, status, onAccessPage, onPublicPage, navigate]);
 
   if (!configured) return <MissingConfiguration />;
 
-  if (onAccessPage) return <Outlet key={language} />;
+  if (onAccessPage || onPublicPage) return <Outlet key={language} />;
 
   if (status !== "authenticated") return <AuthSplash />;
 

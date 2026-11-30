@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { AppearanceSection } from "@/components/settings/appearance-section";
 import { DangerSection } from "@/components/settings/danger-section";
 import { DataSection } from "@/components/settings/data-section";
+import { LegalSection } from "@/components/settings/legal-section";
 import { NotificationsSection } from "@/components/settings/notifications-section";
 import { ProfileSection } from "@/components/settings/profile-section";
 import { LanguageSection } from "@/components/settings/language-section";
@@ -34,6 +35,7 @@ function SettingsPage() {
       <LanguageSection />
       <NotificationsSection />
       <DataSection />
+      <LegalSection />
       <DangerSection />
     </div>
   );

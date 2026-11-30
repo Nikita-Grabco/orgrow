@@ -15,6 +15,7 @@ interface ImportMetaEnv {
   readonly VITE_VAPID_PUBLIC_KEY?: string;
   /** Clave pública del sitio de Cloudflare Turnstile (captcha). Opcional. */
   readonly VITE_TURNSTILE_SITE_KEY?: string;
+  readonly VITE_CONTACT_EMAIL?: string;
 }
 
 interface ImportMeta {

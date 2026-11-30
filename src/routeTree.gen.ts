@@ -15,8 +15,10 @@ import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as AjustesRouteImport } from './routes/ajustes'
 import { Route as HabitosRouteImport } from './routes/habitos'
 import { Route as NotasRouteImport } from './routes/notas'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProductividadRouteImport } from './routes/productividad'
 import { Route as TareasRouteImport } from './routes/tareas'
+import { Route as TerminosRouteImport } from './routes/terminos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,6 +50,11 @@ const NotasRoute = NotasRouteImport.update({
   path: '/notas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductividadRoute = ProductividadRouteImport.update({
   id: '/productividad',
   path: '/productividad',
@@ -58,6 +65,11 @@ const TareasRoute = TareasRouteImport.update({
   path: '/tareas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,8 +78,10 @@ export interface FileRoutesByFullPath {
   '/ajustes': typeof AjustesRoute
   '/habitos': typeof HabitosRoute
   '/notas': typeof NotasRoute
+  '/privacidad': typeof PrivacidadRoute
   '/productividad': typeof ProductividadRoute
   '/tareas': typeof TareasRoute
+  '/terminos': typeof TerminosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,8 +90,10 @@ export interface FileRoutesByTo {
   '/ajustes': typeof AjustesRoute
   '/habitos': typeof HabitosRoute
   '/notas': typeof NotasRoute
+  '/privacidad': typeof PrivacidadRoute
   '/productividad': typeof ProductividadRoute
   '/tareas': typeof TareasRoute
+  '/terminos': typeof TerminosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,8 +103,10 @@ export interface FileRoutesById {
   '/ajustes': typeof AjustesRoute
   '/habitos': typeof HabitosRoute
   '/notas': typeof NotasRoute
+  '/privacidad': typeof PrivacidadRoute
   '/productividad': typeof ProductividadRoute
   '/tareas': typeof TareasRoute
+  '/terminos': typeof TerminosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,8 +117,10 @@ export interface FileRouteTypes {
     | '/ajustes'
     | '/habitos'
     | '/notas'
+    | '/privacidad'
     | '/productividad'
     | '/tareas'
+    | '/terminos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -109,8 +129,10 @@ export interface FileRouteTypes {
     | '/ajustes'
     | '/habitos'
     | '/notas'
+    | '/privacidad'
     | '/productividad'
     | '/tareas'
+    | '/terminos'
   id:
     | '__root__'
     | '/'
@@ -119,8 +141,10 @@ export interface FileRouteTypes {
     | '/ajustes'
     | '/habitos'
     | '/notas'
+    | '/privacidad'
     | '/productividad'
     | '/tareas'
+    | '/terminos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -130,8 +154,10 @@ export interface RootRouteChildren {
   AjustesRoute: typeof AjustesRoute
   HabitosRoute: typeof HabitosRoute
   NotasRoute: typeof NotasRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   ProductividadRoute: typeof ProductividadRoute
   TareasRoute: typeof TareasRoute
+  TerminosRoute: typeof TerminosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/productividad': {
       id: '/productividad'
       path: '/productividad'
@@ -192,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TareasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -202,8 +242,10 @@ const rootRouteChildren: RootRouteChildren = {
   AjustesRoute: AjustesRoute,
   HabitosRoute: HabitosRoute,
   NotasRoute: NotasRoute,
+  PrivacidadRoute: PrivacidadRoute,
   ProductividadRoute: ProductividadRoute,
   TareasRoute: TareasRoute,
+  TerminosRoute: TerminosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
