@@ -44,20 +44,28 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
   const [title, setTitle] = useState(task?.title ?? "");
   const [dueDate, setDueDate] = useState<string | null>(task?.dueDate ?? initialDueDate);
   const [time, setTime] = useState(task?.time ?? "");
+  const [endTime, setEndTime] = useState(task?.endTime ?? "");
   const [category, setCategory] = useState<CategoryId>(task?.category ?? "personal");
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "media");
   const [remindBefore, setRemindBefore] = useState<number | null>(
     task ? (task.remindBefore ?? null) : initialReminder(),
   );
 
+  // La hora de fin solo cuenta con hora de inicio y debe ser posterior.
+  const endInvalid = Boolean(time && endTime && endTime <= time);
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const clean = title.trim();
-    if (!clean) return;
+    if (!clean || endInvalid) return;
+    // `undefined` = no tocar (el servidor puede no tener la columna aún); `null` = borrar.
+    const hadEnd = task !== undefined && task.endTime !== undefined;
+    const nextEnd = time && endTime ? endTime : hadEnd ? null : undefined;
     onSubmit({
       title: clean,
       dueDate,
       time: time || undefined,
+      endTime: nextEnd,
       category,
       priority,
       // Sin recordatorios configurados no se toca el valor que ya tuviera la tarea.
@@ -81,13 +89,34 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
       </Field>
 
       <Field label="Hora (opcional)">
-        <Input
-          type="time"
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
-          aria-label="Hora"
-          className="h-10 w-36 rounded-xl"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            aria-label="Hora de inicio"
+            className="h-10 w-36 rounded-xl"
+          />
+          {time && (
+            <>
+              <span className="text-sm text-muted-foreground">a</span>
+              <Input
+                type="time"
+                value={endTime}
+                min={time}
+                onChange={(e) => setEndTime(e.target.value)}
+                aria-label="Hora de fin (opcional)"
+                aria-invalid={endInvalid}
+                className="h-10 w-36 rounded-xl"
+              />
+            </>
+          )}
+        </div>
+        {endInvalid && (
+          <p role="alert" className="text-xs font-medium text-destructive">
+            La hora de fin tiene que ser posterior a la de inicio.
+          </p>
+        )}
       </Field>
 
       <ReminderField
@@ -120,7 +149,7 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
       </Field>
 
       <DialogFooter className="gap-2 pt-2 sm:gap-2">
-        <Button type="submit" disabled={!title.trim()}>
+        <Button type="submit" disabled={!title.trim() || endInvalid}>
           {mode === "edit" ? "Guardar cambios" : "Añadir tarea"}
         </Button>
       </DialogFooter>

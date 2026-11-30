@@ -54,7 +54,7 @@ export function TaskItem({ task }: { task: Task }) {
           {task.time && (
             <span className="inline-flex items-center gap-1">
               <Clock className="size-3" />
-              {task.time}
+              {task.endTime ? `${task.time}–${task.endTime}` : task.time}
             </span>
           )}
           {dueLabel && (

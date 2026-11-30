@@ -206,6 +206,7 @@ export function applyTaskPatch(task: Task, patch: TaskPatch): Task {
     priority: patch.priority ?? task.priority,
     dueDate: patch.dueDate !== undefined ? patch.dueDate : task.dueDate,
     time: patch.time !== undefined ? patch.time : task.time,
+    endTime: patch.endTime !== undefined ? patch.endTime : task.endTime,
     remindBefore: patch.remindBefore !== undefined ? patch.remindBefore : task.remindBefore,
     completed: patch.completed ?? task.completed,
     completedAt: patch.completedAt !== undefined ? patch.completedAt : task.completedAt,

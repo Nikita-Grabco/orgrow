@@ -60,6 +60,8 @@ export interface TaskRow {
   priority: Priority;
   due_date: string | null;
   due_time: string | null;
+  /** Ausente mientras no se aplique `docs/supabase-day-plan.sql`. */
+  due_end_time?: string | null;
   completed: boolean;
   completed_at: string | null;
   /** Ausente mientras no se aplique `docs/supabase-reminders.sql`. */
@@ -203,6 +205,8 @@ export function taskFromRow(row: TaskRow): Task {
     priority: row.priority,
     dueDate: row.due_date,
     time: timeFromDb(row.due_time),
+    // `undefined` (columna inexistente) se distingue de `null` (sin hora de fin).
+    endTime: row.due_end_time === undefined ? undefined : (timeFromDb(row.due_end_time) ?? null),
     completed: row.completed,
     // `undefined` (columna inexistente) se distingue de `null` (sin aviso).
     remindBefore: row.remind_before_minutes,
@@ -221,6 +225,7 @@ export function taskToInsert(input: NewTaskInput, id?: string) {
     priority: input.priority,
     due_date: input.dueDate,
     due_time: input.time ?? null,
+    due_end_time: input.endTime,
     remind_before_minutes: reminderToInsert(input.remindBefore),
   });
 }
@@ -233,6 +238,7 @@ export function taskToUpdate(patch: TaskPatch) {
     due_date: patch.dueDate,
     // `undefined` = sin cambios; la UI limpia la hora con `null` en la fila.
     due_time: "time" in patch ? (patch.time ?? null) : undefined,
+    due_end_time: patch.endTime,
     remind_before_minutes: patch.remindBefore,
     completed: patch.completed,
     completed_at:

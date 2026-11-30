@@ -39,7 +39,7 @@ export const Route = createFileRoute("/agenda")({
 });
 
 function AgendaPage() {
-  const { activities, tasks, specialDates, isReady, openAddActivity, openAddTask } = usePlanner();
+  const { activities, tasks, specialDates, isReady, openAddActivity } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
 
@@ -117,14 +117,7 @@ function AgendaPage() {
             <Skeleton className="h-56 rounded-2xl" />
           </div>
         ) : view === "dia" ? (
-          <DayView
-            dateISO={anchorISO}
-            label={longDateLabel(anchorISO)}
-            activities={getActivitiesOn(activities, anchorISO)}
-            tasks={tasks.filter((task) => task.dueDate === anchorISO)}
-            onAddActivity={() => openAddActivity(anchorISO)}
-            onAddTask={() => openAddTask(anchorISO)}
-          />
+          <DayView dateISO={anchorISO} label={longDateLabel(anchorISO)} />
         ) : view === "semana" ? (
           <WeekView
             dates={weekDates}

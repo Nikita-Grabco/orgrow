@@ -6,6 +6,7 @@ import { useSwipeNav } from "@/hooks/use-swipe-nav";
 import { t } from "@/lib/i18n";
 
 import { ActivityList } from "@/components/activities/activity-list";
+import { DayPlan } from "@/components/day/day-plan";
 import { Chip } from "@/components/common/chip";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/categories";
@@ -54,7 +55,6 @@ export function CalendarPanel() {
     if (anchor) setAnchorISO(shiftISOMonths(anchor, direction));
   });
 
-  const selectedActivities = getActivitiesOn(activities, selected);
   const selectedSpecial = specialDatesOn(specialDates, selected);
   const isTodaySelected = selected !== null && selected === todayISO;
   // On today, also show what comes next so the panel answers "what's coming up".
@@ -67,8 +67,8 @@ export function CalendarPanel() {
     : [];
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-3">
-      <section className="surface min-w-0 select-none p-3 sm:p-5 lg:col-span-2" {...swipe}>
+    <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-5">
+      <section className="surface min-w-0 select-none p-3 sm:p-5 lg:col-span-3" {...swipe}>
         <div className="mb-3 flex items-center gap-2">
           <Button
             variant="outline"
@@ -200,14 +200,14 @@ export function CalendarPanel() {
         </div>
       </section>
 
-      <section className="surface min-w-0 p-5 sm:p-6">
+      <section className="surface min-w-0 p-5 sm:p-6 lg:col-span-2">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-foreground">
             <span className="text-primary [&_svg]:size-4">
               <CalendarDays />
             </span>
             <span className="truncate">
-              {selected ? (isTodaySelected ? t("Hoy y próximas") : longDateLabel(selected)) : " "}
+              {selected ? (isTodaySelected ? t("Mi día") : longDateLabel(selected)) : " "}
             </span>
           </h2>
           <Link
@@ -235,20 +235,10 @@ export function CalendarPanel() {
           </ul>
         )}
 
-        {selectedActivities.length === 0 && followingGroups.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {isTodaySelected
-              ? t("Sin actividades hoy ni próximas.")
-              : t("Sin actividades este día.")}
-          </p>
-        ) : (
-          <div className="space-y-5">
-            {selectedActivities.length > 0 && (
-              <div>
-                {isTodaySelected && <p className="eyebrow mb-2.5">{t("Hoy")}</p>}
-                <ActivityList activities={selectedActivities} />
-              </div>
-            )}
+        <DayPlan dateISO={selected} />
+
+        {followingGroups.length > 0 && (
+          <div className="mt-6 space-y-5 border-t border-border pt-5">
             {followingGroups.map((group) => (
               <div key={group.date}>
                 <p className="eyebrow mb-2.5">{dueDateLabel(group.date, today)}</p>

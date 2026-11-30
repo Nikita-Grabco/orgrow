@@ -119,6 +119,8 @@ function readTask(raw: unknown, now: number): Task | null {
 
   const dueDate = isValidISODate(raw["dueDate"]) ? raw["dueDate"] : null;
   const taskTime = dueDate ? time(raw["time"]) : null;
+  const rawEnd = taskTime ? time(raw["endTime"]) : null;
+  const taskEnd = taskTime && rawEnd && rawEnd > taskTime ? rawEnd : null;
   const completed = raw["completed"] === true;
   const createdAt = millis(raw["createdAt"], now);
   const remindBefore = dueDate ? remind(raw["remindBefore"]) : null;
@@ -130,6 +132,7 @@ function readTask(raw: unknown, now: number): Task | null {
     priority,
     dueDate,
     ...(taskTime ? { time: taskTime } : {}),
+    ...(taskEnd ? { endTime: taskEnd } : {}),
     completed,
     remindBefore,
     completedAt: completed ? millis(raw["completedAt"], createdAt) : null,

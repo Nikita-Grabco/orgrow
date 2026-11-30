@@ -57,6 +57,13 @@ export const EN: Record<string, string> = {
   "Buen comienzo": "Good start",
   "Empecemos con calma": "Let's start calmly",
   Atrasadas: "Overdue",
+  "Mi día": "My day",
+  "Con hora": "Timed",
+  "Sin hora": "No time",
+  "{done} de {total} tareas hechas": "{done} of {total} tasks done",
+  "Nada planificado este día": "Nothing planned this day",
+  "Añade una tarea o una actividad para empezar a organizarlo.":
+    "Add a task or an activity to start organising it.",
   "Siguiente evento": "Next event",
   "Sin más actividades. Disfruta.": "No more activities. Enjoy.",
   "Hábitos de hoy": "Today's habits",

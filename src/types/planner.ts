@@ -15,8 +15,13 @@ export interface Task {
    * every time zone, and it must age correctly once the day passes.
    */
   dueDate: string | null;
-  /** Optional "HH:mm" time. */
+  /** Optional "HH:mm" time (start). */
   time?: string | undefined;
+  /**
+   * Optional "HH:mm" end time; only meaningful with `time`. `null` = no end time;
+   * `undefined` = the backend has no such column yet (see docs/supabase-day-plan.sql).
+   */
+  endTime?: string | null | undefined;
   completed: boolean;
   /**
    * Minutes before the due moment to send a push reminder (0 = at the time).
@@ -66,7 +71,7 @@ export interface UserProfile {
 
 export type NewTaskInput = Pick<
   Task,
-  "title" | "category" | "priority" | "dueDate" | "time" | "remindBefore"
+  "title" | "category" | "priority" | "dueDate" | "time" | "endTime" | "remindBefore"
 >;
 
 /** Fields the UI may change on an existing task. */
@@ -78,6 +83,7 @@ export type TaskPatch = Partial<
     | "priority"
     | "dueDate"
     | "time"
+    | "endTime"
     | "completed"
     | "completedAt"
     | "remindBefore"

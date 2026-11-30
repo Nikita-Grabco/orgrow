@@ -156,6 +156,8 @@ export function createSupabaseTasksRepository(client: SupabaseClient): TasksRepo
             priority: task.priority,
             dueDate: task.dueDate,
             time: task.time,
+            // `undefined` = el servidor aún no tiene la columna: no se envía.
+            endTime: task.endTime,
             completed: task.completed,
             completedAt: task.completedAt ?? null,
             // `undefined` = el servidor aún no tiene la columna: no se envía.
