@@ -13,7 +13,9 @@
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
   // TanStack Start inyecta un script en línea para hidratar.
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  // Turnstile (captcha) se pinta en un iframe.
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",

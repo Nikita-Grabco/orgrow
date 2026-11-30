@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Loader2, LogIn } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { getTurnstileSiteKey, Turnstile } from "@/components/auth/turnstile";
 import { Chip } from "@/components/common/chip";
 import { Brand } from "@/components/layout/brand";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,9 @@ function AccessPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const captchaRequired = getTurnstileSiteKey() !== "";
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -50,6 +54,7 @@ function AccessPage() {
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !password) return;
+    if (captchaRequired && !captchaToken) return;
     if (mode === "signup" && !nickname.trim()) return;
     if (mode === "signup" && password !== confirmPassword) {
       setError(t("Las contraseñas no coinciden."));
@@ -62,7 +67,11 @@ function AccessPage() {
 
     try {
       if (mode === "signin") {
-        const { error: signInError } = await signIn(cleanEmail, password);
+        const { error: signInError } = await signIn(
+          cleanEmail,
+          password,
+          captchaToken ?? undefined,
+        );
         // Si va bien, la puerta de la app redirige sola al dashboard.
         if (signInError) setError(signInError);
       } else {
@@ -70,6 +79,7 @@ function AccessPage() {
           cleanEmail,
           password,
           nickname,
+          captchaToken ?? undefined,
         );
         if (signUpError) setError(signUpError);
         else if (needsConfirmation) {
@@ -78,6 +88,8 @@ function AccessPage() {
         }
       }
     } finally {
+      // Cada captcha vale una sola vez: se pide uno nuevo tras cada intento.
+      if (captchaRequired) setCaptchaReset((n) => n + 1);
       setPending(false);
     }
   }
@@ -184,6 +196,8 @@ function AccessPage() {
               </div>
             )}
 
+            <Turnstile resetKey={captchaReset + (isSignup ? 1000 : 0)} onToken={setCaptchaToken} />
+
             {error && (
               <p
                 role="alert"
@@ -208,6 +222,7 @@ function AccessPage() {
                 pending ||
                 !email.trim() ||
                 !password ||
+                (captchaRequired && !captchaToken) ||
                 (isSignup && (!nickname.trim() || password !== confirmPassword))
               }
             >
