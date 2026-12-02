@@ -44,7 +44,7 @@ function AgendaPage() {
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
 
-  const [view, setView] = useState<AgendaViewId>("mes");
+  const [view, setView] = useState<AgendaViewId>("semana");
   // Anchor is any date inside the visible day/week/month; null means "today".
   const [anchor, setAnchorState] = useState<string | null>(null);
   const anchorISO = anchor ?? todayISO;

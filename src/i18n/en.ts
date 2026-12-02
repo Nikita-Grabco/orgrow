@@ -570,4 +570,23 @@ export const EN: Record<string, string> = {
   vie: "Fri",
   sáb: "Sat",
   dom: "Sun",
+  "Color de acento": "Accent color",
+  Violeta: "Violet",
+  Azul: "Blue",
+  Verde: "Green",
+  Coral: "Coral",
+  Rosa: "Pink",
+  Deshacer: "Undo",
+  Saltar: "Skip",
+  Empezar: "Get started",
+  Siguiente: "Next",
+  "Organiza tu día": "Organise your day",
+  "Apunta tareas y actividades. Mi día las ordena por hora y te enseña lo que va quedando.":
+    "Write down tasks and activities. My day sorts them by time and shows what is left.",
+  "Crea hábitos y objetivos": "Create habits and goals",
+  "Marca lo que repites cada día, mira tu racha y divide las metas grandes en hitos.":
+    "Tick what you repeat every day, watch your streak and split big goals into milestones.",
+  "Llévala contigo": "Take it with you",
+  "Instala Orgrow en tu móvil o tu ordenador y activa los avisos para no olvidar nada.":
+    "Install Orgrow on your phone or computer and turn on reminders so you forget nothing.",
 };

@@ -54,6 +54,6 @@ export function applyTheme(resolved: ResolvedTheme, doc: Document): void {
  */
 export const THEME_INIT_SCRIPT = `(function(){try{var p=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});var l=p==="light"||(p==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);var r=document.documentElement;if(l){r.classList.add("light");r.style.colorScheme="light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",${JSON.stringify(
+)});var l=p==="light"||(p==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);var r=document.documentElement;var a=localStorage.getItem("orgrow:accent");if(a&&/^[a-z]+$/.test(a)&&a!=="violeta")r.setAttribute("data-accent",a);if(l){r.classList.add("light");r.style.colorScheme="light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",${JSON.stringify(
   THEME_COLORS.light,
 )})}}catch(e){}})();`;

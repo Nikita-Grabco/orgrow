@@ -1,8 +1,10 @@
-import { Palette } from "lucide-react";
+import { Check, Palette } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { SettingsSection } from "@/components/settings/settings-section";
 import { useTheme } from "@/hooks/use-theme";
 import { t } from "@/lib/i18n";
+import { ACCENTS, ACCENT_STORAGE_KEY, applyAccent, parseAccent, type AccentId } from "@/lib/accent";
 import { THEME_OPTIONS } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +38,54 @@ function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
       ) : (
         pane(mode === "dark" ? dark : light)
       )}
+    </div>
+  );
+}
+
+function AccentPicker() {
+  const [accent, setAccent] = useState<AccentId>("violeta");
+
+  useEffect(() => {
+    try {
+      setAccent(parseAccent(window.localStorage.getItem(ACCENT_STORAGE_KEY)));
+    } catch {
+      /* sin almacenamiento: se queda el violeta */
+    }
+  }, []);
+
+  function choose(next: AccentId) {
+    setAccent(next);
+    applyAccent(next, document);
+    try {
+      window.localStorage.setItem(ACCENT_STORAGE_KEY, next);
+    } catch {
+      /* el cambio vale solo hasta recargar */
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="eyebrow">{t("Color de acento")}</p>
+      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={t("Color de acento")}>
+        {ACCENTS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={accent === option.id}
+            aria-label={t(option.label)}
+            title={t(option.label)}
+            onClick={() => choose(option.id)}
+            className={cn(
+              "grid size-10 cursor-pointer place-items-center rounded-full border-2 text-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              accent === option.id ? "border-foreground" : "border-transparent",
+            )}
+            style={{ backgroundColor: option.swatch }}
+          >
+            {accent === option.id && <Check className="size-4" strokeWidth={3} />}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -79,6 +129,7 @@ export function AppearanceSection() {
           );
         })}
       </div>
+      <AccentPicker />
     </SettingsSection>
   );
 }

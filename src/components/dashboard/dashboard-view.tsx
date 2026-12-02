@@ -2,6 +2,7 @@ import { CalendarPanel } from "@/components/dashboard/calendar-panel";
 import { GreetingHeader } from "@/components/dashboard/greeting-header";
 import { NextUpCard } from "@/components/dashboard/next-up-card";
 import { TodayHabits } from "@/components/dashboard/today-habits";
+import { WelcomeDialog } from "@/components/dashboard/welcome-dialog";
 import { InstallCard } from "@/components/pwa/install-card";
 import { NotificationsCard } from "@/components/pwa/notifications-card";
 
@@ -13,6 +14,8 @@ import { NotificationsCard } from "@/components/pwa/notifications-card";
 export function DashboardView() {
   return (
     <div className="space-y-4 sm:space-y-6">
+      <WelcomeDialog />
+
       <GreetingHeader />
 
       <InstallCard />

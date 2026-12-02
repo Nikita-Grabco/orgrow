@@ -1,4 +1,4 @@
-import { Flame } from "lucide-react";
+import { Flame, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 
 import { ProgressRing } from "@/components/dashboard/progress-ring";
@@ -10,6 +10,17 @@ import { t } from "@/lib/i18n";
 import { getProgress, getTasksDueOn } from "@/lib/planner";
 import { useAuth } from "@/store/auth-store";
 import { usePlanner } from "@/store/planner-store";
+
+const CONFETTI = [
+  { dx: "-46px", dy: "-40px" },
+  { dx: "0px", dy: "-54px" },
+  { dx: "46px", dy: "-38px" },
+  { dx: "54px", dy: "6px" },
+  { dx: "40px", dy: "44px" },
+  { dx: "-6px", dy: "54px" },
+  { dx: "-44px", dy: "40px" },
+  { dx: "-56px", dy: "0px" },
+];
 
 export function GreetingHeader() {
   const { displayName } = useAuth();
@@ -27,15 +38,35 @@ export function GreetingHeader() {
       )
     : 0;
 
+  const dayDone = total > 0 && completed === total;
+
   return (
     <header className="surface p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-          <ProgressRing value={percent} size={84} stroke={9}>
-            <p className="text-lg font-extrabold tabular-nums leading-none text-foreground">
-              {completed}/{total}
-            </p>
-          </ProgressRing>
+          <div className={dayDone ? "relative animate-celebrate" : "relative"}>
+            <ProgressRing value={percent} size={84} stroke={9}>
+              <p className="text-lg font-extrabold tabular-nums leading-none text-foreground">
+                {completed}/{total}
+              </p>
+            </ProgressRing>
+            {dayDone &&
+              CONFETTI.map((piece, index) => (
+                <span
+                  key={index}
+                  aria-hidden="true"
+                  className="animate-confetti pointer-events-none absolute left-1/2 top-1/2 size-1.5 rounded-full bg-primary"
+                  style={
+                    {
+                      "--dx": piece.dx,
+                      "--dy": piece.dy,
+                      animationDelay: `${index * 40}ms`,
+                      opacity: 0,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+          </div>
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
               {today ? getGreeting(today.getHours()) : t("Hola")},{" "}
@@ -45,6 +76,12 @@ export function GreetingHeader() {
               <span className="inline-block min-h-[1em]">
                 {today ? formatLongDate(today) : " "}
               </span>
+              {dayDone && (
+                <span className="animate-celebrate inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
+                  <Sparkles className="size-3.5" />
+                  {t("¡Día completado!")}
+                </span>
+              )}
               {bestStreak > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">
                   <Flame className="size-3.5" />

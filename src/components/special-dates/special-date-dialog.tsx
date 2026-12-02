@@ -230,7 +230,7 @@ export function SpecialDateDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setSpecialDateDialogOpen}>
-      <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg sm:rounded-3xl">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl font-semibold">
             {mode === "edit" ? t("Editar fecha") : t("Nueva fecha importante")}
