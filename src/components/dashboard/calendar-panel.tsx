@@ -185,7 +185,7 @@ export function CalendarPanel() {
                   })}
                   {extra > 0 && (
                     <span className="px-1 text-[10px] font-semibold text-muted-foreground">
-                      +{extra} más
+                      {t("+{n} más", { n: extra })}
                     </span>
                   )}
                   {pendingTasks > 0 && dayActivities.length === 0 && daySpecial.length === 0 && (

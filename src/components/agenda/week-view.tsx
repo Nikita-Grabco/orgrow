@@ -3,6 +3,7 @@ import { dayOfMonth, shortWeekday } from "@/lib/dates";
 import { getActivitiesOn } from "@/lib/planner";
 import { cn } from "@/lib/utils";
 import type { Activity, Task } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface WeekViewProps {
   dates: string[];
@@ -28,7 +29,7 @@ export function WeekView({ dates, activities, tasks, todayISO, onSelectDay }: We
             key={dateISO}
             type="button"
             onClick={() => onSelectDay(dateISO)}
-            aria-label={`Ver el día ${dateISO}`}
+            aria-label={t("Ver el día {day}", { day: dateISO })}
             className={cn(
               "flex min-h-32 cursor-pointer flex-col gap-2 rounded-2xl border bg-card p-3 text-left transition-colors hover:border-primary/40",
               isToday ? "border-primary/60 bg-primary-soft/30" : "border-border",
@@ -75,11 +76,13 @@ export function WeekView({ dates, activities, tasks, todayISO, onSelectDay }: We
               ))}
               {dayActivities.length > 3 && (
                 <span className="px-1.5 text-[11px] font-semibold text-muted-foreground">
-                  +{dayActivities.length - 3} más
+                  {t("+{n} más", { n: dayActivities.length - 3 })}
                 </span>
               )}
               {dayActivities.length === 0 && (
-                <span className="px-1.5 text-[11px] text-muted-foreground/70">Sin actividades</span>
+                <span className="px-1.5 text-[11px] text-muted-foreground/70">
+                  {t("Sin actividades")}
+                </span>
               )}
             </div>
 

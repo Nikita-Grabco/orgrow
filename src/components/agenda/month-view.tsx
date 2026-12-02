@@ -6,6 +6,7 @@ import { getActivitiesOn } from "@/lib/planner";
 import { specialDatesOn } from "@/lib/special-dates";
 import { cn } from "@/lib/utils";
 import type { Activity, SpecialDate, Task } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface MonthViewProps {
   anchorISO: string;
@@ -55,7 +56,7 @@ export function MonthView({
               key={dateISO}
               type="button"
               onClick={() => onSelectDay(dateISO)}
-              aria-label={`Ver el día ${dayOfMonth(dateISO)}`}
+              aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
               className={cn(
                 "flex min-h-16 cursor-pointer flex-col gap-1 rounded-xl border border-border/70 p-1.5 text-left transition-colors hover:border-primary/40 hover:bg-secondary/50 sm:min-h-24",
                 !inMonth && "opacity-35",

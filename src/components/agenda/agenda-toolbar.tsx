@@ -2,13 +2,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Chip } from "@/components/common/chip";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 export type AgendaViewId = "dia" | "semana" | "mes";
 
 const VIEWS: { id: AgendaViewId; label: string }[] = [
-  { id: "dia", label: "Día" },
-  { id: "semana", label: "Semana" },
-  { id: "mes", label: "Mes" },
+  { id: "dia", label: t("Día") },
+  { id: "semana", label: t("Semana") },
+  { id: "mes", label: t("Mes") },
 ];
 
 interface AgendaToolbarProps {
@@ -34,16 +35,16 @@ export function AgendaToolbar({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-2">
-        <Button variant="outline" size="icon-sm" aria-label="Anterior" onClick={onPrev}>
+        <Button variant="outline" size="icon-sm" aria-label={t("Anterior")} onClick={onPrev}>
           <ChevronLeft />
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Siguiente" onClick={onNext}>
+        <Button variant="outline" size="icon-sm" aria-label={t("Siguiente")} onClick={onNext}>
           <ChevronRight />
         </Button>
         <p className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
           {label}
         </p>
-        {!isToday && <Chip onClick={onToday}>Hoy</Chip>}
+        {!isToday && <Chip onClick={onToday}>{t("Hoy")}</Chip>}
       </div>
 
       <div className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-card p-1">
@@ -59,7 +60,7 @@ export function AgendaToolbar({
                 : "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
             }
           >
-            {item.label}
+            {t(item.label)}
           </button>
         ))}
       </div>

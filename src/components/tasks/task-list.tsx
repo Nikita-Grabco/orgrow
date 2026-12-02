@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { sortTasks } from "@/lib/planner";
 import type { Task } from "@/types/planner";
 import { TaskItem } from "./task-item";
+import { t } from "@/lib/i18n";
 
 interface TaskListProps {
   tasks: Task[];
@@ -11,7 +12,11 @@ interface TaskListProps {
   emptyDescription?: string | undefined;
 }
 
-export function TaskList({ tasks, emptyTitle = "Nada por aquí", emptyDescription }: TaskListProps) {
+export function TaskList({
+  tasks,
+  emptyTitle = t("Nada por aquí"),
+  emptyDescription,
+}: TaskListProps) {
   if (tasks.length === 0) {
     return <EmptyState icon={<CheckCircle2 />} title={emptyTitle} description={emptyDescription} />;
   }

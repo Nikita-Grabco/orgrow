@@ -17,13 +17,14 @@ import { getProgress, groupTasksByDate } from "@/lib/planner";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { CategoryId } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tareas")({
   head: () => ({
     meta: [
-      { title: "Tareas — Orgrow" },
-      { name: "description", content: "Todas tus tareas por día y categoría, con su progreso." },
-      { property: "og:title", content: "Tareas — Orgrow" },
+      { title: t("Tareas — Orgrow") },
+      { name: "description", content: t("Todas tus tareas por día y categoría, con su progreso.") },
+      { property: "og:title", content: t("Tareas — Orgrow") },
       {
         property: "og:description",
         content: "Todas tus tareas por día y categoría, con su progreso.",
@@ -53,10 +54,12 @@ function TasksPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow="Gestión"
-        title="Tareas"
+        eyebrow={t("Gestión")}
+        title={t("Tareas")}
         description={
-          isReady ? `Tienes ${pending} tareas pendientes en total.` : "Cargando tus tareas…"
+          isReady
+            ? t("Tienes {pending} tareas pendientes en total.", { pending })
+            : t("Cargando tus tareas…")
         }
         actions={
           <Button onClick={() => openAddTask()} className="hidden md:inline-flex">
@@ -70,7 +73,7 @@ function TasksPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
           <Chip selected={category === "todas"} onClick={() => setCategory("todas")}>
-            Todas
+            {t("Todas")}
           </Chip>
           {CATEGORY_IDS.map((id) => (
             <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
@@ -81,7 +84,7 @@ function TasksPage() {
         </div>
         <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-muted-foreground">
           <Switch checked={showDone} onCheckedChange={setShowDone} />
-          Mostrar completadas
+          {t("Mostrar completadas")}
         </label>
       </div>
 
@@ -93,8 +96,8 @@ function TasksPage() {
       ) : groups.length === 0 ? (
         <EmptyState
           icon={<ListChecks />}
-          title="Sin tareas con este filtro"
-          description="Prueba con otra categoría o añade una tarea nueva."
+          title={t("Sin tareas con este filtro")}
+          description={t("Prueba con otra categoría o añade una tarea nueva.")}
         />
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-2">
@@ -121,7 +124,7 @@ function TasksPage() {
                     <Button
                       variant="soft"
                       size="icon-sm"
-                      aria-label={`Añadir tarea a ${group.label}`}
+                      aria-label={t("Añadir tarea a {group}", { group: group.label })}
                       onClick={() => openAddTask(group.key === "undated" ? null : group.key)}
                     >
                       <Plus />

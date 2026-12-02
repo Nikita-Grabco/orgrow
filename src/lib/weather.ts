@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 /**
  * Tiempo actual con Open-Meteo (gratis, sin clave). La ciudad se guarda por
  * dispositivo en localStorage; no se usa geolocalización del navegador (la
@@ -37,18 +38,18 @@ export function describeWeather(
   code: number,
   isDay: boolean,
 ): { label: string; icon: WeatherIcon } {
-  if (code === 0) return { label: "Despejado", icon: isDay ? "sun" : "moon" };
+  if (code === 0) return { label: t("Despejado"), icon: isDay ? "sun" : "moon" };
   if (code === 1 || code === 2)
-    return { label: "Poco nublado", icon: isDay ? "cloud-sun" : "cloud" };
-  if (code === 3) return { label: "Nublado", icon: "cloud" };
-  if (code === 45 || code === 48) return { label: "Niebla", icon: "fog" };
-  if (code >= 51 && code <= 57) return { label: "Llovizna", icon: "rain" };
-  if (code >= 61 && code <= 67) return { label: "Lluvia", icon: "rain" };
-  if (code >= 71 && code <= 77) return { label: "Nieve", icon: "snow" };
-  if (code >= 80 && code <= 82) return { label: "Chubascos", icon: "rain" };
-  if (code === 85 || code === 86) return { label: "Nieve", icon: "snow" };
-  if (code >= 95 && code <= 99) return { label: "Tormenta", icon: "storm" };
-  return { label: "Variable", icon: "cloud" };
+    return { label: t("Poco nublado"), icon: isDay ? "cloud-sun" : "cloud" };
+  if (code === 3) return { label: t("Nublado"), icon: "cloud" };
+  if (code === 45 || code === 48) return { label: t("Niebla"), icon: "fog" };
+  if (code >= 51 && code <= 57) return { label: t("Llovizna"), icon: "rain" };
+  if (code >= 61 && code <= 67) return { label: t("Lluvia"), icon: "rain" };
+  if (code >= 71 && code <= 77) return { label: t("Nieve"), icon: "snow" };
+  if (code >= 80 && code <= 82) return { label: t("Chubascos"), icon: "rain" };
+  if (code === 85 || code === 86) return { label: t("Nieve"), icon: "snow" };
+  if (code >= 95 && code <= 99) return { label: t("Tormenta"), icon: "storm" };
+  return { label: t("Variable"), icon: "cloud" };
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

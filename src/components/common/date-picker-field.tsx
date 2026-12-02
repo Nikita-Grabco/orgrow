@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { dueDateLabel, isoFromOffset, isValidISODate, parseISODate, toISODate } from "@/lib/dates";
+import { t } from "@/lib/i18n";
 
 interface DatePickerFieldProps {
   value: string | null;
@@ -46,18 +47,18 @@ export function DatePickerField({
         disabled={!today}
         onClick={() => onChange(todayISO)}
       >
-        Hoy
+        {t("Hoy")}
       </Chip>
       <Chip
         selected={value !== null && value === tomorrowISO}
         disabled={!today}
         onClick={() => onChange(tomorrowISO)}
       >
-        Mañana
+        {t("Mañana")}
       </Chip>
       {allowEmpty && (
         <Chip selected={value === null} onClick={() => onChange(null)}>
-          Sin fecha
+          {t("Sin fecha")}
         </Chip>
       )}
 
@@ -69,11 +70,11 @@ export function DatePickerField({
           )}
         >
           <CalendarDays className="size-3" />
-          {isCustom ? dueDateLabel(value, today) : "Elegir fecha"}
+          {isCustom ? dueDateLabel(value, today) : t("Elegir fecha")}
           <input
             type="date"
             value={value && isValidISODate(value) ? value : ""}
-            aria-label="Elegir una fecha"
+            aria-label={t("Elegir una fecha")}
             onChange={(event) => {
               const next = event.target.value;
               if (isValidISODate(next)) onChange(next);
@@ -85,9 +86,9 @@ export function DatePickerField({
       ) : (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Chip selected={isCustom} aria-label="Elegir una fecha">
+            <Chip selected={isCustom} aria-label={t("Elegir una fecha")}>
               <CalendarDays className="size-3" />
-              {isCustom ? dueDateLabel(value, today) : "Elegir fecha"}
+              {isCustom ? dueDateLabel(value, today) : t("Elegir fecha")}
             </Chip>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto p-0">

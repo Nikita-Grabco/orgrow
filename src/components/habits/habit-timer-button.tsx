@@ -5,6 +5,7 @@ import { useHabitTimers } from "@/hooks/use-habit-timers";
 import { formatClock, isPaused, timerElapsedMs } from "@/lib/habit-timer";
 import { cn } from "@/lib/utils";
 import type { Habit } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /**
  * Cronómetro de un hábito de tiempo: ▶ empieza; ⏸ pausa (el reloj se queda quieto);
@@ -51,7 +52,7 @@ export function HabitTimerButton({ habit }: { habit: Habit }) {
 
       <span
         role="timer"
-        aria-label={paused ? "Cronómetro en pausa" : "Cronómetro en marcha"}
+        aria-label={paused ? t("Cronómetro en pausa") : t("Cronómetro en marcha")}
         className={cn(
           "text-sm font-bold tabular-nums",
           paused ? "text-muted-foreground" : "text-primary",
@@ -65,7 +66,7 @@ export function HabitTimerButton({ habit }: { habit: Habit }) {
           <Button
             size="icon-sm"
             onClick={() => resume(habit)}
-            aria-label={`Reanudar el cronómetro de ${habit.name}`}
+            aria-label={t("Reanudar el cronómetro de {name}", { name: habit.name })}
             className="rounded-full"
           >
             <Play />
@@ -74,7 +75,7 @@ export function HabitTimerButton({ habit }: { habit: Habit }) {
           <Button
             size="icon-sm"
             onClick={() => pause(habit)}
-            aria-label={`Pausar el cronómetro de ${habit.name}`}
+            aria-label={t("Pausar el cronómetro de {name}", { name: habit.name })}
             className="rounded-full"
           >
             <Pause />
@@ -84,7 +85,7 @@ export function HabitTimerButton({ habit }: { habit: Habit }) {
           variant="ghost"
           size="icon-sm"
           onClick={() => stop(habit)}
-          aria-label={`Terminar y guardar el tiempo de ${habit.name}`}
+          aria-label={t("Terminar y guardar el tiempo de {name}", { name: habit.name })}
           className="rounded-full text-muted-foreground hover:text-foreground"
         >
           <Check />

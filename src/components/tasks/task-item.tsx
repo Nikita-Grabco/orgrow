@@ -10,6 +10,7 @@ import { usePlanner } from "@/store/planner-store";
 import type { Task } from "@/types/planner";
 import { CategoryBadge } from "./category-badge";
 import { TaskCheck } from "./task-check";
+import { t } from "@/lib/i18n";
 
 export function TaskItem({ task }: { task: Task }) {
   const { toggleTask, deleteTask, openEditTask } = usePlanner();
@@ -29,7 +30,9 @@ export function TaskItem({ task }: { task: Task }) {
         checked={task.completed}
         onToggle={() => toggleTask(task.id)}
         label={
-          task.completed ? `Marcar "${task.title}" como pendiente` : `Completar "${task.title}"`
+          task.completed
+            ? t('Marcar "{title}" como pendiente', { title: task.title })
+            : t('Completar "{title}"', { title: task.title })
         }
       />
 
@@ -65,7 +68,7 @@ export function TaskItem({ task }: { task: Task }) {
               )}
             >
               <CalendarClock className="size-3" />
-              {overdue ? `Atrasada · ${dueLabel}` : dueLabel}
+              {overdue ? `${t("Atrasada")} · ${dueLabel}` : dueLabel}
             </span>
           )}
           <CategoryBadge category={task.category} />
@@ -94,7 +97,7 @@ export function TaskItem({ task }: { task: Task }) {
           aria-label={`Eliminar "${task.title}"`}
           onClick={() => {
             deleteTask(task.id);
-            toast("Tarea eliminada", { description: task.title });
+            toast(t("Tarea eliminada"), { description: task.title });
           }}
         >
           <Trash2 />

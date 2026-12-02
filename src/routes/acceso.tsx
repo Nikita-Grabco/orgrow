@@ -15,10 +15,13 @@ import { useAuth } from "@/store/auth-store";
 export const Route = createFileRoute("/acceso")({
   head: () => ({
     meta: [
-      { title: "Acceso — Orgrow" },
-      { name: "description", content: "Entra en tu cuenta de Orgrow para ver tus tareas." },
-      { property: "og:title", content: "Acceso — Orgrow" },
-      { property: "og:description", content: "Entra en tu cuenta de Orgrow para ver tus tareas." },
+      { title: t("Acceso — Orgrow") },
+      { name: "description", content: t("Entra en tu cuenta de Orgrow para ver tus tareas.") },
+      { property: "og:title", content: t("Acceso — Orgrow") },
+      {
+        property: "og:description",
+        content: t("Entra en tu cuenta de Orgrow para ver tus tareas."),
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -142,7 +145,7 @@ function AccessPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"

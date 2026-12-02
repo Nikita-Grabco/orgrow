@@ -22,6 +22,7 @@ import { isPushConfigured } from "@/services/push-service";
 import { maxDayOfMonth } from "@/lib/special-dates";
 import { usePlanner } from "@/store/planner-store";
 import type { NewSpecialDateInput, SpecialDate, SpecialDateKind } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 const MONTHS = [
   "enero",
@@ -91,13 +92,13 @@ function SpecialDateForm({ mode, date, onSubmit, onDelete }: FormProps) {
         autoFocus
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder={kind === "cumpleanos" ? "¿De quién es el cumpleaños?" : "¿Qué fecha es?"}
-        aria-label="Nombre"
+        placeholder={kind === "cumpleanos" ? t("¿De quién es el cumpleaños?") : t("¿Qué fecha es?")}
+        aria-label={t("Nombre")}
         maxLength={100}
         className="h-12 rounded-xl text-base"
       />
 
-      <Field label="Tipo">
+      <Field label={t("Tipo")}>
         <div className="flex flex-wrap gap-2">
           {SPECIAL_DATE_KIND_IDS.map((id) => {
             const Icon = SPECIAL_DATE_KINDS[id].icon;
@@ -112,7 +113,7 @@ function SpecialDateForm({ mode, date, onSubmit, onDelete }: FormProps) {
       </Field>
 
       <div className="flex flex-wrap gap-4">
-        <Field label="Día">
+        <Field label={t("Día")}>
           <Input
             type="number"
             inputMode="numeric"
@@ -120,15 +121,15 @@ function SpecialDateForm({ mode, date, onSubmit, onDelete }: FormProps) {
             max={maxDay}
             value={day}
             onChange={(event) => setDay(event.target.value)}
-            aria-label="Día del mes"
+            aria-label={t("Día del mes")}
             className="h-10 w-24 rounded-xl"
           />
         </Field>
-        <Field label="Mes">
+        <Field label={t("Mes")}>
           <select
             value={month}
             onChange={(event) => setMonth(Number(event.target.value))}
-            aria-label="Mes"
+            aria-label={t("Mes")}
             className="h-10 rounded-xl border border-input bg-card px-3 text-sm text-foreground"
           >
             {MONTHS.map((name, index) => (
@@ -145,7 +146,7 @@ function SpecialDateForm({ mode, date, onSubmit, onDelete }: FormProps) {
             value={year}
             onChange={(event) => setYear(event.target.value)}
             placeholder="1990"
-            aria-label="Año"
+            aria-label={t("Año")}
             className="h-10 w-32 rounded-xl"
           />
         </Field>
@@ -154,13 +155,16 @@ function SpecialDateForm({ mode, date, onSubmit, onDelete }: FormProps) {
       {(dayInvalid || yearInvalid) && (
         <p role="alert" className="text-xs font-semibold text-priority-high">
           {dayInvalid
-            ? `${MONTHS[month - 1]} tiene como mucho ${maxDay} días.`
-            : "Escribe un año válido (por ejemplo 1990) o déjalo vacío."}
+            ? t("{month} tiene como mucho {max} días.", {
+                month: MONTHS[month - 1] ?? "",
+                max: maxDay,
+              })
+            : t("Escribe un año válido (por ejemplo 1990) o déjalo vacío.")}
         </p>
       )}
 
       {isPushConfigured() && (
-        <Field label="Aviso">
+        <Field label={t("Aviso")}>
           <div className="flex flex-wrap gap-2">
             {SPECIAL_DATE_REMINDERS.map((option) => (
               <Chip
@@ -182,7 +186,7 @@ function SpecialDateForm({ mode, date, onSubmit, onDelete }: FormProps) {
           </Button>
         )}
         <Button type="submit" disabled={!title.trim() || dayInvalid || yearInvalid}>
-          {mode === "edit" ? "Guardar cambios" : "Añadir fecha"}
+          {mode === "edit" ? t("Guardar cambios") : t("Añadir fecha")}
         </Button>
       </DialogFooter>
     </form>
@@ -209,10 +213,10 @@ export function SpecialDateDialog() {
   function handleSubmit(input: NewSpecialDateInput) {
     if (mode === "edit" && editing) {
       editSpecialDate(editing.id, { ...input, year: input.year ?? null });
-      toast.success("Fecha actualizada", { description: input.title });
+      toast.success(t("Fecha actualizada"), { description: input.title });
     } else {
       addSpecialDate(input);
-      toast.success("Fecha añadida", { description: input.title });
+      toast.success(t("Fecha añadida"), { description: input.title });
     }
     setSpecialDateDialogOpen(false);
   }
@@ -220,7 +224,7 @@ export function SpecialDateDialog() {
   function handleDelete() {
     if (!editing) return;
     deleteSpecialDate(editing.id);
-    toast.success("Fecha eliminada", { description: editing.title });
+    toast.success(t("Fecha eliminada"), { description: editing.title });
     setSpecialDateDialogOpen(false);
   }
 
@@ -229,10 +233,10 @@ export function SpecialDateDialog() {
       <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl font-semibold">
-            {mode === "edit" ? "Editar fecha" : "Nueva fecha importante"}
+            {mode === "edit" ? t("Editar fecha") : t("Nueva fecha importante")}
           </DialogTitle>
           <DialogDescription>
-            Cumpleaños, aniversarios… Se repite cada año y sale en el calendario.
+            {t("Cumpleaños, aniversarios… Se repite cada año y sale en el calendario.")}
           </DialogDescription>
         </DialogHeader>
 

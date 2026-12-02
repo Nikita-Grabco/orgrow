@@ -7,6 +7,7 @@ import { GoalsView } from "@/components/goals/goals-view";
 import { HabitsView } from "@/components/habits/habits-view";
 import { Button } from "@/components/ui/button";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 type Vista = "objetivos" | "habitos";
 
@@ -16,13 +17,13 @@ export const Route = createFileRoute("/productividad")({
   }),
   head: () => ({
     meta: [
-      { title: "Productividad — Orgrow" },
+      { title: t("Productividad — Orgrow") },
       {
         name: "description",
         content: "Tus objetivos a largo plazo y los hábitos que te acercan a ellos.",
       },
-      { property: "og:title", content: "Productividad — Orgrow" },
-      { property: "og:description", content: "Objetivos a largo plazo y hábitos diarios." },
+      { property: "og:title", content: t("Productividad — Orgrow") },
+      { property: "og:description", content: t("Objetivos a largo plazo y hábitos diarios.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -40,12 +41,14 @@ function ProductivityPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow="Productividad"
-        title={vista === "objetivos" ? "Objetivos" : "Hábitos"}
+        eyebrow={t("Productividad")}
+        title={vista === "objetivos" ? t("Objetivos") : t("Hábitos")}
         description={
           vista === "objetivos"
-            ? "Metas a largo plazo, divididas en hitos que se completan con tus tareas y hábitos."
-            : "Marca lo que has hecho hoy y mira cómo se va llenando tu calendario."
+            ? t(
+                "Metas a largo plazo, divididas en hitos que se completan con tus tareas y hábitos.",
+              )
+            : t("Marca lo que has hecho hoy y mira cómo se va llenando tu calendario.")
         }
         actions={
           vista === "objetivos" ? (
@@ -54,7 +57,7 @@ function ProductivityPage() {
             </Button>
           ) : (
             <Button onClick={openAddHabit}>
-              <Plus /> Nuevo hábito
+              <Plus /> {t("Nuevo hábito")}
             </Button>
           )
         }
@@ -62,10 +65,10 @@ function ProductivityPage() {
 
       <div className="flex gap-2">
         <Chip selected={vista === "objetivos"} onClick={() => select("objetivos")}>
-          Objetivos
+          {t("Objetivos")}
         </Chip>
         <Chip selected={vista === "habitos"} onClick={() => select("habitos")}>
-          Hábitos
+          {t("Hábitos")}
         </Chip>
       </div>
 

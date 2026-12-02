@@ -12,6 +12,7 @@ import { Brand } from "./brand";
 import { ConnectionBanner } from "./connection-banner";
 import { MobileNav } from "./mobile-nav";
 import { UserAvatar } from "./user-avatar";
+import { t } from "@/lib/i18n";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -25,8 +26,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-0.5">
             <Link
               to="/ajustes"
-              aria-label="Ajustes"
-              title="Ajustes"
+              aria-label={t("Ajustes")}
+              title={t("Ajustes")}
               className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <UserAvatar />

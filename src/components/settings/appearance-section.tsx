@@ -9,8 +9,8 @@ export function AppearanceSection() {
 
   return (
     <SettingsSection
-      title="Apariencia"
-      description="Claro, oscuro o el que use tu dispositivo. Se guarda en este dispositivo."
+      title={t("Apariencia")}
+      description={t("Claro, oscuro o el que use tu dispositivo. Se guarda en este dispositivo.")}
     >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("Tema")}>
         {THEME_OPTIONS.map((option) => (

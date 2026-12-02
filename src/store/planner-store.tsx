@@ -41,6 +41,7 @@ import type {
   Task,
   TaskPatch,
 } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /**
  * App state on top of the repositories. Components only talk to this hook, so
@@ -291,7 +292,7 @@ export function PlannerProvider({
       )
       .catch((error: unknown) => {
         console.error("[orgrow] No se pudieron cargar los datos", error);
-        toast.error("No se pudieron cargar tus datos guardados");
+        toast.error(t("No se pudieron cargar tus datos guardados"));
       })
       .finally(() => {
         if (active) setIsReady(true);

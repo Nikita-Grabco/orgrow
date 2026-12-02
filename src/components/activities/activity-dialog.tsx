@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { isPushConfigured } from "@/services/push-service";
 import { usePlanner } from "@/store/planner-store";
 import type { Activity, CategoryId, NewActivityInput } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -78,12 +79,12 @@ function ActivityForm({ mode, activity, initialDate, onSubmit }: ActivityFormPro
         autoFocus
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder="¿Qué has quedado?"
-        aria-label="Título de la actividad"
+        placeholder={t("¿Qué has quedado?")}
+        aria-label={t("Título de la actividad")}
         className="h-12 rounded-xl text-base"
       />
 
-      <Field label="Día">
+      <Field label={t("Día")}>
         <DatePickerField
           value={date}
           onChange={setDate}
@@ -94,22 +95,22 @@ function ActivityForm({ mode, activity, initialDate, onSubmit }: ActivityFormPro
       </Field>
 
       <div className="flex flex-wrap gap-4">
-        <Field label="Empieza">
+        <Field label={t("Empieza")}>
           <Input
             type="time"
             value={start}
             onChange={(event) => setStart(event.target.value)}
-            aria-label="Hora de inicio"
+            aria-label={t("Hora de inicio")}
             required
             className="h-10 w-36 rounded-xl"
           />
         </Field>
-        <Field label="Termina (opcional)">
+        <Field label={t("Termina (opcional)")}>
           <Input
             type="time"
             value={end}
             onChange={(event) => setEnd(event.target.value)}
-            aria-label="Hora de fin"
+            aria-label={t("Hora de fin")}
             className="h-10 w-36 rounded-xl"
           />
         </Field>
@@ -117,23 +118,23 @@ function ActivityForm({ mode, activity, initialDate, onSubmit }: ActivityFormPro
 
       {invalidRange && (
         <p role="alert" className="text-xs font-semibold text-priority-high">
-          La hora de fin debe ser posterior a la de inicio.
+          {t("La hora de fin debe ser posterior a la de inicio.")}
         </p>
       )}
 
-      <Field label="Lugar (opcional)">
+      <Field label={t("Lugar (opcional)")}>
         <Input
           value={location}
           onChange={(event) => setLocation(event.target.value)}
-          placeholder="Sala, dirección o videollamada"
-          aria-label="Lugar"
+          placeholder={t("Sala, dirección o videollamada")}
+          aria-label={t("Lugar")}
           className="h-10 rounded-xl"
         />
       </Field>
 
       <ReminderField value={remindBefore} onChange={setRemindBefore} hasDate hasTime />
 
-      <Field label="Categoría">
+      <Field label={t("Categoría")}>
         <div className="flex flex-wrap gap-2">
           {CATEGORY_IDS.map((id) => (
             <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
@@ -146,7 +147,7 @@ function ActivityForm({ mode, activity, initialDate, onSubmit }: ActivityFormPro
 
       <DialogFooter className="gap-2 pt-2 sm:gap-2">
         <Button type="submit" disabled={!title.trim() || !date || invalidRange}>
-          {mode === "edit" ? "Guardar cambios" : "Añadir actividad"}
+          {mode === "edit" ? t("Guardar cambios") : t("Añadir actividad")}
         </Button>
       </DialogFooter>
     </form>
@@ -171,10 +172,10 @@ export function ActivityDialog() {
         end: input.end ?? null,
         location: input.location ?? null,
       });
-      toast.success("Actividad actualizada", { description: input.title });
+      toast.success(t("Actividad actualizada"), { description: input.title });
     } else {
       addActivity(input);
-      toast.success("Actividad añadida", { description: input.title });
+      toast.success(t("Actividad añadida"), { description: input.title });
     }
     setActivityDialogOpen(false);
   }
@@ -184,12 +185,12 @@ export function ActivityDialog() {
       <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl font-semibold">
-            {mode === "edit" ? "Editar actividad" : "Nueva actividad"}
+            {mode === "edit" ? t("Editar actividad") : t("Nueva actividad")}
           </DialogTitle>
           <DialogDescription>
             {mode === "edit"
-              ? "Cambia lo que necesites y guarda los cambios."
-              : "Citas, clases, reuniones… lo que ocupa tu día."}
+              ? t("Cambia lo que necesites y guarda los cambios.")
+              : t("Citas, clases, reuniones… lo que ocupa tu día.")}
           </DialogDescription>
         </DialogHeader>
 

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 interface BrandProps {
   compact?: boolean;
@@ -37,7 +38,11 @@ export function Brand({ compact = false, className, link = true }: BrandProps) {
   }
 
   return (
-    <Link to="/" className={cn("flex items-center gap-2.5", className)} aria-label="Orgrow, inicio">
+    <Link
+      to="/"
+      className={cn("flex items-center gap-2.5", className)}
+      aria-label={t("Orgrow, inicio")}
+    >
       {content}
     </Link>
   );

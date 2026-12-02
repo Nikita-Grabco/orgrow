@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { Goal } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface GoalCardProps {
   goal: Goal;
@@ -77,7 +78,7 @@ export function GoalCard({ goal, context }: GoalCardProps) {
             aria-valuenow={progress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Progreso de ${goal.title}`}
+            aria-label={t("Progreso de {name}", { name: goal.title })}
             className="h-2 overflow-hidden rounded-full bg-secondary"
           >
             <div
@@ -86,7 +87,8 @@ export function GoalCard({ goal, context }: GoalCardProps) {
             />
           </div>
           <p className="text-xs font-semibold tabular-nums text-muted-foreground">
-            {progress.done} de {progress.total} hitos · {progress.percent}%
+            {t("{done} de {total} hitos", { done: progress.done, total: progress.total })} ·{" "}
+            {progress.percent}%
           </p>
         </div>
       )}
@@ -102,7 +104,7 @@ export function GoalCard({ goal, context }: GoalCardProps) {
                   type="button"
                   disabled={!manual || achieved}
                   onClick={() => toggleManual(milestone.id)}
-                  aria-label={`${state.done ? "Desmarcar" : "Marcar"} ${milestone.title}`}
+                  aria-label={`${state.done ? t("Desmarcar") : t("Marcar")} ${milestone.title}`}
                   aria-pressed={state.done}
                   className={cn(
                     "grid size-5 shrink-0 place-items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -128,7 +130,9 @@ export function GoalCard({ goal, context }: GoalCardProps) {
                   </span>
                 )}
                 {state.broken && (
-                  <span className="shrink-0 text-xs text-muted-foreground">enlace perdido</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {t("enlace perdido")}
+                  </span>
                 )}
               </li>
             );

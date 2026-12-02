@@ -21,6 +21,7 @@ import type {
   SpecialDateKind,
   Task,
 } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /**
  * Copia de seguridad en JSON: exportar todos los datos y volver a importarlos.
@@ -344,22 +345,22 @@ function readList<T>(
 
 export function parseBackup(source: string, now: number = Date.now()): BackupResult {
   if (source.length > MAX_BACKUP_CHARS)
-    return { ok: false, error: "El archivo es demasiado grande." };
+    return { ok: false, error: t("El archivo es demasiado grande.") };
 
   let json: unknown;
   try {
     json = JSON.parse(source);
   } catch {
-    return { ok: false, error: "El archivo no es una copia de Orgrow válida (no es JSON)." };
+    return { ok: false, error: t("El archivo no es una copia de Orgrow válida (no es JSON).") };
   }
 
   if (!isObject(json) || json["format"] !== BACKUP_FORMAT || !isObject(json["data"])) {
-    return { ok: false, error: "Este archivo no es una copia de seguridad de Orgrow." };
+    return { ok: false, error: t("Este archivo no es una copia de seguridad de Orgrow.") };
   }
   if (typeof json["version"] !== "number" || json["version"] > BACKUP_VERSION) {
     return {
       ok: false,
-      error: "La copia es de una versión más nueva de Orgrow. Actualiza la app.",
+      error: t("La copia es de una versión más nueva de Orgrow. Actualiza la app."),
     };
   }
 

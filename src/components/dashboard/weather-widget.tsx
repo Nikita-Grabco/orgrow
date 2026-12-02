@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWeather } from "@/hooks/use-weather";
 import { describeWeather, searchCities, type WeatherCity, type WeatherIcon } from "@/lib/weather";
+import { t } from "@/lib/i18n";
 
 const ICONS: Record<WeatherIcon, LucideIcon> = {
   sun: Sun,
@@ -66,15 +67,15 @@ function CityPicker({
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Busca tu ciudad"
-          aria-label="Ciudad para el tiempo"
+          placeholder={t("Busca tu ciudad")}
+          aria-label={t("Ciudad para el tiempo")}
         />
         <Button variant="ghost" onClick={onCancel}>
-          Cancelar
+          {t("Cancelar")}
         </Button>
       </div>
       {failed && (
-        <p className="text-xs text-muted-foreground">No se pudo buscar. Prueba de nuevo.</p>
+        <p className="text-xs text-muted-foreground">{t("No se pudo buscar. Prueba de nuevo.")}</p>
       )}
       {results.length > 0 && (
         <ul className="overflow-hidden rounded-xl border border-border">
@@ -107,7 +108,7 @@ export function WeatherWidget() {
       return (
         <Button variant="outline" onClick={() => setPicking(true)}>
           <MapPin />
-          Añade tu ciudad para ver el tiempo
+          {t("Añade tu ciudad para ver el tiempo")}
         </Button>
       );
     }
@@ -135,12 +136,12 @@ export function WeatherWidget() {
               {weather.temperature}°C
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {info.label} · máx {weather.max}° mín {weather.min}°
+              {info.label} · {t("máx")} {weather.max}° {t("mín")} {weather.min}°
             </p>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {status === "error" ? "Tiempo no disponible" : "Cargando el tiempo…"}
+            {status === "error" ? t("Tiempo no disponible") : t("Cargando el tiempo…")}
           </p>
         )}
         <button

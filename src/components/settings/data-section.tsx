@@ -8,6 +8,7 @@ import { MAX_BACKUP_CHARS, assignBackupIds, createBackup, parseBackup } from "@/
 import { downloadBackup, restoreBackup } from "@/services/backup-service";
 import { useAuth } from "@/store/auth-store";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 export function DataSection() {
   const { user } = useAuth();
@@ -23,15 +24,15 @@ export function DataSection() {
       new Date(),
     );
     downloadBackup(file);
-    toast.success("Copia descargada", {
-      description: "Guárdala en un lugar seguro: contiene todos tus datos.",
+    toast.success(t("Copia descargada"), {
+      description: t("Guárdala en un lugar seguro: contiene todos tus datos."),
     });
   }
 
   async function importFile(file: File) {
     if (!user) return;
     if (file.size > MAX_BACKUP_CHARS) {
-      toast.error("El archivo es demasiado grande.");
+      toast.error(t("El archivo es demasiado grande."));
       return;
     }
 
@@ -50,7 +51,7 @@ export function DataSection() {
         payload.activities.length +
         payload.habits.length;
       if (total === 0) {
-        toast.error("La copia no contiene datos que importar.");
+        toast.error(t("La copia no contiene datos que importar."));
         return;
       }
 
@@ -62,12 +63,14 @@ export function DataSection() {
       await reloadData();
 
       const skipped = parsed.backup.skipped;
-      toast.success(`Importados ${total} elementos`, {
-        ...(skipped > 0 ? { description: `${skipped} no eran válidos y se omitieron.` } : {}),
+      toast.success(t("Importados {total} elementos", { total }), {
+        ...(skipped > 0
+          ? { description: t("{skipped} no eran válidos y se omitieron.", { skipped }) }
+          : {}),
       });
     } catch (error) {
       console.error("[orgrow] Error al importar", error);
-      toast.error("No se pudo leer el archivo.");
+      toast.error(t("No se pudo leer el archivo."));
     } finally {
       setImporting(false);
       if (fileInput.current) fileInput.current.value = "";
@@ -76,22 +79,24 @@ export function DataSection() {
 
   return (
     <SettingsSection
-      title="Tus datos"
-      description="Descarga una copia de todo (tareas, agenda, hábitos y notas) o restáurala desde un archivo."
+      title={t("Tus datos")}
+      description={t(
+        "Descarga una copia de todo (tareas, agenda, hábitos y notas) o restáurala desde un archivo.",
+      )}
     >
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={exportData}>
           <Download /> Exportar copia
         </Button>
         <Button variant="outline" disabled={importing} onClick={() => fileInput.current?.click()}>
-          <Upload /> {importing ? "Importando…" : "Importar copia"}
+          <Upload /> {importing ? t("Importando…") : t("Importar copia")}
         </Button>
         <input
           ref={fileInput}
           type="file"
           accept="application/json,.json"
           className="hidden"
-          aria-label="Archivo de copia de seguridad"
+          aria-label={t("Archivo de copia de seguridad")}
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void importFile(file);
@@ -99,8 +104,9 @@ export function DataSection() {
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Importar añade o actualiza elementos; no borra nada de lo que ya tienes. Importar el mismo
-        archivo dos veces no duplica datos.
+        {t(
+          "Importar añade o actualiza elementos; no borra nada de lo que ya tienes. Importar el mismo archivo dos veces no duplica datos.",
+        )}
       </p>
     </SettingsSection>
   );

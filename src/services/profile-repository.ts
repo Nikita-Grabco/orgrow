@@ -1,5 +1,6 @@
 import { profileFromRow, type Profile, type ProfileRow } from "@/services/mappers";
 import { getSupabaseClient } from "@/services/supabase-client";
+import { t } from "@/lib/i18n";
 
 /**
  * Perfil del usuario con sesión. RLS solo deja ver la fila propia, así que no
@@ -44,8 +45,8 @@ export async function updateOwnProfile(
   changes: ProfileChanges,
 ): Promise<string | null> {
   const displayName = changes.displayName.trim();
-  if (displayName.length > 60) return "El nombre admite como máximo 60 caracteres.";
-  if (!isValidTimeZone(changes.timezone)) return "La zona horaria no es válida.";
+  if (displayName.length > 60) return t("El nombre admite como máximo 60 caracteres.");
+  if (!isValidTimeZone(changes.timezone)) return t("La zona horaria no es válida.");
 
   try {
     const { error } = await getSupabaseClient()
@@ -56,7 +57,7 @@ export async function updateOwnProfile(
     return null;
   } catch (error) {
     console.error("[orgrow] No se pudo guardar el perfil", error);
-    return "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.";
+    return t("No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.");
   }
 }
 
@@ -68,6 +69,8 @@ export async function deleteOwnAccount(): Promise<string | null> {
     return null;
   } catch (error) {
     console.error("[orgrow] No se pudo borrar la cuenta", error);
-    return "No se pudo borrar la cuenta. Comprueba tu conexión y que has aplicado docs/supabase-account.sql.";
+    return t(
+      "No se pudo borrar la cuenta. Comprueba tu conexión y que has aplicado docs/supabase-account.sql.",
+    );
   }
 }

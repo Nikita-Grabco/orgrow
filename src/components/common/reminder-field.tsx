@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DEFAULT_REMINDER_TIME, REMINDER_OPTIONS } from "@/config/reminders";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { isPushConfigured } from "@/services/push-service";
+import { t } from "@/lib/i18n";
 
 interface ReminderFieldProps {
   value: number | null;
@@ -26,7 +27,7 @@ export function ReminderField({ value, onChange, hasDate, hasTime }: ReminderFie
 
   return (
     <div className="space-y-2">
-      <p className="eyebrow">Avisarme</p>
+      <p className="eyebrow">{t("Avisarme")}</p>
 
       {hasDate ? (
         <div className="flex flex-wrap gap-2">
@@ -42,7 +43,9 @@ export function ReminderField({ value, onChange, hasDate, hasTime }: ReminderFie
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">Elige un día para poder recibir un aviso.</p>
+        <p className="text-xs text-muted-foreground">
+          {t("Elige un día para poder recibir un aviso.")}
+        </p>
       )}
 
       {hasDate && value !== null && !hasTime && (
@@ -53,7 +56,7 @@ export function ReminderField({ value, onChange, hasDate, hasTime }: ReminderFie
 
       {value !== null && status === "off" && (
         <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          Los avisos aún no están activados en este dispositivo.
+          {t("Los avisos aún no están activados en este dispositivo.")}
           <Button
             type="button"
             size="sm"
@@ -61,18 +64,20 @@ export function ReminderField({ value, onChange, hasDate, hasTime }: ReminderFie
             disabled={busy}
             onClick={() => void enable()}
           >
-            Activar avisos
+            {t("Activar avisos")}
           </Button>
         </p>
       )}
       {value !== null && status === "needs-install" && (
         <p className="text-xs text-muted-foreground">
-          En iPhone y iPad hay que instalar Orgrow en la pantalla de inicio para recibir avisos.
+          {t(
+            "En iPhone y iPad hay que instalar Orgrow en la pantalla de inicio para recibir avisos.",
+          )}
         </p>
       )}
       {value !== null && status === "denied" && (
         <p className="text-xs text-muted-foreground">
-          Los avisos están bloqueados en el navegador. Actívalos en los ajustes del sitio.
+          {t("Los avisos están bloqueados en el navegador. Actívalos en los ajustes del sitio.")}
         </p>
       )}
     </div>

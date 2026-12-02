@@ -9,6 +9,7 @@ import {
 import { shortDateLabel } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { Habit } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /** Literal class names so Tailwind can detect them. Only theme tokens, no raw colors. */
 const LEVEL_CLASS: Record<HeatLevel, string> = {
@@ -48,7 +49,7 @@ export function HabitHeatmap({
           gridTemplateRows: "repeat(7, minmax(0, 1fr))",
         }}
         role="group"
-        aria-label={`Progreso de las últimas ${HEATMAP_WEEKS} semanas`}
+        aria-label={t("Progreso de las últimas {n} semanas", { n: HEATMAP_WEEKS })}
       >
         {weeks.flatMap((week) =>
           week.map((date) => {
@@ -76,12 +77,12 @@ export function HabitHeatmap({
       </div>
 
       <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-        <span>Menos</span>
+        <span>{t("Menos")}</span>
         {([0, 1, 2, 3, 4] as const).map((level) => (
           <span key={level} className={cn("size-2.5 rounded-[3px]", LEVEL_CLASS[level])} />
         ))}
-        <span>Más</span>
-        <span className="ml-auto">Últimas {HEATMAP_WEEKS} semanas</span>
+        <span>{t("Más")}</span>
+        <span className="ml-auto">{t("Últimas {n} semanas", { n: HEATMAP_WEEKS })}</span>
       </div>
     </div>
   );

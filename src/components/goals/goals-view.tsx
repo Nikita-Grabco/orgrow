@@ -9,6 +9,7 @@ import { toISODate } from "@/lib/dates";
 import { splitGoals, type GoalContext } from "@/lib/goals";
 import { indexLogs } from "@/lib/habits";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 export function GoalsView() {
   const { goals, tasks, habits, habitLogs, isReady } = usePlanner();
@@ -33,8 +34,8 @@ export function GoalsView() {
     return (
       <EmptyState
         icon={<Target />}
-        title="Todavía no tienes objetivos"
-        description="Crea uno grande (aprender inglés, correr 10 km…) y divídelo en hitos."
+        title={t("Todavía no tienes objetivos")}
+        description={t("Crea uno grande (aprender inglés, correr 10 km…) y divídelo en hitos.")}
       />
     );
   }
@@ -50,7 +51,7 @@ export function GoalsView() {
       )}
       {achieved.length > 0 && (
         <section className="space-y-4">
-          <p className="eyebrow">Logrados</p>
+          <p className="eyebrow">{t("Logrados")}</p>
           <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
             {achieved.map((goal) => (
               <GoalCard key={goal.id} goal={goal} context={context} />

@@ -23,14 +23,15 @@ import {
 } from "@/lib/dates";
 import { getActivitiesOn } from "@/lib/planner";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda — Orgrow" },
-      { name: "description", content: "Tus actividades y tareas por día, semana o mes." },
-      { property: "og:title", content: "Agenda — Orgrow" },
-      { property: "og:description", content: "Tus actividades y tareas por día, semana o mes." },
+      { title: t("Agenda — Orgrow") },
+      { name: "description", content: t("Tus actividades y tareas por día, semana o mes.") },
+      { property: "og:title", content: t("Agenda — Orgrow") },
+      { property: "og:description", content: t("Tus actividades y tareas por día, semana o mes.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -78,11 +79,11 @@ function AgendaPage() {
     view === "dia"
       ? anchorISO
         ? longDateLabel(anchorISO)
-        : "Agenda"
+        : t("Agenda")
       : view === "semana"
         ? anchorISO
           ? weekLabel(anchorISO)
-          : "Esta semana"
+          : t("Esta semana")
         : anchorISO
           ? monthLabel(anchorISO)
           : "Este mes";
@@ -90,9 +91,9 @@ function AgendaPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow="Planificación"
-        title="Agenda"
-        description="Tus actividades y tus tareas, por día, semana o mes."
+        eyebrow={t("Planificación")}
+        title={t("Agenda")}
+        description={t("Tus actividades y tus tareas, por día, semana o mes.")}
         actions={
           <Button onClick={() => openAddActivity(anchorISO ?? undefined)}>
             <Plus /> Nueva actividad

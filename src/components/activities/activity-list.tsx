@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { Activity } from "@/types/planner";
 import { CategoryBadge } from "@/components/tasks/category-badge";
+import { t } from "@/lib/i18n";
 
 /** One activity, same interaction model as `TaskItem`: click or pencil to edit. */
 export function ActivityItem({
@@ -74,7 +75,7 @@ export function ActivityItem({
           aria-label={`Eliminar "${activity.title}"`}
           onClick={() => {
             deleteActivity(activity.id);
-            toast("Actividad eliminada", { description: activity.title });
+            toast(t("Actividad eliminada"), { description: activity.title });
           }}
         >
           <Trash2 />

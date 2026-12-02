@@ -14,6 +14,7 @@ import {
 } from "@/lib/special-dates";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 /** Días hacia delante que cubre el bloque del Inicio. */
 const DASHBOARD_WINDOW_DAYS = 30;
@@ -36,11 +37,11 @@ export function SpecialDatesCard({ variant }: SpecialDatesCardProps) {
 
   return (
     <SectionCard
-      title={variant === "dashboard" ? "Próximas fechas" : "Fechas importantes"}
+      title={variant === "dashboard" ? t("Próximas fechas") : t("Fechas importantes")}
       icon={<Gift />}
       action={
         <Button variant="ghost" size="sm" onClick={openAddSpecialDate}>
-          <Plus /> Añadir
+          <Plus /> {t("Añadir")}
         </Button>
       }
     >
@@ -48,12 +49,14 @@ export function SpecialDatesCard({ variant }: SpecialDatesCardProps) {
         specialDates.length === 0 ? (
           <EmptyState
             icon={<Gift />}
-            title="Todavía no hay fechas"
-            description="Añade cumpleaños y aniversarios: se repiten cada año y salen en el calendario."
+            title={t("Todavía no hay fechas")}
+            description={t(
+              "Añade cumpleaños y aniversarios: se repiten cada año y salen en el calendario.",
+            )}
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            Nada en los próximos {DASHBOARD_WINDOW_DAYS} días.
+            {t("Nada en los próximos {n} días.", { n: DASHBOARD_WINDOW_DAYS })}
           </p>
         )
       ) : (

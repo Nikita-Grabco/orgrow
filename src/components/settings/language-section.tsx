@@ -9,8 +9,8 @@ export function LanguageSection() {
 
   return (
     <SettingsSection
-      title="Idioma"
-      description="Cambia el idioma de la aplicación. Se guarda en este dispositivo."
+      title={t("Idioma")}
+      description={t("Cambia el idioma de la aplicación. Se guarda en este dispositivo.")}
     >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("Idioma")}>
         {LANGUAGE_OPTIONS.map((option) => (

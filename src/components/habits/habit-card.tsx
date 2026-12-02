@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { Habit } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface HabitCardProps {
   habit: Habit;
@@ -47,8 +48,8 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {habit.customCategory && `${habit.customCategory} · `}
-            {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} esta semana
-            {offPlan && " · hoy no toca"}
+            {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} {t("esta semana")}
+            {offPlan && ` · ${t("hoy no toca")}`}
           </p>
         </div>
         <Button
@@ -82,7 +83,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
           >
             {done && <Check className="size-4" strokeWidth={3} />}
           </span>
-          {done ? "Hecho" : "Marcar como hecho"}
+          {done ? t("Hecho") : t("Marcar como hecho")}
         </button>
       ) : (
         <div className="space-y-2">
@@ -92,7 +93,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
               size="icon"
               onClick={() => setHabitValue(habit.id, dateISO, roundValue(value - habit.step))}
               disabled={value <= 0}
-              aria-label={`Restar de ${habit.name}`}
+              aria-label={t("Restar de {name}", { name: habit.name })}
               className="size-10 shrink-0 rounded-xl"
             >
               <Minus />
@@ -112,7 +113,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
                 aria-valuemin={0}
                 aria-valuemax={habit.target}
                 aria-valuenow={Math.min(value, habit.target)}
-                aria-label={`Progreso de ${habit.name}`}
+                aria-label={t("Progreso de {name}", { name: habit.name })}
               >
                 <div
                   className="h-full rounded-full bg-primary transition-[width] duration-300"

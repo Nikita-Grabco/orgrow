@@ -51,8 +51,8 @@ export function DayPlan({ dateISO }: { dateISO: string | null }) {
       <div className="space-y-3">
         <EmptyState
           icon={<ListChecks />}
-          title="Nada planificado este día"
-          description="Añade una tarea o una actividad para empezar a organizarlo."
+          title={t("Nada planificado este día")}
+          description={t("Añade una tarea o una actividad para empezar a organizarlo.")}
         />
         {addButtons}
       </div>

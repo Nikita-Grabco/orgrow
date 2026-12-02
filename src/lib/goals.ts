@@ -2,6 +2,7 @@ import { parseISODate, shiftISODate } from "@/lib/dates";
 import { createId } from "@/lib/planner";
 import { isDone, logValue, type HabitLogIndex } from "@/lib/habits";
 import type { Goal, GoalPatch, Habit, Milestone, MilestoneLink, Task } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 export const MAX_MILESTONES = 50;
 export const MAX_MILESTONE_DAYS = 3650;
@@ -100,7 +101,7 @@ export function milestoneState(
       const days = habitDaysDone(habit, context.index, goal.startDate, context.todayISO);
       return {
         done: days >= link.days,
-        detail: `${Math.min(days, link.days)}/${link.days} días`,
+        detail: `${Math.min(days, link.days)}/${link.days} ${t("días")}`,
         broken: false,
       };
     }
@@ -129,10 +130,10 @@ export function goalDaysLeft(goal: Pick<Goal, "dueDate">, todayISO: string): num
 
 /** "quedan 34 días", "vence mañana", "venció hace 3 días". */
 export function daysLeftLabel(daysLeft: number): string {
-  if (daysLeft === 0) return "vence hoy";
-  if (daysLeft === 1) return "vence mañana";
-  if (daysLeft > 1) return `quedan ${daysLeft} días`;
-  return daysLeft === -1 ? "venció ayer" : `venció hace ${-daysLeft} días`;
+  if (daysLeft === 0) return t("vence hoy");
+  if (daysLeft === 1) return t("vence mañana");
+  if (daysLeft > 1) return t("quedan {n} días", { n: daysLeft });
+  return daysLeft === -1 ? t("venció ayer") : t("venció hace {n} días", { n: -daysLeft });
 }
 
 /** Activos primero, por fecha límite (los que no tienen, al final); logrados aparte. */

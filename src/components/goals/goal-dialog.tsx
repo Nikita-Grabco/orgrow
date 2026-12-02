@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { MAX_MILESTONE_DAYS, MAX_MILESTONES, newMilestone } from "@/lib/goals";
 import { usePlanner } from "@/store/planner-store";
 import type { Goal, Habit, Milestone, MilestoneLink, NewGoalInput, Task } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 type LinkKind = "none" | "task" | "habit";
 
@@ -71,8 +72,8 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
         <Input
           value={milestone.title}
           onChange={(event) => onChange({ ...milestone, title: event.target.value })}
-          placeholder="Hito (p. ej. Ahorrar 500 €)"
-          aria-label="Título del hito"
+          placeholder={t("Hito (p. ej. Ahorrar 500 €)")}
+          aria-label={t("Título del hito")}
           maxLength={120}
           className="h-9 rounded-xl"
         />
@@ -81,7 +82,7 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
           variant="ghost"
           size="icon"
           onClick={onRemove}
-          aria-label="Quitar hito"
+          aria-label={t("Quitar hito")}
           className="size-9 shrink-0"
         >
           <X />
@@ -91,15 +92,15 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value as LinkKind)}
-          aria-label="Cómo se completa"
+          aria-label={t("Cómo se completa")}
           className={SELECT_CLASS}
         >
-          <option value="none">Lo marco yo</option>
+          <option value="none">{t("Lo marco yo")}</option>
           <option value="task" disabled={tasks.length === 0}>
-            Al completar una tarea
+            {t("Al completar una tarea")}
           </option>
           <option value="habit" disabled={habits.length === 0}>
-            Al cumplir un hábito N días
+            {t("Al cumplir un hábito N días")}
           </option>
         </select>
 
@@ -109,7 +110,7 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
             onChange={(event) =>
               onChange({ ...milestone, link: { type: "task", taskId: event.target.value } })
             }
-            aria-label="Tarea"
+            aria-label={t("Tarea")}
             className={`${SELECT_CLASS} max-w-full flex-1`}
           >
             {tasks.map((task) => (
@@ -118,7 +119,7 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
               </option>
             ))}
             {!tasks.some((task) => task.id === taskLink) && (
-              <option value={taskLink}>(tarea eliminada)</option>
+              <option value={taskLink}>{t("(tarea eliminada)")}</option>
             )}
           </select>
         )}
@@ -134,7 +135,7 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
                   link: { ...milestone.link, habitId: event.target.value },
                 })
               }
-              aria-label="Hábito"
+              aria-label={t("Hábito")}
               className={`${SELECT_CLASS} max-w-full flex-1`}
             >
               {habits.map((habit) => (
@@ -143,7 +144,7 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
                 </option>
               ))}
               {!habits.some((habit) => habit.id === habitLink) && (
-                <option value={habitLink}>(hábito eliminado)</option>
+                <option value={habitLink}>{t("(hábito eliminado)")}</option>
               )}
             </select>
             <Input
@@ -161,10 +162,10 @@ function MilestoneRow({ milestone, tasks, habits, onChange, onRemove }: RowProps
                   onChange({ ...milestone, link: { ...milestone.link, days } });
                 }
               }}
-              aria-label="Días"
+              aria-label={t("Días")}
               className="h-9 w-20 rounded-xl"
             />
-            <span className="text-xs text-muted-foreground">días</span>
+            <span className="text-xs text-muted-foreground">{t("días")}</span>
           </>
         )}
       </div>
@@ -222,34 +223,34 @@ function GoalForm({ mode, goal, onSubmit, onDelete }: FormProps) {
         autoFocus
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder="¿Qué quieres conseguir?"
-        aria-label="Objetivo"
+        placeholder={t("¿Qué quieres conseguir?")}
+        aria-label={t("Objetivo")}
         maxLength={120}
         className="h-12 rounded-xl text-base"
       />
 
-      <Field label="Categoría">
+      <Field label={t("Categoría")}>
         <CategoryPicker value={category} onChange={setCategory} />
       </Field>
 
-      <Field label="Fecha límite (opcional)">
+      <Field label={t("Fecha límite (opcional)")}>
         <div className="flex items-center gap-2">
           <Input
             type="date"
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}
-            aria-label="Fecha límite"
+            aria-label={t("Fecha límite")}
             className="h-10 w-44 rounded-xl"
           />
           {dueDate && (
             <Button type="button" variant="ghost" size="sm" onClick={() => setDueDate("")}>
-              Quitar
+              {t("Quitar")}
             </Button>
           )}
         </div>
       </Field>
 
-      <Field label="Hitos">
+      <Field label={t("Hitos")}>
         {milestones.length > 0 && (
           <ul className="space-y-2">
             {milestones.map((milestone, index) => (
@@ -271,7 +272,7 @@ function GoalForm({ mode, goal, onSubmit, onDelete }: FormProps) {
             size="sm"
             onClick={() => setMilestones((prev) => [...prev, newMilestone()])}
           >
-            <Plus /> Añadir hito
+            <Plus /> {t("Añadir hito")}
           </Button>
         )}
       </Field>
@@ -283,7 +284,7 @@ function GoalForm({ mode, goal, onSubmit, onDelete }: FormProps) {
           </Button>
         )}
         <Button type="submit" disabled={!title.trim()}>
-          {mode === "edit" ? "Guardar cambios" : "Crear objetivo"}
+          {mode === "edit" ? t("Guardar cambios") : t("Crear objetivo")}
         </Button>
       </DialogFooter>
     </form>
@@ -302,10 +303,10 @@ export function GoalDialog() {
   function handleSubmit(input: NewGoalInput) {
     if (mode === "edit" && editing) {
       editGoal(editing.id, { ...input, customCategory: input.customCategory ?? null });
-      toast.success("Objetivo actualizado", { description: input.title });
+      toast.success(t("Objetivo actualizado"), { description: input.title });
     } else {
       addGoal(input);
-      toast.success("Objetivo creado", { description: input.title });
+      toast.success(t("Objetivo creado"), { description: input.title });
     }
     setGoalDialogOpen(false);
   }
@@ -313,7 +314,7 @@ export function GoalDialog() {
   function handleDelete() {
     if (!editing) return;
     deleteGoal(editing.id);
-    toast.success("Objetivo eliminado", { description: editing.title });
+    toast.success(t("Objetivo eliminado"), { description: editing.title });
     setGoalDialogOpen(false);
   }
 
@@ -322,10 +323,10 @@ export function GoalDialog() {
       <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl font-semibold">
-            {mode === "edit" ? "Editar objetivo" : "Nuevo objetivo"}
+            {mode === "edit" ? t("Editar objetivo") : t("Nuevo objetivo")}
           </DialogTitle>
           <DialogDescription>
-            Divídelo en hitos; pueden completarse solos con una tarea o un hábito.
+            {t("Divídelo en hitos; pueden completarse solos con una tarea o un hábito.")}
           </DialogDescription>
         </DialogHeader>
 
