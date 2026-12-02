@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { deviceTimeZone } from "@/lib/push";
 import { useAuth } from "@/store/auth-store";
+import { User } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 const FALLBACK_ZONES = [
@@ -55,6 +56,7 @@ export function ProfileSection() {
   return (
     <SettingsSection
       title={t("Perfil")}
+      icon={<User />}
       description={t("Cómo te llamamos y en qué zona horaria están tus avisos.")}
     >
       <form onSubmit={(event) => void save(event)} className="space-y-4">

@@ -8,6 +8,7 @@ import { MAX_BACKUP_CHARS, assignBackupIds, createBackup, parseBackup } from "@/
 import { downloadBackup, restoreBackup } from "@/services/backup-service";
 import { useAuth } from "@/store/auth-store";
 import { usePlanner } from "@/store/planner-store";
+import { Database } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 export function DataSection() {
@@ -80,6 +81,7 @@ export function DataSection() {
   return (
     <SettingsSection
       title={t("Tus datos")}
+      icon={<Database />}
       description={t(
         "Descarga una copia de todo (tareas, agenda, hábitos y notas) o restáurala desde un archivo.",
       )}

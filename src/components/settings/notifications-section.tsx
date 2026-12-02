@@ -8,6 +8,7 @@ import { REMINDER_OPTIONS } from "@/config/reminders";
 import { readDefaultReminder, writeDefaultReminder } from "@/lib/default-reminder";
 import type { PushStatus } from "@/lib/push";
 import { isPushConfigured } from "@/services/push-service";
+import { Bell } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 const TEXT: Record<PushStatus, string> = {
@@ -36,6 +37,7 @@ export function NotificationsSection() {
   return (
     <SettingsSection
       title={t("Avisos")}
+      icon={<Bell />}
       description={t("Recordatorios en este dispositivo. Cada dispositivo se activa por separado.")}
     >
       <p className="text-sm text-foreground">{status ? t(TEXT[status]) : t("Comprobando…")}</p>

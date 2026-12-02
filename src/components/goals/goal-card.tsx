@@ -1,5 +1,6 @@
 import { Check, CircleCheck, Pencil, RotateCcw, Trophy } from "lucide-react";
 
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, categoryLabel } from "@/config/categories";
 import {
@@ -34,8 +35,15 @@ export function GoalCard({ goal, context }: GoalCardProps) {
   }
 
   return (
-    <article className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+    <article className="surface space-y-4 p-5">
       <header className="flex items-start justify-between gap-3">
+        {progress.total > 0 && (
+          <ProgressRing value={progress.percent} size={60} stroke={7}>
+            <span className="text-xs font-extrabold tabular-nums text-foreground">
+              {progress.percent}%
+            </span>
+          </ProgressRing>
+        )}
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
             <span className={cn("size-2 rounded-full", category.dot)} />
@@ -94,12 +102,12 @@ export function GoalCard({ goal, context }: GoalCardProps) {
       )}
 
       {goal.milestones.length > 0 && (
-        <ul className="space-y-1.5">
+        <ul className="relative space-y-2 before:absolute before:bottom-3 before:left-[9.5px] before:top-3 before:w-px before:bg-border">
           {goal.milestones.map((milestone) => {
             const state = milestoneState(milestone, goal, context);
             const manual = !milestone.link || state.broken;
             return (
-              <li key={milestone.id} className="flex items-center gap-2.5">
+              <li key={milestone.id} className="relative flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={!manual || achieved}

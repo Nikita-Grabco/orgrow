@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ListChecks, Plus } from "lucide-react";
+import { ChevronDown, ListChecks, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Chip } from "@/components/common/chip";
@@ -41,6 +41,15 @@ function TasksPage() {
   const today = useToday();
   const [category, setCategory] = useState<CategoryId | "todas">("todas");
   const [showDone, setShowDone] = useState(true);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const pendingBy = (id: CategoryId | "todas") =>
+    tasks.filter((task) => !task.completed && (id === "todas" || task.category === id)).length;
+  const toggleGroup = (key: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
 
   const filtered = tasks.filter(
     (t) => (category === "todas" || t.category === category) && (showDone || !t.completed),
@@ -74,11 +83,13 @@ function TasksPage() {
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
           <Chip selected={category === "todas"} onClick={() => setCategory("todas")}>
             {t("Todas")}
+            <span className="ml-0.5 text-xs tabular-nums opacity-70">{pendingBy("todas")}</span>
           </Chip>
           {CATEGORY_IDS.map((id) => (
             <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
               <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
               {CATEGORIES[id].label}
+              <span className="ml-0.5 text-xs tabular-nums opacity-70">{pendingBy(id)}</span>
             </Chip>
           ))}
         </div>
@@ -107,19 +118,32 @@ function TasksPage() {
             return (
               <section key={group.key} className="surface p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <div>
-                    <h2
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.key)}
+                    aria-expanded={!collapsed.has(group.key)}
+                    className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ChevronDown
                       className={cn(
-                        "font-display font-semibold text-2xl leading-none",
-                        overdue ? "text-priority-high" : "text-foreground",
+                        "size-5 shrink-0 text-muted-foreground transition-transform",
+                        collapsed.has(group.key) && "-rotate-90",
                       )}
-                    >
-                      {group.label}
-                    </h2>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {progress.completed} de {progress.total} completadas
-                    </p>
-                  </div>
+                    />
+                    <div>
+                      <h2
+                        className={cn(
+                          "font-display font-semibold text-2xl leading-none",
+                          overdue ? "text-priority-high" : "text-foreground",
+                        )}
+                      >
+                        {group.label}
+                      </h2>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {progress.completed} de {progress.total} completadas
+                      </p>
+                    </div>
+                  </button>
                   {!overdue && (
                     <Button
                       variant="soft"
@@ -140,7 +164,9 @@ function TasksPage() {
                     style={{ width: `${progress.percent}%` }}
                   />
                 </div>
-                <TaskList tasks={group.tasks} emptyTitle="Sin tareas con este filtro" />
+                {!collapsed.has(group.key) && (
+                  <TaskList tasks={group.tasks} emptyTitle="Sin tareas con este filtro" />
+                )}
               </section>
             );
           })}

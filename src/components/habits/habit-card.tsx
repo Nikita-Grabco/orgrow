@@ -1,11 +1,13 @@
-import { Check, Minus, Pencil, Plus } from "lucide-react";
+import { Check, Flame, Minus, Pencil, Plus } from "lucide-react";
 
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { HabitHeatmap } from "@/components/habits/habit-heatmap";
 import { HabitTimerButton } from "@/components/habits/habit-timer-button";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/categories";
 import { isTimedHabit } from "@/lib/habit-timer";
 import {
+  currentStreak,
   dayRatio,
   formatProgress,
   frequencyLabel,
@@ -37,10 +39,17 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
   const done = isDone(habit, value);
   const week = weekProgress(habit, index, dateISO);
   const offPlan = !isScheduledOn(habit, dateISO);
+  const streak = currentStreak(habit, index, todayISO);
+  const percent = Math.round(dayRatio(habit, value) * 100);
 
   return (
     <article className="surface min-w-0 space-y-4 p-5 sm:p-6">
       <div className="flex items-start gap-3">
+        <ProgressRing value={percent} size={52} stroke={6}>
+          <span className="text-[11px] font-extrabold tabular-nums text-foreground">
+            {percent}%
+          </span>
+        </ProgressRing>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className={cn("size-2 shrink-0 rounded-full", category.dot)} />
@@ -51,6 +60,12 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
             {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} {t("esta semana")}
             {offPlan && ` · ${t("hoy no toca")}`}
           </p>
+          {streak > 1 && (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">
+              <Flame className="size-3" />
+              {t("{n} días", { n: streak })}
+            </span>
+          )}
         </div>
         <Button
           variant="ghost"

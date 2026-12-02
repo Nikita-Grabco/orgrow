@@ -91,7 +91,9 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
   return (
     <article
       className={cn(
-        "group relative break-inside-avoid rounded-2xl border border-border/60 transition-shadow hover:shadow-soft",
+        "group relative break-inside-avoid rounded-2xl border border-border/60 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift",
+        !compact && "odd:rotate-[-0.5deg] even:rotate-[0.4deg] hover:rotate-0",
+        note.pinned && !compact && "ring-1 ring-primary/40",
         kind.soft,
         compact ? "p-3.5" : "mb-4 p-4 sm:p-5",
       )}
@@ -114,6 +116,7 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
         className={cn(
           "mt-2 whitespace-pre-line text-foreground",
           compact ? "line-clamp-2 text-sm" : "text-[15px] leading-relaxed",
+          note.pinned && !compact && "text-base font-medium",
         )}
       >
         {note.content}

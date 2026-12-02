@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/store/auth-store";
+import { TriangleAlert } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 export const DELETE_CONFIRMATION = "ELIMINAR";
@@ -41,6 +42,7 @@ export function DangerSection() {
     <SettingsSection
       tone="danger"
       title={t("Zona de peligro")}
+      icon={<TriangleAlert />}
       description={t(
         "Borrar la cuenta elimina para siempre tu perfil y todos tus datos del servidor. No se puede deshacer.",
       )}
