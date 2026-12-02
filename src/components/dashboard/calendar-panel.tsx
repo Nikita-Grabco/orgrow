@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Gift } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { useSwipeNav } from "@/hooks/use-swipe-nav";
 import { t } from "@/lib/i18n";
@@ -28,10 +28,8 @@ import { getActivitiesOn, getUpcomingActivities, groupActivitiesByDate } from "@
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 
-const MAX_CHIPS = 2;
-
 /** Month calendar with its events, plus the agenda of the selected day beside it. */
-export function CalendarPanel() {
+export function CalendarPanel({ side }: { side?: ReactNode }) {
   const { activities, tasks, specialDates, openEditSpecialDate } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
@@ -68,141 +66,8 @@ export function CalendarPanel() {
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-6 lg:grid-cols-5">
-      <section className="surface min-w-0 select-none p-3 sm:p-5 lg:col-span-3" {...swipe}>
-        <div className="mb-3 flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-label={t("Mes anterior")}
-            onClick={() => anchor && setAnchorISO(shiftISOMonths(anchor, -1))}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-label={t("Mes siguiente")}
-            onClick={() => anchor && setAnchorISO(shiftISOMonths(anchor, 1))}
-          >
-            <ChevronRight />
-          </Button>
-          <h2 className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
-            {anchor ? monthLabel(anchor) : " "}
-          </h2>
-          {todayISO && (anchor !== todayISO || selected !== todayISO) && (
-            <Chip
-              onClick={() => {
-                setAnchorISO(todayISO);
-                setSelectedISO(todayISO);
-              }}
-            >
-              {t("Hoy")}
-            </Chip>
-          )}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 pb-1">
-          {weekdayInitials().map((initial) => (
-            <span
-              key={initial}
-              className="text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              {initial}
-            </span>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {dates.map((dateISO) => {
-            const dayActivities = getActivitiesOn(activities, dateISO);
-            const daySpecial = specialDatesOn(specialDates, dateISO);
-            const pendingTasks = tasks.filter(
-              (task) => task.dueDate === dateISO && !task.completed,
-            ).length;
-            const inMonth = anchor !== null && isSameMonthISO(dateISO, anchor);
-            const isToday = dateISO === todayISO;
-            const isSelected = dateISO === selected;
-            const activityChips = Math.max(0, MAX_CHIPS - daySpecial.length);
-            const extra = Math.max(0, daySpecial.length + dayActivities.length - MAX_CHIPS);
-
-            return (
-              <button
-                key={dateISO}
-                type="button"
-                onClick={() => setSelectedISO(dateISO)}
-                aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
-                aria-pressed={isSelected}
-                className={cn(
-                  "flex min-h-14 min-w-0 cursor-pointer flex-col gap-1 rounded-xl border border-border/70 p-1 text-left transition-colors hover:border-primary/40 hover:bg-secondary/50 sm:min-h-24 sm:p-1.5",
-                  !inMonth && "opacity-35",
-                  isToday && "bg-primary-soft/40",
-                  isSelected && "border-primary/60",
-                )}
-              >
-                <span
-                  className={cn(
-                    "text-xs font-semibold tabular-nums",
-                    isToday ? "text-primary" : "text-foreground",
-                  )}
-                >
-                  {dayOfMonth(dateISO)}
-                </span>
-
-                <div className="flex flex-wrap gap-0.5 sm:hidden">
-                  {daySpecial.length > 0 && <span className="size-1.5 rounded-full bg-primary" />}
-                  {dayActivities.slice(0, 4).map((activity) => (
-                    <span
-                      key={activity.id}
-                      className={cn("size-1.5 rounded-full", CATEGORIES[activity.category].dot)}
-                    />
-                  ))}
-                </div>
-
-                <div className="hidden min-w-0 flex-col gap-0.5 sm:flex">
-                  {daySpecial.slice(0, MAX_CHIPS).map((item) => (
-                    <span
-                      key={item.id}
-                      className="flex items-center gap-0.5 truncate rounded bg-primary-soft px-1 text-[10px] font-semibold leading-4 text-primary"
-                    >
-                      <Gift className="size-2.5 shrink-0" />
-                      <span className="truncate">{item.title}</span>
-                    </span>
-                  ))}
-                  {dayActivities.slice(0, activityChips).map((activity) => {
-                    const category = CATEGORIES[activity.category];
-                    return (
-                      <span
-                        key={activity.id}
-                        className={cn(
-                          "truncate rounded px-1 text-[10px] font-medium leading-4",
-                          category.soft,
-                          category.ink,
-                        )}
-                      >
-                        {activity.title}
-                      </span>
-                    );
-                  })}
-                  {extra > 0 && (
-                    <span className="px-1 text-[10px] font-semibold text-muted-foreground">
-                      {t("+{n} más", { n: extra })}
-                    </span>
-                  )}
-                  {pendingTasks > 0 && dayActivities.length === 0 && daySpecial.length === 0 && (
-                    <span className="px-1 text-[10px] text-muted-foreground">
-                      {pendingTasks} tarea{pendingTasks === 1 ? "" : "s"}
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="surface min-w-0 lg:relative lg:col-span-2">
-        {/* En pantallas grandes el panel mide lo mismo que el calendario y se desplaza por dentro. */}
-        <div className="p-5 sm:p-6 lg:absolute lg:inset-0 lg:overflow-y-auto">
+      <section className="surface min-w-0 lg:col-span-3">
+        <div className="p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-foreground">
               <span className="text-primary [&_svg]:size-4">
@@ -251,6 +116,105 @@ export function CalendarPanel() {
           )}
         </div>
       </section>
+      <div className="flex min-w-0 flex-col gap-4 sm:gap-6 lg:col-span-2">
+        <section className="surface min-w-0 select-none p-4 sm:p-5 " {...swipe}>
+          <div className="mb-3 flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={t("Mes anterior")}
+              onClick={() => anchor && setAnchorISO(shiftISOMonths(anchor, -1))}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={t("Mes siguiente")}
+              onClick={() => anchor && setAnchorISO(shiftISOMonths(anchor, 1))}
+            >
+              <ChevronRight />
+            </Button>
+            <h2 className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
+              {anchor ? monthLabel(anchor) : " "}
+            </h2>
+            {todayISO && (anchor !== todayISO || selected !== todayISO) && (
+              <Chip
+                onClick={() => {
+                  setAnchorISO(todayISO);
+                  setSelectedISO(todayISO);
+                }}
+              >
+                {t("Hoy")}
+              </Chip>
+            )}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 pb-1">
+            {weekdayInitials().map((initial) => (
+              <span
+                key={initial}
+                className="text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+              >
+                {initial}
+              </span>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {dates.map((dateISO) => {
+              const dayActivities = getActivitiesOn(activities, dateISO);
+              const daySpecial = specialDatesOn(specialDates, dateISO);
+              const pendingTasks = tasks.filter(
+                (task) => task.dueDate === dateISO && !task.completed,
+              ).length;
+              const inMonth = anchor !== null && isSameMonthISO(dateISO, anchor);
+              const isToday = dateISO === todayISO;
+              const isSelected = dateISO === selected;
+
+              return (
+                <button
+                  key={dateISO}
+                  type="button"
+                  onClick={() => setSelectedISO(dateISO)}
+                  aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "flex min-h-12 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-xl border border-transparent p-1 text-center transition-colors hover:border-primary/40 hover:bg-secondary/50",
+                    !inMonth && "opacity-35",
+                    isToday && "bg-primary-soft/40",
+                    isSelected && "border-primary/60",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "text-xs font-semibold tabular-nums",
+                      isToday ? "text-primary" : "text-foreground",
+                    )}
+                  >
+                    {dayOfMonth(dateISO)}
+                  </span>
+
+                  <div className="flex flex-wrap justify-center gap-0.5">
+                    {daySpecial.length > 0 && <span className="size-1.5 rounded-full bg-primary" />}
+                    {pendingTasks > 0 && (
+                      <span className="size-1.5 rounded-full bg-muted-foreground/70" />
+                    )}
+                    {dayActivities.slice(0, 4).map((activity) => (
+                      <span
+                        key={activity.id}
+                        className={cn("size-1.5 rounded-full", CATEGORIES[activity.category].dot)}
+                      />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {side}
+      </div>
     </div>
   );
 }
