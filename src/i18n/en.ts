@@ -606,4 +606,6 @@ export const EN: Record<string, string> = {
     "You made progress on {n} days this week. Every step counts.",
   "Resumen semanal": "Weekly summary",
   "{tasks} tareas · {habits} hábitos": "{tasks} tasks · {habits} habits",
+  Avatar: "Avatar",
+  Iniciales: "Initials",
 };

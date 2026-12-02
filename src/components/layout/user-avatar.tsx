@@ -1,8 +1,16 @@
+import { useAvatar } from "@/lib/avatar";
 import { useAuth } from "@/store/auth-store";
 import { cn } from "@/lib/utils";
 
-export function UserAvatar({ className }: { className?: string }) {
+export function UserAvatar({
+  className,
+  initialsOnly = false,
+}: {
+  className?: string;
+  initialsOnly?: boolean;
+}) {
   const { displayName, initials } = useAuth();
+  const emoji = useAvatar();
   return (
     <span
       className={cn(
@@ -12,7 +20,7 @@ export function UserAvatar({ className }: { className?: string }) {
       aria-label={displayName}
       title={displayName}
     >
-      {initials}
+      {(!initialsOnly && emoji) || initials}
     </span>
   );
 }

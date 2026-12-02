@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { useTheme } from "@/hooks/use-theme";
 import { t } from "@/lib/i18n";
+import { AVATAR_EMOJIS, setAvatar, useAvatar } from "@/lib/avatar";
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { ACCENTS, ACCENT_STORAGE_KEY, applyAccent, parseAccent, type AccentId } from "@/lib/accent";
 import { THEME_OPTIONS } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -38,6 +40,47 @@ function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
       ) : (
         pane(mode === "dark" ? dark : light)
       )}
+    </div>
+  );
+}
+
+function AvatarPicker() {
+  const current = useAvatar();
+  return (
+    <div className="space-y-2">
+      <p className="eyebrow">{t("Avatar")}</p>
+      <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("Avatar")}>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={current === ""}
+          aria-label={t("Iniciales")}
+          title={t("Iniciales")}
+          onClick={() => setAvatar("")}
+          className={cn(
+            "cursor-pointer rounded-full border-2 p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            current === "" ? "border-foreground" : "border-transparent",
+          )}
+        >
+          <UserAvatar className="pointer-events-none" initialsOnly />
+        </button>
+        {AVATAR_EMOJIS.map((emoji) => (
+          <button
+            key={emoji}
+            type="button"
+            role="radio"
+            aria-checked={current === emoji}
+            aria-label={emoji}
+            onClick={() => setAvatar(emoji)}
+            className={cn(
+              "grid size-10 cursor-pointer place-items-center rounded-full border-2 bg-secondary text-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              current === emoji ? "border-foreground" : "border-transparent",
+            )}
+          >
+            {emoji}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -130,6 +173,7 @@ export function AppearanceSection() {
         })}
       </div>
       <AccentPicker />
+      <AvatarPicker />
     </SettingsSection>
   );
 }
