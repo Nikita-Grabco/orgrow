@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 
 import { Chip } from "@/components/common/chip";
 import { PageHeader } from "@/components/common/page-header";
+import { WeeklySummary } from "@/components/goals/weekly-summary";
 import { GoalsView } from "@/components/goals/goals-view";
 import { HabitsView } from "@/components/habits/habits-view";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,8 @@ function ProductivityPage() {
           {t("Hábitos")}
         </Chip>
       </div>
+
+      <WeeklySummary />
 
       {vista === "objetivos" ? <GoalsView /> : <HabitsView />}
     </div>

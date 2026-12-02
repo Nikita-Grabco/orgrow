@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/common/category-icon";
 import { createFileRoute } from "@tanstack/react-router";
 import { ChevronDown, ListChecks, Plus } from "lucide-react";
 import { useState } from "react";
@@ -87,7 +88,7 @@ function TasksPage() {
           </Chip>
           {CATEGORY_IDS.map((id) => (
             <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
-              <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
+              <CategoryIcon id={id} />
               {CATEGORIES[id].label}
               <span className="ml-0.5 text-xs tabular-nums opacity-70">{pendingBy(id)}</span>
             </Chip>

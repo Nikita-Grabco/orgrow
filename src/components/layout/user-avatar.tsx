@@ -6,7 +6,7 @@ export function UserAvatar({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-soft",
         className,
       )}
       aria-label={displayName}

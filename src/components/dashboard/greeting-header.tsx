@@ -5,9 +5,10 @@ import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { WeatherWidget } from "@/components/dashboard/weather-widget";
 import { useToday } from "@/hooks/use-today";
 import { formatLongDate, getGreeting, toISODate } from "@/lib/dates";
+import { greetingContext, nextFreeSlot } from "@/lib/greeting-context";
 import { currentStreak, habitsForDay, indexLogs } from "@/lib/habits";
 import { t } from "@/lib/i18n";
-import { getProgress, getTasksDueOn } from "@/lib/planner";
+import { getActivitiesOn, getProgress, getTasksDueOn } from "@/lib/planner";
 import { useAuth } from "@/store/auth-store";
 import { usePlanner } from "@/store/planner-store";
 
@@ -24,11 +25,20 @@ const CONFETTI = [
 
 export function GreetingHeader() {
   const { displayName } = useAuth();
-  const { tasks, habits, habitLogs } = usePlanner();
+  const { tasks, activities, habits, habitLogs } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
 
-  const { total, completed, percent } = getProgress(getTasksDueOn(tasks, todayISO));
+  const { total, completed, percent, pending } = getProgress(getTasksDueOn(tasks, todayISO));
+  const todayActivities = getActivitiesOn(activities, todayISO);
+  const context = today
+    ? greetingContext({
+        pending,
+        total,
+        activities: todayActivities.length,
+        freeSlot: nextFreeSlot(todayActivities, today.getHours() * 60 + today.getMinutes()),
+      })
+    : null;
   const index = useMemo(() => indexLogs(habitLogs), [habitLogs]);
   // La racha más larga entre los hábitos de hoy.
   const bestStreak = todayISO
@@ -89,6 +99,7 @@ export function GreetingHeader() {
                 </span>
               )}
             </p>
+            {context && <p className="mt-1.5 text-sm font-medium text-foreground/80">{context}</p>}
           </div>
         </div>
         <WeatherWidget />

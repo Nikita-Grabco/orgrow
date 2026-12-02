@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/common/category-icon";
 import { useState } from "react";
 
 import { Chip } from "@/components/common/chip";
@@ -38,7 +39,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
               onChange({ category: id, customCategory: undefined });
             }}
           >
-            <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
+            <CategoryIcon id={id} />
             {CATEGORIES[id].label}
           </Chip>
         ))}

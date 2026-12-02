@@ -23,6 +23,7 @@ import {
   toISODate,
   weekdayInitials,
 } from "@/lib/dates";
+import { loadStyle } from "@/lib/day-load";
 import { specialDatesOn } from "@/lib/special-dates";
 import { getActivitiesOn, getUpcomingActivities, groupActivitiesByDate } from "@/lib/planner";
 import { cn } from "@/lib/utils";
@@ -182,10 +183,11 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
                   onClick={() => setSelectedISO(dateISO)}
                   aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
                   aria-pressed={isSelected}
+                  style={loadStyle(dayActivities.length + pendingTasks)}
                   className={cn(
                     "flex min-h-12 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-xl border border-transparent p-1 text-center transition-colors hover:border-primary/40 hover:bg-secondary/50",
                     !inMonth && "opacity-35",
-                    isToday && "bg-primary-soft/40",
+                    isToday && "border-primary/40",
                     isSelected && "border-primary/60",
                   )}
                 >

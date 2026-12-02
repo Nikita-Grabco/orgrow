@@ -1,4 +1,5 @@
 import { Gift } from "lucide-react";
+import { loadStyle } from "@/lib/day-load";
 
 import { CATEGORIES } from "@/config/categories";
 import { dayOfMonth, isSameMonthISO, monthGridISO, weekdayInitials } from "@/lib/dates";
@@ -57,10 +58,11 @@ export function MonthView({
               type="button"
               onClick={() => onSelectDay(dateISO)}
               aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
+              style={loadStyle(dayActivities.length + pendingTasks)}
               className={cn(
                 "flex min-h-16 cursor-pointer flex-col gap-1 rounded-xl border border-border/70 p-1.5 text-left transition-colors hover:border-primary/40 hover:bg-secondary/50 sm:min-h-24",
                 !inMonth && "opacity-35",
-                isToday && "border-primary/60 bg-primary-soft/40",
+                isToday && "border-primary/60",
               )}
             >
               <span

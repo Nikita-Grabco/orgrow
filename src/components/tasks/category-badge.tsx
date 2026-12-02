@@ -19,7 +19,7 @@ export function CategoryBadge({
         className,
       )}
     >
-      <span className={cn("size-1.5 rounded-full", c.dot)} />
+      <c.icon className="size-3" aria-hidden="true" />
       {c.label}
     </span>
   );

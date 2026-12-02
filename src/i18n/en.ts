@@ -589,4 +589,21 @@ export const EN: Record<string, string> = {
   "Llévala contigo": "Take it with you",
   "Instala Orgrow en tu móvil o tu ordenador y activa los avisos para no olvidar nada.":
     "Install Orgrow on your phone or computer and turn on reminders so you forget nothing.",
+  "Todo hecho por hoy. ¡Disfruta el resto del día!":
+    "All done for today. Enjoy the rest of your day!",
+  "Tienes 1 cosa pendiente": "You have 1 thing pending",
+  "Tienes {n} cosas pendientes": "You have {n} things pending",
+  "y un hueco libre a las {time}": "and a free slot at {time}",
+  "Hoy tienes 1 actividad": "You have 1 activity today",
+  "Hoy tienes {n} actividades": "You have {n} activities today",
+  "Hoy no tienes nada planeado. Día libre.": "Nothing planned today. Free day.",
+  "Una semana tranquila. Empieza con algo pequeño hoy.":
+    "A quiet week. Start with something small today.",
+  "¡Semana redonda! Casi todos los días has avanzado.":
+    "What a week! You moved forward almost every day.",
+  "Muy buen ritmo esta semana. Sigue así.": "Great pace this week. Keep it up.",
+  "Has avanzado {n} días esta semana. Cada paso cuenta.":
+    "You made progress on {n} days this week. Every step counts.",
+  "Resumen semanal": "Weekly summary",
+  "{tasks} tareas · {habits} hábitos": "{tasks} tasks · {habits} habits",
 };

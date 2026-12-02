@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/common/category-icon";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -131,7 +132,7 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
         <div className="flex flex-wrap gap-2">
           {CATEGORY_IDS.map((id) => (
             <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
-              <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
+              <CategoryIcon id={id} />
               {CATEGORIES[id].label}
             </Chip>
           ))}

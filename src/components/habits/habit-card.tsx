@@ -52,7 +52,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
         </ProgressRing>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className={cn("size-2 shrink-0 rounded-full", category.dot)} />
+            <category.icon className={cn("size-4 shrink-0", category.ink)} aria-hidden="true" />
             <h2 className="truncate text-base font-bold text-foreground">{habit.name}</h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">

@@ -46,7 +46,7 @@ export function GoalCard({ goal, context }: GoalCardProps) {
         )}
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <span className={cn("size-2 rounded-full", category.dot)} />
+            <category.icon className={cn("size-3.5", category.ink)} aria-hidden="true" />
             {categoryLabel(goal)}
             {achieved && (
               <span className="inline-flex items-center gap-1 text-primary">

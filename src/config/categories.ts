@@ -1,4 +1,13 @@
-import { Bell, Lightbulb, ListTodo, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Briefcase,
+  Heart,
+  House,
+  Lightbulb,
+  ListTodo,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { CategoryId, NoteKind, Priority } from "@/types/planner";
 import { t } from "@/lib/i18n";
@@ -6,12 +15,13 @@ import { t } from "@/lib/i18n";
 /** Visual config per category. Class names are literal so Tailwind can detect them. */
 export const CATEGORIES: Record<
   CategoryId,
-  { label: string; dot: string; soft: string; ink: string; bar: string }
+  { label: string; icon: LucideIcon; dot: string; soft: string; ink: string; bar: string }
 > = {
   trabajo: {
     get label() {
       return t("Trabajo");
     },
+    icon: Briefcase,
     dot: "bg-work",
     soft: "bg-work-soft",
     ink: "text-work-ink",
@@ -21,6 +31,7 @@ export const CATEGORIES: Record<
     get label() {
       return t("Personal");
     },
+    icon: User,
     dot: "bg-personal",
     soft: "bg-personal-soft",
     ink: "text-personal-ink",
@@ -30,6 +41,7 @@ export const CATEGORIES: Record<
     get label() {
       return t("Salud");
     },
+    icon: Heart,
     dot: "bg-health",
     soft: "bg-health-soft",
     ink: "text-health-ink",
@@ -39,6 +51,7 @@ export const CATEGORIES: Record<
     get label() {
       return t("Hogar");
     },
+    icon: House,
     dot: "bg-home",
     soft: "bg-home-soft",
     ink: "text-home-ink",
