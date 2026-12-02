@@ -2,7 +2,7 @@ import { CalendarClock, Clock, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { PRIORITIES } from "@/config/categories";
+import { CATEGORIES, PRIORITIES } from "@/config/categories";
 import { useToday } from "@/hooks/use-today";
 import { dueDateLabel, isOverdue } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -22,10 +22,14 @@ export function TaskItem({ task }: { task: Task }) {
   return (
     <li
       className={cn(
-        "group flex items-center gap-3.5 rounded-2xl border border-transparent px-3 py-3 transition-colors hover:border-border hover:bg-secondary/60 sm:px-4",
+        "group relative flex items-center gap-3.5 rounded-2xl border border-transparent py-3 pl-4 pr-3 transition-colors hover:border-border hover:bg-secondary/60 sm:pr-4",
         task.completed && "opacity-70",
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn("absolute inset-y-3 left-0 w-1 rounded-full", CATEGORIES[task.category].dot)}
+      />
       <TaskCheck
         checked={task.completed}
         onToggle={() => toggleTask(task.id)}

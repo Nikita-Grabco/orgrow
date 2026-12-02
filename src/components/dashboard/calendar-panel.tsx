@@ -161,7 +161,10 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1">
+          <div
+            key={anchor ?? "init"}
+            className="grid grid-cols-7 gap-1 animate-in fade-in slide-in-from-right-3 duration-300 motion-reduce:animate-none"
+          >
             {dates.map((dateISO) => {
               const dayActivities = getActivitiesOn(activities, dateISO);
               const daySpecial = specialDatesOn(specialDates, dateISO);

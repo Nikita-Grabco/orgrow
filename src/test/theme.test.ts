@@ -24,7 +24,7 @@ describe("tema", () => {
     window.localStorage.clear();
     document.documentElement.className = "";
     document.documentElement.style.colorScheme = "";
-    document.head.innerHTML = '<meta name="theme-color" content="#0b0d12">';
+    document.head.innerHTML = '<meta name="theme-color" content="#0b0a14">';
   });
 
   it("parseTheme solo acepta valores conocidos", () => {

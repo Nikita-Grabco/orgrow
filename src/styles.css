@@ -18,7 +18,7 @@
 
 @theme inline {
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
@@ -129,7 +129,12 @@
   --priority-medium: oklch(0.75 0.11 80);
   --priority-low: oklch(0.6 0.02 255);
 
-  --gradient-hero: linear-gradient(140deg, oklch(0.3 0.11 285) 0%, oklch(0.22 0.06 285) 55%, oklch(0.16 0.015 285) 100%);
+  --gradient-hero: linear-gradient(
+    140deg,
+    oklch(0.3 0.11 285) 0%,
+    oklch(0.22 0.06 285) 55%,
+    oklch(0.16 0.015 285) 100%
+  );
   --elevation-soft: 0 1px 2px oklch(0 0 0 / 0.3), 0 10px 30px -16px oklch(0 0 0 / 0.5);
   --elevation-lift: 0 2px 4px oklch(0 0 0 / 0.35), 0 18px 40px -18px oklch(0 0 0 / 0.6);
   --elevation-fab: 0 10px 24px -8px oklch(0.55 0.19 285 / 0.55);
@@ -154,7 +159,7 @@
 .light {
   color-scheme: light;
 
-  --background: oklch(0.975 0.004 285);
+  --background: oklch(0.968 0.014 290);
   --foreground: oklch(0.2 0.02 285);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.02 285);
@@ -194,9 +199,16 @@
   --priority-medium: oklch(0.68 0.14 75);
   --priority-low: oklch(0.6 0.02 255);
 
-  --gradient-hero: linear-gradient(140deg, oklch(0.94 0.045 285) 0%, oklch(0.965 0.025 285) 55%, oklch(0.985 0.006 285) 100%);
-  --elevation-soft: 0 1px 2px oklch(0.2 0.02 285 / 0.06), 0 10px 30px -16px oklch(0.3 0.05 285 / 0.25);
-  --elevation-lift: 0 2px 4px oklch(0.2 0.02 285 / 0.08), 0 18px 40px -18px oklch(0.3 0.05 285 / 0.3);
+  --gradient-hero: linear-gradient(
+    140deg,
+    oklch(0.94 0.045 285) 0%,
+    oklch(0.965 0.025 285) 55%,
+    oklch(0.985 0.006 285) 100%
+  );
+  --elevation-soft:
+    0 1px 2px oklch(0.2 0.02 285 / 0.06), 0 10px 30px -16px oklch(0.3 0.05 285 / 0.25);
+  --elevation-lift:
+    0 2px 4px oklch(0.2 0.02 285 / 0.08), 0 18px 40px -18px oklch(0.3 0.05 285 / 0.3);
   --elevation-fab: 0 10px 24px -8px oklch(0.55 0.19 285 / 0.45);
 
   --sidebar: oklch(0.99 0.003 285);
@@ -238,7 +250,12 @@
   --health-ink: oklch(0.86 0.05 235);
   --home-soft: oklch(0.33 0.04 85);
   --home-ink: oklch(0.9 0.07 90);
-  --gradient-hero: linear-gradient(140deg, oklch(0.3 0.035 165), oklch(0.27 0.02 95), oklch(0.3 0.04 55));
+  --gradient-hero: linear-gradient(
+    140deg,
+    oklch(0.3 0.035 165),
+    oklch(0.27 0.02 95),
+    oklch(0.3 0.04 55)
+  );
   --sidebar: oklch(0.22 0.013 165);
   --sidebar-foreground: oklch(0.92 0.008 92);
   --sidebar-primary: oklch(0.75 0.07 165);
@@ -269,9 +286,35 @@
 /* Card-like surface used across the app. */
 @utility surface {
   background-color: var(--color-card);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-primary) 7%, transparent),
+    transparent 55%
+  );
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-soft);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 color-mix(in oklab, var(--color-foreground) 7%, transparent);
+  animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .animate-check-pop {
+    animation: none;
+  }
 }
 
 @utility bg-hero {
@@ -291,9 +334,15 @@
 }
 
 @keyframes check-pop {
-  0% { transform: scale(0.6); }
-  60% { transform: scale(1.15); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @utility animate-check-pop {

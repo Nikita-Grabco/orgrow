@@ -28,9 +28,9 @@ export function AppSidebar() {
             to={item.to}
             activeOptions={{ exact: item.exact ?? false }}
             title={t(item.label)}
-            className="group flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-primary lg:justify-start"
+            className="group flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground data-[status=active]:bg-primary/15 data-[status=active]:text-primary data-[status=active]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_30%,transparent)] lg:justify-start"
           >
-            <item.icon className="size-5 shrink-0" strokeWidth={1.9} />
+            <item.icon className="size-[22px] shrink-0" strokeWidth={1.9} />
             <span className="hidden lg:inline">{t(item.label)}</span>
           </Link>
         ))}

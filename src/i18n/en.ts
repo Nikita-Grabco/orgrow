@@ -156,6 +156,7 @@ export const EN: Record<string, string> = {
 
   // Resto de pantallas y avisos
   "Orgrow, inicio": "Orgrow, home",
+  "{n} días": "{n} days",
   "¿Qué has quedado?": "What have you planned?",
   "Título de la actividad": "Activity title",
   Día: "Day",
