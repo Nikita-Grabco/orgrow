@@ -27,8 +27,12 @@ import type {
   NewActivityInput,
   NewHabitInput,
   NewNoteInput,
+  DayMark,
+  DayMarkPatch,
   Goal,
   GoalPatch,
+  MarkColorId,
+  NewDayMarkInput,
   NewGoalInput,
   NewSpecialDateInput,
   NewTaskInput,
@@ -125,6 +129,16 @@ export interface GoalRow {
   start_date: string;
   achieved_at: string | null;
   milestones: unknown;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DayMarkRow {
+  id: string;
+  title: string;
+  color: MarkColorId;
+  start_date: string;
+  end_date: string;
   created_at: string;
   updated_at: string;
 }
@@ -405,7 +419,7 @@ export function habitLogToUpsert(log: Pick<HabitLog, "habitId" | "date" | "value
 }
 
 /* -------------------------------------------------------------------------- */
-/* Fechas importantes                                                         */
+/* Marcas de día                                                              */
 /* -------------------------------------------------------------------------- */
 
 export function specialDateFromRow(row: SpecialDateRow): SpecialDate {
@@ -490,5 +504,40 @@ export function goalToUpdate(patch: GoalPatch) {
           ? null
           : millisToDb(patch.achievedAt),
     milestones: patch.milestones,
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Marcas de día (mappers)                                                    */
+/* -------------------------------------------------------------------------- */
+
+export function dayMarkFromRow(row: DayMarkRow): DayMark {
+  return {
+    id: row.id,
+    title: row.title,
+    color: row.color,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    createdAt: millisFromDb(row.created_at),
+    updatedAt: millisFromDb(row.updated_at),
+  };
+}
+
+export function dayMarkToInsert(input: NewDayMarkInput, id?: string) {
+  return defined({
+    id,
+    title: input.title,
+    color: input.color,
+    start_date: input.startDate,
+    end_date: input.endDate,
+  });
+}
+
+export function dayMarkToUpdate(patch: DayMarkPatch) {
+  return defined({
+    title: patch.title,
+    color: patch.color,
+    start_date: patch.startDate,
+    end_date: patch.endDate,
   });
 }

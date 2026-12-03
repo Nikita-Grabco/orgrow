@@ -12,6 +12,7 @@ import { toast } from "sonner";
 
 import { toISODate } from "@/lib/dates";
 import { roundValue } from "@/lib/habits";
+import { applyDayMarkPatch } from "@/lib/day-marks";
 import { applyGoalPatch } from "@/lib/goals";
 import { applySpecialDatePatch } from "@/lib/special-dates";
 import { applyActivityPatch, applyNotePatch, applyTaskPatch, createId } from "@/lib/planner";
@@ -23,12 +24,15 @@ import {
 import type {
   Activity,
   ActivityPatch,
+  DayMark,
+  DayMarkPatch,
   Goal,
   GoalPatch,
   Habit,
   HabitLog,
   HabitPatch,
   NewActivityInput,
+  NewDayMarkInput,
   NewGoalInput,
   NewHabitInput,
   NewNoteInput,
@@ -62,6 +66,14 @@ interface ActivityDialogState {
   date: string | null;
 }
 
+interface DayMarkDialogState {
+  open: boolean;
+  mode: "create" | "edit";
+  markId: string | null;
+  /** Día con el que se abre el formulario nuevo. */
+  date: string | null;
+}
+
 interface GoalDialogState {
   open: boolean;
   mode: "create" | "edit";
@@ -87,6 +99,7 @@ interface PlannerContextValue {
   activities: Activity[];
   specialDates: SpecialDate[];
   goals: Goal[];
+  dayMarks: DayMark[];
   notes: Note[];
   /** False until saved data has been hydrated from the browser. */
   isReady: boolean;
@@ -109,6 +122,10 @@ interface PlannerContextValue {
   addGoal: (input: NewGoalInput) => void;
   editGoal: (id: string, patch: GoalPatch) => void;
   deleteGoal: (id: string) => void;
+
+  addDayMark: (input: NewDayMarkInput) => void;
+  editDayMark: (id: string, patch: DayMarkPatch) => void;
+  deleteDayMark: (id: string) => void;
 
   addHabit: (input: NewHabitInput) => void;
   editHabit: (id: string, patch: HabitPatch) => void;
@@ -140,6 +157,11 @@ interface PlannerContextValue {
   openEditGoal: (id: string) => void;
   setGoalDialogOpen: (open: boolean) => void;
 
+  dayMarkDialog: DayMarkDialogState;
+  openAddDayMark: (date?: string | null) => void;
+  openEditDayMark: (id: string) => void;
+  setDayMarkDialogOpen: (open: boolean) => void;
+
   specialDateDialog: SpecialDateDialogState;
   openAddSpecialDate: () => void;
   openEditSpecialDate: (id: string) => void;
@@ -168,6 +190,13 @@ const CLOSED_ACTIVITY_DIALOG: ActivityDialogState = {
 };
 
 const CLOSED_GOAL_DIALOG: GoalDialogState = { open: false, mode: "create", goalId: null };
+
+const CLOSED_DAY_MARK_DIALOG: DayMarkDialogState = {
+  open: false,
+  mode: "create",
+  markId: null,
+  date: null,
+};
 
 const CLOSED_SPECIAL_DATE_DIALOG: SpecialDateDialogState = {
   open: false,
@@ -205,6 +234,7 @@ export function PlannerProvider({
     habitLogs: habitLogsRepo,
     specialDates: specialDatesRepo,
     goals: goalsRepo,
+    dayMarks: dayMarksRepo,
   } = repos;
 
   // La función cambia en cada render del padre; la última es la que vale al cargar.
@@ -220,10 +250,12 @@ export function PlannerProvider({
   const [habitLogs, setHabitLogs] = useState<HabitLog[]>([]);
   const [specialDates, setSpecialDates] = useState<SpecialDate[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
+  const [dayMarks, setDayMarks] = useState<DayMark[]>([]);
   const [isReady, setIsReady] = useState(false);
   const [taskDialog, setTaskDialog] = useState<TaskDialogState>(CLOSED_TASK_DIALOG);
   const [activityDialog, setActivityDialog] = useState<ActivityDialogState>(CLOSED_ACTIVITY_DIALOG);
   const [goalDialog, setGoalDialog] = useState<GoalDialogState>(CLOSED_GOAL_DIALOG);
+  const [dayMarkDialog, setDayMarkDialog] = useState<DayMarkDialogState>(CLOSED_DAY_MARK_DIALOG);
   const [specialDateDialog, setSpecialDateDialog] = useState<SpecialDateDialogState>(
     CLOSED_SPECIAL_DATE_DIALOG,
   );
@@ -248,13 +280,35 @@ export function PlannerProvider({
           console.error("[orgrow] No se pudieron cargar los objetivos", error);
           return [] as Goal[];
         }),
+        // Sin la tabla (docs/supabase-day-marks.sql) el resto de la app carga igual.
+        dayMarksRepo.list().catch((error: unknown) => {
+          console.error("[orgrow] No se pudieron cargar las marcas de día", error);
+          return [] as DayMark[];
+        }),
       ]),
-    [tasksRepo, notesRepo, activitiesRepo, habitsRepo, habitLogsRepo, specialDatesRepo, goalsRepo],
+    [
+      tasksRepo,
+      notesRepo,
+      activitiesRepo,
+      habitsRepo,
+      habitLogsRepo,
+      specialDatesRepo,
+      goalsRepo,
+      dayMarksRepo,
+    ],
   );
 
   const reload = useCallback(async () => {
-    const [nextTasks, nextNotes, nextActivities, nextHabits, nextLogs, nextDates, nextGoals] =
-      await loadAll();
+    const [
+      nextTasks,
+      nextNotes,
+      nextActivities,
+      nextHabits,
+      nextLogs,
+      nextDates,
+      nextGoals,
+      nextMarks,
+    ] = await loadAll();
     setTasks(nextTasks);
     setNotes(nextNotes);
     setActivities(nextActivities);
@@ -262,6 +316,7 @@ export function PlannerProvider({
     setHabitLogs(nextLogs);
     setSpecialDates(nextDates);
     setGoals(nextGoals);
+    setDayMarks(nextMarks);
   }, [loadAll]);
 
   useEffect(() => {
@@ -279,7 +334,16 @@ export function PlannerProvider({
     prepare()
       .then(loadAll)
       .then(
-        ([nextTasks, nextNotes, nextActivities, nextHabits, nextLogs, nextDates, nextGoals]) => {
+        ([
+          nextTasks,
+          nextNotes,
+          nextActivities,
+          nextHabits,
+          nextLogs,
+          nextDates,
+          nextGoals,
+          nextMarks,
+        ]) => {
           if (!active) return;
           setTasks(nextTasks);
           setNotes(nextNotes);
@@ -288,6 +352,7 @@ export function PlannerProvider({
           setHabitLogs(nextLogs);
           setSpecialDates(nextDates);
           setGoals(nextGoals);
+          setDayMarks(nextMarks);
         },
       )
       .catch((error: unknown) => {
@@ -519,6 +584,41 @@ export function PlannerProvider({
     [goalsRepo, reportPersistError],
   );
 
+  const addDayMark = useCallback(
+    (input: NewDayMarkInput) => {
+      const now = Date.now();
+      const mark: DayMark = { ...input, id: createId("m"), createdAt: now, updatedAt: now };
+      setDayMarks((prev) => [...prev, mark]);
+      void dayMarksRepo
+        .create(mark)
+        .catch((error: unknown) => reportPersistError("No se pudo guardar la marca", error));
+    },
+    [dayMarksRepo, reportPersistError],
+  );
+
+  const editDayMark = useCallback(
+    (id: string, patch: DayMarkPatch) => {
+      const current = dayMarks.find((item) => item.id === id);
+      if (!current) return;
+      const updated = applyDayMarkPatch(current, patch);
+      setDayMarks((prev) => prev.map((item) => (item.id === id ? updated : item)));
+      void dayMarksRepo
+        .update(updated)
+        .catch((error: unknown) => reportPersistError("No se pudo guardar la marca", error));
+    },
+    [dayMarks, dayMarksRepo, reportPersistError],
+  );
+
+  const deleteDayMark = useCallback(
+    (id: string) => {
+      setDayMarks((prev) => prev.filter((item) => item.id !== id));
+      void dayMarksRepo
+        .remove(id)
+        .catch((error: unknown) => reportPersistError("No se pudo eliminar la marca", error));
+    },
+    [dayMarksRepo, reportPersistError],
+  );
+
   const addHabit = useCallback(
     (input: NewHabitInput) => {
       const now = Date.now();
@@ -688,6 +788,18 @@ export function PlannerProvider({
     setActivityDialog((prev) => ({ ...prev, open }));
   }, []);
 
+  const openAddDayMark = useCallback((date?: string | null) => {
+    setDayMarkDialog({ open: true, mode: "create", markId: null, date: date ?? null });
+  }, []);
+
+  const openEditDayMark = useCallback((id: string) => {
+    setDayMarkDialog({ open: true, mode: "edit", markId: id, date: null });
+  }, []);
+
+  const setDayMarkDialogOpen = useCallback((open: boolean) => {
+    setDayMarkDialog((prev) => ({ ...prev, open }));
+  }, []);
+
   const openAddGoal = useCallback(() => {
     setGoalDialog({ open: true, mode: "create", goalId: null });
   }, []);
@@ -730,6 +842,7 @@ export function PlannerProvider({
       activities,
       specialDates,
       goals,
+      dayMarks,
       notes,
       habits,
       habitLogs,
@@ -748,6 +861,9 @@ export function PlannerProvider({
       addGoal,
       editGoal,
       deleteGoal,
+      addDayMark,
+      editDayMark,
+      deleteDayMark,
       addHabit,
       editHabit,
       deleteHabit,
@@ -769,6 +885,10 @@ export function PlannerProvider({
       openAddGoal,
       openEditGoal,
       setGoalDialogOpen,
+      dayMarkDialog,
+      openAddDayMark,
+      openEditDayMark,
+      setDayMarkDialogOpen,
       specialDateDialog,
       openAddSpecialDate,
       openEditSpecialDate,
@@ -783,6 +903,7 @@ export function PlannerProvider({
       activities,
       specialDates,
       goals,
+      dayMarks,
       notes,
       habits,
       habitLogs,
@@ -801,6 +922,9 @@ export function PlannerProvider({
       addGoal,
       editGoal,
       deleteGoal,
+      addDayMark,
+      editDayMark,
+      deleteDayMark,
       addHabit,
       editHabit,
       deleteHabit,
@@ -822,6 +946,10 @@ export function PlannerProvider({
       openAddGoal,
       openEditGoal,
       setGoalDialogOpen,
+      dayMarkDialog,
+      openAddDayMark,
+      openEditDayMark,
+      setDayMarkDialogOpen,
       specialDateDialog,
       openAddSpecialDate,
       openEditSpecialDate,

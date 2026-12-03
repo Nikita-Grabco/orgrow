@@ -16,6 +16,9 @@ import {
   activityToInsert,
   activityToUpdate,
   habitFromRow,
+  dayMarkFromRow,
+  dayMarkToInsert,
+  dayMarkToUpdate,
   goalFromRow,
   goalToInsert,
   goalToUpdate,
@@ -34,6 +37,7 @@ import {
   taskToInsert,
   taskToUpdate,
   type ActivityRow,
+  type DayMarkRow,
   type GoalRow,
   type HabitLogRow,
   type HabitRow,
@@ -41,6 +45,10 @@ import {
   type SpecialDateRow,
   type TaskRow,
 } from "@/services/mappers";
+import {
+  createLocalDayMarksRepository,
+  type DayMarksRepository,
+} from "@/services/day-marks-repository";
 import { createLocalGoalsRepository, type GoalsRepository } from "@/services/goals-repository";
 import {
   createLocalSpecialDatesRepository,
@@ -48,7 +56,16 @@ import {
 } from "@/services/special-dates-repository";
 import { createLocalNotesRepository, type NotesRepository } from "@/services/notes-repository";
 import { createLocalTasksRepository, type TasksRepository } from "@/services/tasks-repository";
-import type { Activity, Goal, Habit, HabitLog, Note, SpecialDate, Task } from "@/types/planner";
+import type {
+  Activity,
+  DayMark,
+  Goal,
+  Habit,
+  HabitLog,
+  Note,
+  SpecialDate,
+  Task,
+} from "@/types/planner";
 
 /** Los repositorios que necesita el store, sea cual sea el almacenamiento. */
 export interface PlannerRepositories {
@@ -59,6 +76,7 @@ export interface PlannerRepositories {
   habitLogs: HabitLogsRepository;
   specialDates: SpecialDatesRepository;
   goals: GoalsRepository;
+  dayMarks: DayMarksRepository;
 }
 
 export function createLocalPlannerRepositories(): PlannerRepositories {
@@ -70,6 +88,7 @@ export function createLocalPlannerRepositories(): PlannerRepositories {
     habitLogs: createLocalHabitLogsRepository(),
     specialDates: createLocalSpecialDatesRepository(),
     goals: createLocalGoalsRepository(),
+    dayMarks: createLocalDayMarksRepository(),
   };
 }
 
@@ -433,6 +452,48 @@ export function createSupabaseGoalsRepository(client: SupabaseClient): GoalsRepo
   };
 }
 
+export function createSupabaseDayMarksRepository(client: SupabaseClient): DayMarksRepository {
+  return {
+    async list() {
+      const rows = await fetchAll<DayMarkRow>(client, "day_marks", [
+        { column: "start_date", ascending: true },
+      ]);
+      return rows.map(dayMarkFromRow);
+    },
+
+    async create(mark) {
+      const { data, error } = await client
+        .from("day_marks")
+        .insert(dayMarkToInsert(mark, mark.id))
+        .select()
+        .single<DayMarkRow>();
+      if (error) fail(error);
+      return dayMarkFromRow(data);
+    },
+
+    async update(mark) {
+      const { data, error } = await client
+        .from("day_marks")
+        .update(
+          dayMarkToUpdate({
+            title: mark.title,
+            color: mark.color,
+            startDate: mark.startDate,
+            endDate: mark.endDate,
+          }),
+        )
+        .eq("id", mark.id)
+        .select()
+        .maybeSingle<DayMarkRow>();
+      if (error) fail(error);
+      if (!data) throw new Error(`No existe la marca "${mark.id}"`);
+      return dayMarkFromRow(data);
+    },
+
+    remove: (id) => removeById(client, "day_marks", id),
+  };
+}
+
 export function createSupabasePlannerRepositories(client: SupabaseClient): PlannerRepositories {
   return {
     tasks: createSupabaseTasksRepository(client),
@@ -442,6 +503,7 @@ export function createSupabasePlannerRepositories(client: SupabaseClient): Plann
     habitLogs: createSupabaseHabitLogsRepository(client),
     specialDates: createSupabaseSpecialDatesRepository(client),
     goals: createSupabaseGoalsRepository(client),
+    dayMarks: createSupabaseDayMarksRepository(client),
   };
 }
 
@@ -458,6 +520,7 @@ export interface ImportPayload {
   /** Opcional: las copias antiguas no las traen. */
   specialDates?: SpecialDate[];
   goals?: Goal[];
+  dayMarks?: DayMark[];
 }
 
 /**
@@ -521,6 +584,15 @@ export async function importPlannerData(
       ...goalToInsert(goal, goal.id),
       achieved_at: goal.achievedAt ? millisToDb(goal.achievedAt) : null,
       created_at: millisToDb(goal.createdAt),
+    })),
+    "id",
+  );
+
+  await upsert(
+    "day_marks",
+    (data.dayMarks ?? []).map((mark) => ({
+      ...dayMarkToInsert(mark, mark.id),
+      created_at: millisToDb(mark.createdAt),
     })),
     "id",
   );

@@ -1,6 +1,8 @@
 import { CATEGORY_IDS, NOTE_KIND_IDS, PRIORITY_IDS, readCustomCategory } from "@/config/categories";
+import { MARK_COLOR_IDS } from "@/config/day-marks";
 import { SPECIAL_DATE_KIND_IDS } from "@/config/special-dates";
 import { isValidISODate } from "@/lib/dates";
+import { clampEnd } from "@/lib/day-marks";
 import { normalizeMilestones } from "@/lib/goals";
 import { maxDayOfMonth } from "@/lib/special-dates";
 import { habitLogId } from "@/services/habits-repository";
@@ -9,6 +11,8 @@ import type { ImportPayload } from "@/services/supabase-repositories";
 import type {
   Activity,
   CategoryId,
+  DayMark,
+  MarkColorId,
   Habit,
   HabitFrequency,
   HabitKind,
@@ -180,6 +184,28 @@ function readActivity(raw: unknown, now: number): Activity | null {
     ...(end && end > start ? { end } : {}),
     ...(location ? { location } : {}),
     remindBefore: remind(raw["remindBefore"]),
+    createdAt,
+    updatedAt: millis(raw["updatedAt"], createdAt),
+  };
+}
+
+function readDayMark(raw: unknown, now: number): DayMark | null {
+  if (!isObject(raw)) return null;
+  const id = text(raw["id"], 1, 100);
+  const title = text(raw["title"], 1, 80);
+  const color = oneOf<MarkColorId>(raw["color"], MARK_COLOR_IDS);
+  const startDate = raw["startDate"];
+  if (!id || !title || !color || typeof startDate !== "string" || !isValidISODate(startDate)) {
+    return null;
+  }
+  const endDate = clampEnd(startDate, typeof raw["endDate"] === "string" ? raw["endDate"] : null);
+  const createdAt = millis(raw["createdAt"], now);
+  return {
+    id,
+    title,
+    color,
+    startDate,
+    endDate,
     createdAt,
     updatedAt: millis(raw["updatedAt"], createdAt),
   };
@@ -372,6 +398,7 @@ export function parseBackup(source: string, now: number = Date.now()): BackupRes
   const logs = readList(data["habitLogs"], readLog);
   const specialDates = readList(data["specialDates"], (item) => readSpecialDate(item, now));
   const goals = readList(data["goals"], (item) => readGoal(item, now));
+  const dayMarks = readList(data["dayMarks"], (item) => readDayMark(item, now));
 
   // Un registro de hábito sin su hábito (o repetido el mismo día) no sirve.
   const habitIds = new Set(habits.items.map((habit) => habit.id));
@@ -403,6 +430,7 @@ export function parseBackup(source: string, now: number = Date.now()): BackupRes
         habitLogs,
         specialDates: specialDates.items,
         goals: goals.items,
+        dayMarks: dayMarks.items,
       },
       skipped:
         tasks.skipped +
@@ -412,6 +440,7 @@ export function parseBackup(source: string, now: number = Date.now()): BackupRes
         logs.skipped +
         specialDates.skipped +
         goals.skipped +
+        dayMarks.skipped +
         orphanLogs,
     },
   };
@@ -441,6 +470,10 @@ export function assignBackupIds(parsed: ParsedBackup, userId: string): ImportPay
       id: idFor("activity", activity.id),
     })),
     goals: (parsed.payload.goals ?? []).map((goal) => ({ ...goal, id: idFor("goal", goal.id) })),
+    dayMarks: (parsed.payload.dayMarks ?? []).map((mark) => ({
+      ...mark,
+      id: idFor("day-mark", mark.id),
+    })),
     specialDates: (parsed.payload.specialDates ?? []).map((date) => ({
       ...date,
       id: idFor("special-date", date.id),

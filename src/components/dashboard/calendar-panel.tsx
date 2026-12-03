@@ -9,6 +9,7 @@ import { DayPlan } from "@/components/day/day-plan";
 import { Chip } from "@/components/common/chip";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/categories";
+import { MARK_COLORS } from "@/config/day-marks";
 import { useToday } from "@/hooks/use-today";
 import {
   dayOfMonth,
@@ -21,6 +22,7 @@ import {
   weekdayInitials,
 } from "@/lib/dates";
 import { loadStyle } from "@/lib/day-load";
+import { markCellStyle, marksOn } from "@/lib/day-marks";
 import { specialDatesOn } from "@/lib/special-dates";
 import { getActivitiesOn } from "@/lib/planner";
 import { cn } from "@/lib/utils";
@@ -28,7 +30,7 @@ import { usePlanner } from "@/store/planner-store";
 
 /** Month calendar with its events, plus the agenda of the selected day beside it. */
 export function CalendarPanel({ side }: { side?: ReactNode }) {
-  const { activities, tasks, specialDates, openEditSpecialDate } = usePlanner();
+  const { activities, tasks, specialDates, dayMarks, openEditSpecialDate } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
 
@@ -146,6 +148,7 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
             {dates.map((dateISO) => {
               const dayActivities = getActivitiesOn(activities, dateISO);
               const daySpecial = specialDatesOn(specialDates, dateISO);
+              const dayMarkList = marksOn(dayMarks, dateISO);
               const pendingTasks = tasks.filter(
                 (task) => task.dueDate === dateISO && !task.completed,
               ).length;
@@ -160,7 +163,9 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
                   onClick={() => setSelectedISO(dateISO)}
                   aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
                   aria-pressed={isSelected}
-                  style={loadStyle(dayActivities.length + pendingTasks)}
+                  style={
+                    markCellStyle(dayMarkList) ?? loadStyle(dayActivities.length + pendingTasks)
+                  }
                   className={cn(
                     "flex min-h-12 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-xl border border-transparent p-1 text-center transition-colors hover:border-primary/40 hover:bg-secondary/50",
                     !inMonth && "opacity-35",
@@ -179,6 +184,12 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
 
                   <div className="flex flex-wrap justify-center gap-0.5">
                     {daySpecial.length > 0 && <span className="size-1.5 rounded-full bg-primary" />}
+                    {dayMarkList.slice(0, 2).map((mark) => (
+                      <span
+                        key={mark.id}
+                        className={cn("size-1.5 rounded-sm", MARK_COLORS[mark.color].dot)}
+                      />
+                    ))}
                     {pendingTasks > 0 && (
                       <span className="size-1.5 rounded-full bg-muted-foreground/70" />
                     )}

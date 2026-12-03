@@ -247,3 +247,26 @@ export type GoalPatch = Partial<
   /** `null` clears the custom category; `undefined` leaves it untouched. */
   customCategory?: string | null | undefined;
 };
+
+/* -------------------------------------------------------------------------- */
+/* Marcas de día (festivos, semana de exámenes…)                              */
+/* -------------------------------------------------------------------------- */
+
+export type MarkColorId = "violeta" | "azul" | "turquesa" | "rojo" | "ambar" | "gris";
+
+/** Colorea uno o varios días seguidos con un nombre ("Festivo", "Semana de exámenes"). */
+export interface DayMark {
+  id: string;
+  title: string;
+  color: MarkColorId;
+  /** Local calendar date "YYYY-MM-DD". */
+  startDate: string;
+  /** Último día incluido; igual que `startDate` si es un solo día. */
+  endDate: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type NewDayMarkInput = Pick<DayMark, "title" | "color" | "startDate" | "endDate">;
+
+export type DayMarkPatch = Partial<NewDayMarkInput>;

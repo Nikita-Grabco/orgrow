@@ -13,14 +13,14 @@ import { t } from "@/lib/i18n";
 
 export function DataSection() {
   const { user } = useAuth();
-  const { tasks, notes, activities, habits, habitLogs, specialDates, goals, reloadData } =
+  const { tasks, notes, activities, habits, habitLogs, specialDates, goals, dayMarks, reloadData } =
     usePlanner();
   const fileInput = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
 
   function exportData() {
     const file = createBackup(
-      { tasks, notes, activities, habits, habitLogs, specialDates, goals },
+      { tasks, notes, activities, habits, habitLogs, specialDates, goals, dayMarks },
       user?.id ?? null,
       new Date(),
     );

@@ -40,7 +40,7 @@ export const Route = createFileRoute("/agenda")({
 });
 
 function AgendaPage() {
-  const { activities, tasks, specialDates, isReady, openAddActivity } = usePlanner();
+  const { activities, tasks, specialDates, dayMarks, isReady, openAddActivity } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
 
@@ -132,6 +132,7 @@ function AgendaPage() {
             anchorISO={anchorISO}
             activities={activities}
             specialDates={specialDates}
+            dayMarks={dayMarks}
             tasks={tasks}
             todayISO={todayISO}
             onSelectDay={selectDay}
