@@ -5,16 +5,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSwipeNav } from "@/hooks/use-swipe-nav";
 import { t } from "@/lib/i18n";
 
-import { ActivityList } from "@/components/activities/activity-list";
 import { DayPlan } from "@/components/day/day-plan";
 import { Chip } from "@/components/common/chip";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/categories";
 import { useToday } from "@/hooks/use-today";
 import {
-  currentTimeString,
   dayOfMonth,
-  dueDateLabel,
   isSameMonthISO,
   longDateLabel,
   monthGridISO,
@@ -25,7 +22,7 @@ import {
 } from "@/lib/dates";
 import { loadStyle } from "@/lib/day-load";
 import { specialDatesOn } from "@/lib/special-dates";
-import { getActivitiesOn, getUpcomingActivities, groupActivitiesByDate } from "@/lib/planner";
+import { getActivitiesOn } from "@/lib/planner";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 
@@ -34,7 +31,6 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
   const { activities, tasks, specialDates, openEditSpecialDate } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
-  const nowTime = today ? currentTimeString(today) : null;
 
   const [anchorISO, setAnchorISO] = useState<string | null>(null);
   const [selectedISO, setSelectedISO] = useState<string | null>(null);
@@ -56,14 +52,6 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
 
   const selectedSpecial = specialDatesOn(specialDates, selected);
   const isTodaySelected = selected !== null && selected === todayISO;
-  // On today, also show what comes next so the panel answers "what's coming up".
-  const followingGroups = isTodaySelected
-    ? groupActivitiesByDate(
-        getUpcomingActivities(activities, todayISO, nowTime).filter(
-          (activity) => activity.date !== todayISO,
-        ),
-      ).slice(0, 3)
-    : [];
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-6 lg:grid-cols-5">
@@ -104,17 +92,6 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
           )}
 
           <DayPlan dateISO={selected} />
-
-          {followingGroups.length > 0 && (
-            <div className="mt-6 space-y-5 border-t border-border pt-5">
-              {followingGroups.map((group) => (
-                <div key={group.date}>
-                  <p className="eyebrow mb-2.5">{dueDateLabel(group.date, today)}</p>
-                  <ActivityList activities={group.activities} />
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </section>
       <div className="flex min-w-0 flex-col gap-4 sm:gap-6 lg:col-span-2">
