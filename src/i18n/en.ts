@@ -656,7 +656,8 @@ export const EN: Record<string, string> = {
   sábado: "Saturday",
   domingo: "Sunday",
   "Próximos eventos": "Upcoming events",
-  "{n} por delante. Toca uno para verlo o editarlo.": "{n} ahead. Tap one to view or edit it.",
+  "Los 7 días siguientes. Toca uno para verlo o editarlo.":
+    "The next 7 days. Tap one to view or edit it.",
   "Ver {n} más": "See {n} more",
   "Ver próximos": "See upcoming",
 };

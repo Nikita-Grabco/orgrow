@@ -32,7 +32,7 @@ export function UpcomingDialog({ open, onOpenChange, upcoming, today }: Upcoming
         <DialogHeader>
           <DialogTitle>{t("Próximos eventos")}</DialogTitle>
           <DialogDescription>
-            {t("{n} por delante. Toca uno para verlo o editarlo.", { n: upcoming.length })}
+            {t("Los 7 días siguientes. Toca uno para verlo o editarlo.")}
           </DialogDescription>
         </DialogHeader>
 

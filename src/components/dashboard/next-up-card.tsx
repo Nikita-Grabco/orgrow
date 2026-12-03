@@ -9,6 +9,7 @@ import {
   dueDateLabel,
   formatCountdown,
   minutesUntil,
+  shiftISODate,
   toISODate,
 } from "@/lib/dates";
 import { getUpcomingActivities } from "@/lib/planner";
@@ -27,17 +28,20 @@ export function NextUpCard() {
     today ? currentTimeString(today) : null,
   );
   const next = upcoming[0];
-  const more = upcoming.length - 1;
+  // La ventana solo lista los 7 días siguientes; la tarjeta puede mostrar uno más lejano.
+  const limit = today ? shiftISODate(toISODate(today), 7) : null;
+  const week = limit ? upcoming.filter((activity) => activity.date <= limit) : [];
+  const more = week.length - (week[0] === next ? 1 : 0);
   const countdown =
     next && today ? formatCountdown(minutesUntil(next.date, next.start, today)) : null;
 
   return (
     <>
       <section
-        onClick={next ? () => setOpen(true) : undefined}
+        onClick={week.length > 0 ? () => setOpen(true) : undefined}
         className={cn(
           "relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-hero p-5 shadow-soft sm:p-6",
-          next && "cursor-pointer transition-colors hover:border-primary/40",
+          week.length > 0 && "cursor-pointer transition-colors hover:border-primary/40",
         )}
       >
         <div className="flex items-center justify-between">
@@ -68,17 +72,19 @@ export function NextUpCard() {
               )}
               <CategoryBadge category={next.category} />
             </div>
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                setOpen(true);
-              }}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {more > 0 ? t("Ver {n} más", { n: more }) : t("Ver próximos")}
-              <ChevronRight className="size-3.5" />
-            </button>
+            {week.length > 0 && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setOpen(true);
+                }}
+                className="mt-4 inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {more > 0 ? t("Ver {n} más", { n: more }) : t("Ver próximos")}
+                <ChevronRight className="size-3.5" />
+              </button>
+            )}
           </div>
         ) : (
           <p className="mt-4 font-display font-semibold text-xl text-foreground">
@@ -86,7 +92,7 @@ export function NextUpCard() {
           </p>
         )}
       </section>
-      <UpcomingDialog open={open} onOpenChange={setOpen} upcoming={upcoming} today={today} />
+      <UpcomingDialog open={open} onOpenChange={setOpen} upcoming={week} today={today} />
     </>
   );
 }
