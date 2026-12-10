@@ -345,7 +345,13 @@ function useSeries(): {
         notice:
           "Cotizaciones reales: inicia sesión con una cuenta que tenga el permiso de inversiones.",
       };
-    if (!result.configured) return { series: sim, source: "simulated" as const, notice: null };
+    if (!result.configured)
+      return {
+        series: sim,
+        source: "simulated" as const,
+        notice:
+          "El servidor no encuentra la clave TWELVE_DATA_API_KEY (revisa que esté en las variables del Worker, con ese nombre exacto).",
+      };
 
     const fx = result.series["EUR/USD"]?.points;
     const out: Record<string, MarketPoint[]> = {};
