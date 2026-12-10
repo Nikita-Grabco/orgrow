@@ -764,6 +764,7 @@ function InvestDashboard({ holdings }: { holdings: Asset[] }) {
             <p className="eyebrow">Tu posición</p>
             {[
               ["Cantidad", String(asset.qty).replace(".", ",")],
+              ["Invertido", eur(asset.qty * asset.avgCost)],
               ["Precio medio de compra", eur(asset.avgCost)],
               ["Valor actual", eur(posValue)],
               ["Ganancia / pérdida", `${posGain >= 0 ? "+" : ""}${eur(posGain)}`],

@@ -38,12 +38,16 @@ function InvestmentForm({
   const [symbol, setSymbol] = useState(investment?.symbol ?? "");
   const [name, setName] = useState(investment?.name ?? "");
   const [quantity, setQuantity] = useState(investment ? num(investment.quantity) : "");
-  const [avgCost, setAvgCost] = useState(investment ? num(investment.avgCost) : "");
+  const [invested, setInvested] = useState(
+    investment ? num(Math.round(investment.quantity * investment.avgCost * 100) / 100) : "",
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const normalized = normalizeSymbol(symbol, kind);
   const qty = parseDecimal(quantity, 8);
-  const cost = parseDecimal(avgCost, 6);
+  const total = parseDecimal(invested, 2);
+  // El precio medio sale de lo invertido entre las unidades: no hay que calcularlo a mano.
+  const cost = qty !== null && total !== null ? total / qty : null;
   const symbolOk = SYMBOL_PATTERN.test(normalized);
   const canSubmit = symbolOk && qty !== null && cost !== null;
   const hint = KINDS.find((item) => item.id === kind)!.hint;
@@ -105,21 +109,33 @@ function InvestmentForm({
           />
         </div>
         <div className="space-y-2">
-          <p className="eyebrow">Precio medio de compra (€)</p>
+          <p className="eyebrow">Total invertido (€)</p>
           <Input
             inputMode="decimal"
-            value={avgCost}
-            onChange={(event) => setAvgCost(event.target.value)}
-            placeholder="150,00"
-            aria-label="Precio medio de compra en euros"
-            aria-invalid={avgCost.trim() !== "" && cost === null}
+            value={invested}
+            onChange={(event) => setInvested(event.target.value)}
+            placeholder="1800,00"
+            aria-label="Total invertido en euros"
+            aria-invalid={invested.trim() !== "" && total === null}
             className="h-10 rounded-xl tabular-nums"
           />
         </div>
       </div>
+      {cost !== null && (
+        <p className="text-sm font-medium">
+          Precio medio:{" "}
+          {new Intl.NumberFormat("es-ES", {
+            style: "currency",
+            currency: "EUR",
+            maximumFractionDigits: 4,
+          }).format(cost)}{" "}
+          por unidad
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
-        El símbolo es el de Twelve Data. Si ya tienes este activo, la compra se suma a tu posición y
-        se recalcula el precio medio.
+        Pon cuántas unidades tienes y cuánto has pagado en total por ellas (con comisiones, si
+        quieres). El precio medio se calcula solo. Si ya tienes este activo, la compra se suma a tu
+        posición.
       </p>
 
       <DialogFooter className="gap-2 pt-2 sm:justify-between sm:gap-2">
@@ -180,7 +196,7 @@ export function InvestmentDialog() {
             {mode === "edit" ? "Editar inversión" : "Nueva inversión"}
           </DialogTitle>
           <DialogDescription>
-            Apunta lo que tienes: cantidad y precio medio de compra.
+            Apunta lo que tienes: cuántas unidades y cuánto has invertido.
           </DialogDescription>
         </DialogHeader>
         <InvestmentForm

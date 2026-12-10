@@ -50,8 +50,8 @@ describe("InvestView", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Añadir mi primera inversión/ }));
     fireEvent.change(await screen.findByLabelText("Símbolo"), { target: { value: "aapl" } });
     fireEvent.change(screen.getByLabelText("Cantidad"), { target: { value: "12" } });
-    fireEvent.change(screen.getByLabelText("Precio medio de compra en euros"), {
-      target: { value: "150,5" },
+    fireEvent.change(screen.getByLabelText("Total invertido en euros"), {
+      target: { value: "1806" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
 
