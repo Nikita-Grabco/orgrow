@@ -19,22 +19,32 @@ import {
   Briefcase,
   ChevronLeft,
   ChevronRight,
+  Pencil,
   PiggyBank,
+  Plus,
   TrendingUp,
   Wallet,
 } from "lucide-react";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { SectionCard } from "@/components/common/section-card";
+import { InvestmentDialog } from "@/components/invest/investment-dialog";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { tickerOf } from "@/lib/investments";
 import { alignSeries, usdToEur, type MarketPoint } from "@/lib/market";
 import { cn } from "@/lib/utils";
 import { getMarketSeries, type MarketResult } from "@/services/market-data";
 import { getSupabaseClient } from "@/services/supabase-client";
+import { useInvestments } from "@/store/investments-store";
+import type { Investment } from "@/types/investments";
 
 /* Demo: si el servidor tiene clave de Twelve Data usa cotizaciones reales; si no, datos SIMULADOS (paseo aleatorio con semilla fija). */
 
 type AssetType = "stock" | "etf" | "crypto";
 
 interface Asset {
+  id: string;
   symbol: string;
   /** Símbolo en Twelve Data. */
   api: string;
@@ -47,92 +57,10 @@ interface Asset {
   drift: number;
 }
 
-const ASSETS: Asset[] = [
-  {
-    symbol: "AAPL",
-    api: "AAPL",
-    name: "Apple Inc.",
-    type: "stock",
-    price: 189.4,
-    qty: 12,
-    avgCost: 152.3,
-    volatility: 0.016,
-    drift: 0.0006,
-  },
-  {
-    symbol: "MSFT",
-    api: "MSFT",
-    name: "Microsoft Corp.",
-    type: "stock",
-    price: 402.1,
-    qty: 5,
-    avgCost: 340.0,
-    volatility: 0.014,
-    drift: 0.0006,
-  },
-  {
-    symbol: "NVDA",
-    api: "NVDA",
-    name: "NVIDIA Corp.",
-    type: "stock",
-    price: 118.6,
-    qty: 20,
-    avgCost: 74.5,
-    volatility: 0.028,
-    drift: 0.0012,
-  },
-  {
-    symbol: "VT",
-    api: "VT",
-    name: "Vanguard Total World ETF",
-    type: "etf",
-    price: 112.4,
-    qty: 38,
-    avgCost: 108.2,
-    volatility: 0.008,
-    drift: 0.0004,
-  },
-  {
-    symbol: "VOO",
-    api: "VOO",
-    name: "Vanguard S&P 500 ETF",
-    type: "etf",
-    price: 478.2,
-    qty: 6,
-    avgCost: 431.0,
-    volatility: 0.009,
-    drift: 0.0005,
-  },
-  {
-    symbol: "BTC",
-    api: "BTC/USD",
-    name: "Bitcoin",
-    type: "crypto",
-    price: 61250,
-    qty: 0.045,
-    avgCost: 38400,
-    volatility: 0.032,
-    drift: 0.0009,
-  },
-  {
-    symbol: "ETH",
-    api: "ETH/USD",
-    name: "Ethereum",
-    type: "crypto",
-    price: 2980,
-    qty: 0.9,
-    avgCost: 2350,
-    volatility: 0.035,
-    drift: 0.0004,
-  },
-];
-
-const CASH = 1450;
-const TYPE_META: Record<AssetType | "cash", { label: string; color: string }> = {
+const TYPE_META: Record<AssetType, { label: string; color: string }> = {
   stock: { label: "Acciones", color: "var(--chart-1)" },
   etf: { label: "ETF", color: "var(--chart-2)" },
   crypto: { label: "Cripto", color: "var(--chart-4)" },
-  cash: { label: "Efectivo", color: "var(--chart-5)" },
 };
 
 /** Historial simulado: 5 años. "Todo" = todo el historial. */
@@ -196,14 +124,6 @@ const TOOLTIP_STYLE = {
   color: "var(--foreground)",
   fontSize: 12,
 } as const;
-
-const TRANSACTIONS = [
-  { label: "Compra 2 × NVDA", date: "Hoy", amount: -237.2 },
-  { label: "Dividendo Microsoft", date: "Hace 3 días", amount: 3.75 },
-  { label: "Aportación VT (3 part.)", date: "Hace 6 días", amount: -374.4 },
-  { label: "Compra 0,005 BTC", date: "Hace 12 días", amount: -306.25 },
-  { label: "Interés cuenta remunerada", date: "Hace 15 días", amount: 4.12 },
-];
 
 function Delta({ value, className }: { value: number; className?: string }) {
   const up = value >= 0;
@@ -301,20 +221,29 @@ const DENIED: MarketResult = { allowed: false, configured: true, series: {}, err
 type Source = "loading" | "simulated" | "real" | "error";
 
 /** Series en euros por símbolo de la app. Real si el servidor tiene clave; si no, simulada. */
-function useSeries(): {
+function useSeries(holdings: Asset[]): {
   series: Record<string, MarketPoint[]>;
   source: Source;
   notice: string | null;
 } {
   const sim = useMemo(
-    () => Object.fromEntries(ASSETS.map((a, i) => [a.symbol, simulatedSeries(a, 1000 + i * 77)])),
-    [],
+    () => Object.fromEntries(holdings.map((a, i) => [a.symbol, simulatedSeries(a, 1000 + i * 77)])),
+    [holdings],
   );
   const [result, setResult] = useState<MarketResult | "error" | null>(null);
+  const holdingsKey = useMemo(
+    () =>
+      holdings
+        .map((a) => a.api)
+        .sort()
+        .join(","),
+    [holdings],
+  );
 
   useEffect(() => {
+    if (holdingsKey === "") return;
     let cancelled = false;
-    const symbols = [...ASSETS.map((a) => a.api), "EUR/USD"];
+    const symbols = [...holdingsKey.split(","), "EUR/USD"];
     // Sin sesión no hay cotizaciones reales: se queda en datos simulados.
     getSupabaseClient()
       .auth.getSession()
@@ -328,7 +257,7 @@ function useSeries(): {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [holdingsKey]);
 
   return useMemo(() => {
     if (result === null) return { series: sim, source: "loading" as const, notice: null };
@@ -356,7 +285,7 @@ function useSeries(): {
     const fx = result.series["EUR/USD"]?.points;
     const out: Record<string, MarketPoint[]> = {};
     const missing: string[] = [];
-    for (const a of ASSETS) {
+    for (const a of holdings) {
       const s = result.series[a.api];
       if (!s) {
         missing.push(a.symbol);
@@ -392,14 +321,15 @@ function useSeries(): {
   }, [result, sim]);
 }
 
-export function InvestView() {
+function InvestDashboard({ holdings }: { holdings: Asset[] }) {
+  const { openAdd, openEdit } = useInvestments();
   const [range, setRange] = useState<RangeId>("1A");
   const [assetRange, setAssetRange] = useState<RangeId>("6M");
-  const [selected, setSelected] = useState("NVDA");
+  const [selected, setSelected] = useState("");
   const [drill, setDrill] = useState<AssetType | null>(null);
 
-  const { series, source, notice } = useSeries();
-  const assets = useMemo(() => ASSETS.filter((a) => series[a.symbol]), [series]);
+  const { series, source, notice } = useSeries(holdings);
+  const assets = useMemo(() => holdings.filter((a) => series[a.symbol]), [holdings, series]);
   const priceOf = (a: Asset) => {
     const s = series[a.symbol]!;
     return s[s.length - 1]!.v;
@@ -412,7 +342,7 @@ export function InvestView() {
     );
     return aligned.dates.map((t, i) => ({
       t,
-      v: CASH + assets.reduce((sum, a) => sum + a.qty * aligned.values[a.symbol]![i]!, 0),
+      v: assets.reduce((sum, a) => sum + a.qty * aligned.values[a.symbol]![i]!, 0),
     }));
   }, [assets, series]);
 
@@ -422,7 +352,7 @@ export function InvestView() {
     return {
       invested,
       value,
-      total: value + CASH,
+      total: value,
       gain: value - invested,
       gainPct: invested ? ((value - invested) / invested) * 100 : 0,
     };
@@ -445,19 +375,24 @@ export function InvestView() {
   const change = (data: { value: number }[]) =>
     ((data[data.length - 1]!.value - data[0]!.value) / data[0]!.value) * 100;
 
+  if (assets.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Sin cotizaciones para tus inversiones. Revisa los símbolos o inténtalo más tarde.
+      </p>
+    );
+  }
+
   const perfData = toChart(cut(portfolio, range), range);
   const perfEnd = perfData[perfData.length - 1]!.value;
   const perfChange = change(perfData);
 
-  const allocation = (["stock", "etf", "crypto", "cash"] as const)
+  const allocation = (["stock", "etf", "crypto"] as const)
     .map((type) => ({
       type,
       label: TYPE_META[type].label,
       color: TYPE_META[type].color,
-      value:
-        type === "cash"
-          ? CASH
-          : assets.filter((a) => a.type === type).reduce((s, a) => s + a.qty * priceOf(a), 0),
+      value: assets.filter((a) => a.type === type).reduce((s, a) => s + a.qty * priceOf(a), 0),
     }))
     .filter((a) => a.value > 0);
 
@@ -473,7 +408,7 @@ export function InvestView() {
         .filter((a) => a.type === drill)
         .map((a, i) => ({
           key: a.symbol,
-          label: a.symbol,
+          label: tickerOf(a.symbol),
           sub: a.name,
           color: SHADES[i % SHADES.length]!,
           value: a.qty * priceOf(a),
@@ -485,7 +420,7 @@ export function InvestView() {
         sub: "",
         color: a.color,
         value: a.value,
-        drillable: a.type !== "cash",
+        drillable: true,
       }));
   const rowsTotal = rows.reduce((s, r) => s + r.value, 0);
   const openRow = (r: (typeof rows)[number]) => {
@@ -521,9 +456,6 @@ export function InvestView() {
             <span className="size-2 rounded-full bg-muted-foreground" /> Datos simulados
           </span>
         )}
-        <span className="text-muted-foreground">
-          Cartera de ejemplo: aún no puedes apuntar tus compras.
-        </span>
         {notice && <span className="text-muted-foreground">{notice}</span>}
       </div>
 
@@ -551,10 +483,10 @@ export function InvestView() {
           sub="Lo que has puesto de tu bolsillo"
         />
         <Kpi
-          label="Efectivo disponible"
-          value={eur(CASH)}
+          label="Activos"
+          value={String(assets.length)}
           icon={PiggyBank}
-          sub="Listo para invertir"
+          sub="Posiciones en tu cartera"
         />
       </div>
 
@@ -750,9 +682,9 @@ export function InvestView() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="grid size-6 place-items-center rounded-md bg-muted text-[9px] font-bold">
-                      {a.symbol.slice(0, 2)}
+                      {tickerOf(a.symbol).slice(0, 2)}
                     </span>
-                    <p className="text-sm font-semibold">{a.symbol}</p>
+                    <p className="text-sm font-semibold">{tickerOf(a.symbol)}</p>
                   </div>
                   <p className="mt-1.5 text-sm font-medium">{eur(last, last > 1000 ? 0 : 2)}</p>
                   <Delta value={day} className="text-xs" />
@@ -767,7 +699,7 @@ export function InvestView() {
         </div>
       </SectionCard>
 
-      <SectionCard title={`${asset.name} (${asset.symbol})`}>
+      <SectionCard title={`${asset.name} (${tickerOf(asset.symbol)})`}>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -849,8 +781,15 @@ export function InvestView() {
         </div>
       </SectionCard>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <SectionCard title="Mis inversiones">
+      <div>
+        <SectionCard
+          title="Mis inversiones"
+          action={
+            <Button size="sm" onClick={openAdd}>
+              <Plus /> Añadir
+            </Button>
+          }
+        >
           <ul className="divide-y divide-border">
             {[...assets]
               .sort((a, b) => b.qty * priceOf(b) - a.qty * priceOf(a))
@@ -859,14 +798,14 @@ export function InvestView() {
                 const weight = (value / totals.value) * 100;
                 const g = ((priceOf(a) - a.avgCost) / a.avgCost) * 100;
                 return (
-                  <li key={a.symbol}>
+                  <li key={a.symbol} className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setSelected(a.symbol)}
-                      className="flex w-full items-center gap-3 py-3 text-left"
+                      className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left"
                     >
                       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-[11px] font-bold">
-                        {a.symbol.slice(0, 4)}
+                        {tickerOf(a.symbol).slice(0, 4)}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{a.name}</p>
@@ -882,31 +821,18 @@ export function InvestView() {
                         <Delta value={g} className="text-xs" />
                       </div>
                     </button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Editar ${tickerOf(a.symbol)}`}
+                      onClick={() => openEdit(a.id)}
+                    >
+                      <Pencil />
+                    </Button>
                   </li>
                 );
               })}
-          </ul>
-        </SectionCard>
-
-        <SectionCard title="Últimos movimientos">
-          <ul className="divide-y divide-border">
-            {TRANSACTIONS.map((tx) => (
-              <li key={tx.label} className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-medium">{tx.label}</p>
-                  <p className="text-xs text-muted-foreground">{tx.date}</p>
-                </div>
-                <span
-                  className={cn(
-                    "text-sm font-semibold",
-                    tx.amount >= 0 ? "text-health-ink" : "text-foreground",
-                  )}
-                >
-                  {tx.amount >= 0 ? "+" : ""}
-                  {eur(tx.amount)}
-                </span>
-              </li>
-            ))}
           </ul>
         </SectionCard>
       </div>
@@ -918,5 +844,63 @@ export function InvestView() {
         No es asesoramiento financiero.
       </p>
     </div>
+  );
+}
+
+function toAsset(item: Investment): Asset {
+  return {
+    id: item.id,
+    symbol: item.symbol,
+    api: item.symbol,
+    name: item.name || tickerOf(item.symbol),
+    type: item.kind,
+    // Solo para la serie simulada (sin cotizaciones reales).
+    price: item.avgCost * 1.15,
+    qty: item.quantity,
+    avgCost: item.avgCost,
+    volatility: item.kind === "crypto" ? 0.032 : item.kind === "etf" ? 0.009 : 0.02,
+    drift: 0.0005,
+  };
+}
+
+export function InvestView() {
+  const { investments, isReady, loadError, openAdd } = useInvestments();
+  const holdings = useMemo(() => investments.map(toAsset), [investments]);
+
+  if (loadError) {
+    return (
+      <div role="alert" className="surface space-y-2 border-destructive/40 p-5 sm:p-6">
+        <h2 className="font-display text-xl font-semibold text-foreground">
+          No se pudieron cargar tus inversiones
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Si es la primera vez, aplica docs/supabase-investments.sql en Supabase y recarga.
+        </p>
+        <p className="break-words text-xs text-muted-foreground">{loadError}</p>
+      </div>
+    );
+  }
+  if (!isReady) return <Skeleton className="h-96 rounded-3xl" />;
+
+  return (
+    <>
+      {holdings.length === 0 ? (
+        <div className="space-y-4">
+          <EmptyState
+            icon={<Briefcase />}
+            title="Aún no tienes inversiones apuntadas"
+            description="Añade lo que tienes (acciones, ETF o cripto) y verás su valor, su gráfica y tu rentabilidad."
+          />
+          <div className="flex justify-center">
+            <Button onClick={openAdd}>
+              <Plus /> Añadir mi primera inversión
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <InvestDashboard holdings={holdings} />
+      )}
+      <InvestmentDialog />
+    </>
   );
 }

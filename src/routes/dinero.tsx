@@ -8,8 +8,10 @@ import { MoneyDialog } from "@/components/money/money-dialog";
 import { MoneyView } from "@/components/money/money-view";
 import { resolveMoneyTab, type MoneyTab } from "@/lib/money-view";
 import { useInvestmentsAccess } from "@/services/investments-access";
+import { createSupabaseInvestmentsRepository } from "@/services/investments-repository";
 import { createSupabaseMoneyRepository } from "@/services/money-repository";
 import { getSupabaseClient } from "@/services/supabase-client";
+import { InvestmentsProvider } from "@/store/investments-store";
 import { MoneyProvider } from "@/store/money-store";
 
 export const Route = createFileRoute("/dinero")({
@@ -63,7 +65,7 @@ function MoneyPage() {
         </div>
       )}
 
-      {tab === "inversiones" ? <InvestView /> : <MoneySection />}
+      {tab === "inversiones" ? <InvestSection /> : <MoneySection />}
     </div>
   );
 }
@@ -77,5 +79,15 @@ function MoneySection() {
       <MoneyView />
       <MoneyDialog />
     </MoneyProvider>
+  );
+}
+
+/** Inversiones: sus posiciones solo se cargan con esta pestaña abierta (y con permiso). */
+function InvestSection() {
+  const repository = useMemo(() => createSupabaseInvestmentsRepository(getSupabaseClient()), []);
+  return (
+    <InvestmentsProvider repository={repository}>
+      <InvestView />
+    </InvestmentsProvider>
   );
 }

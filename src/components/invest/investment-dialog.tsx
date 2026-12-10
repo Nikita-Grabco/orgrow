@@ -1,0 +1,195 @@
+import { Trash2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { Chip } from "@/components/common/chip";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { normalizeSymbol, parseDecimal, SYMBOL_PATTERN } from "@/lib/investments";
+import { useInvestments } from "@/store/investments-store";
+import type { Investment, InvestmentKind, NewInvestmentInput } from "@/types/investments";
+
+const KINDS: { id: InvestmentKind; label: string; hint: string }[] = [
+  { id: "stock", label: "Acción", hint: "AAPL, MSFT, NVDA…" },
+  { id: "etf", label: "ETF", hint: "VOO, VT, QQQ…" },
+  { id: "crypto", label: "Cripto", hint: "BTC, ETH, SOL…" },
+];
+
+const num = (value: number) => String(value).replace(".", ",");
+
+function InvestmentForm({
+  investment,
+  onSubmit,
+  onDelete,
+}: {
+  investment?: Investment | undefined;
+  onSubmit: (input: NewInvestmentInput) => void;
+  onDelete?: (() => void) | undefined;
+}) {
+  const [kind, setKind] = useState<InvestmentKind>(investment?.kind ?? "stock");
+  const [symbol, setSymbol] = useState(investment?.symbol ?? "");
+  const [name, setName] = useState(investment?.name ?? "");
+  const [quantity, setQuantity] = useState(investment ? num(investment.quantity) : "");
+  const [avgCost, setAvgCost] = useState(investment ? num(investment.avgCost) : "");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const normalized = normalizeSymbol(symbol, kind);
+  const qty = parseDecimal(quantity, 8);
+  const cost = parseDecimal(avgCost, 6);
+  const symbolOk = SYMBOL_PATTERN.test(normalized);
+  const canSubmit = symbolOk && qty !== null && cost !== null;
+  const hint = KINDS.find((item) => item.id === kind)!.hint;
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!canSubmit || qty === null || cost === null) return;
+    onSubmit({ symbol: normalized, name: name.trim(), kind, quantity: qty, avgCost: cost });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="flex gap-2" role="group" aria-label="Tipo de inversión">
+        {KINDS.map((item) => (
+          <Chip key={item.id} selected={kind === item.id} onClick={() => setKind(item.id)}>
+            {item.label}
+          </Chip>
+        ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <p className="eyebrow">Símbolo</p>
+          <Input
+            autoFocus
+            value={symbol}
+            onChange={(event) => setSymbol(event.target.value)}
+            placeholder={hint}
+            maxLength={20}
+            aria-label="Símbolo"
+            aria-invalid={symbol.trim() !== "" && !symbolOk}
+            className="h-10 rounded-xl uppercase"
+          />
+          {kind === "crypto" && (
+            <p className="text-xs text-muted-foreground">Se entiende en dólares: BTC = BTC/USD.</p>
+          )}
+        </div>
+        <div className="space-y-2">
+          <p className="eyebrow">Nombre (opcional)</p>
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={60}
+            placeholder="Apple Inc."
+            aria-label="Nombre"
+            className="h-10 rounded-xl"
+          />
+        </div>
+        <div className="space-y-2">
+          <p className="eyebrow">Cantidad</p>
+          <Input
+            inputMode="decimal"
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+            placeholder="12 o 0,045"
+            aria-label="Cantidad"
+            aria-invalid={quantity.trim() !== "" && qty === null}
+            className="h-10 rounded-xl tabular-nums"
+          />
+        </div>
+        <div className="space-y-2">
+          <p className="eyebrow">Precio medio de compra (€)</p>
+          <Input
+            inputMode="decimal"
+            value={avgCost}
+            onChange={(event) => setAvgCost(event.target.value)}
+            placeholder="150,00"
+            aria-label="Precio medio de compra en euros"
+            aria-invalid={avgCost.trim() !== "" && cost === null}
+            className="h-10 rounded-xl tabular-nums"
+          />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        El símbolo es el de Twelve Data. Si ya tienes este activo, la compra se suma a tu posición y
+        se recalcula el precio medio.
+      </p>
+
+      <DialogFooter className="gap-2 pt-2 sm:justify-between sm:gap-2">
+        {investment && onDelete ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-priority-high hover:text-priority-high"
+            onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+          >
+            <Trash2 /> {confirmDelete ? "Confirmar: se borra" : "Eliminar"}
+          </Button>
+        ) : (
+          <span />
+        )}
+        <Button type="submit" disabled={!canSubmit}>
+          {investment ? "Guardar cambios" : "Añadir"}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export function InvestmentDialog() {
+  const { investments, addInvestment, editInvestment, deleteInvestment, dialog, setDialogOpen } =
+    useInvestments();
+  const { open, mode, investmentId } = dialog;
+  const editing =
+    mode === "edit" ? investments.find((item) => item.id === investmentId) : undefined;
+
+  useEffect(() => {
+    if (open && mode === "edit" && !editing) setDialogOpen(false);
+  }, [open, mode, editing, setDialogOpen]);
+
+  function handleSubmit(input: NewInvestmentInput) {
+    if (mode === "edit" && editing) {
+      editInvestment(editing.id, input);
+      toast.success("Inversión actualizada");
+    } else {
+      const result = addInvestment(input);
+      toast.success(result === "merged" ? "Sumado a tu posición" : "Inversión añadida");
+    }
+    setDialogOpen(false);
+  }
+
+  function handleDelete() {
+    if (!editing) return;
+    deleteInvestment(editing.id);
+    toast.success("Inversión eliminada");
+    setDialogOpen(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setDialogOpen}>
+      <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
+        <DialogHeader className="text-left">
+          <DialogTitle className="font-display text-2xl font-semibold">
+            {mode === "edit" ? "Editar inversión" : "Nueva inversión"}
+          </DialogTitle>
+          <DialogDescription>
+            Apunta lo que tienes: cantidad y precio medio de compra.
+          </DialogDescription>
+        </DialogHeader>
+        <InvestmentForm
+          key={`${mode}:${investmentId ?? "new"}`}
+          investment={editing}
+          onSubmit={handleSubmit}
+          onDelete={editing ? handleDelete : undefined}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
