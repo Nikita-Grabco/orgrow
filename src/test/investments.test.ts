@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { mergePosition, normalizeSymbol, parseDecimal, tickerOf } from "@/lib/investments";
+import {
+  mergePosition,
+  normalizeSymbol,
+  parseDecimal,
+  portfolioSeries,
+  tickerOf,
+} from "@/lib/investments";
 
 describe("parseDecimal", () => {
   it("acepta coma, punto y miles", () => {
@@ -31,5 +37,27 @@ describe("mergePosition", () => {
     const merged = mergePosition({ quantity: 10, avgCost: 100 }, { quantity: 10, avgCost: 200 });
     expect(merged.quantity).toBe(20);
     expect(merged.avgCost).toBe(150);
+  });
+});
+
+describe("portfolioSeries", () => {
+  const dates = ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04"];
+  const values = { A: [10, 11, 12, 13], B: [100, 100, 110, 120] };
+
+  it("empieza el primer día con algo comprado y suma cada posición desde su fecha", () => {
+    const result = portfolioSeries(
+      [
+        { symbol: "A", qty: 2, purchasedOn: "2026-01-02" },
+        { symbol: "B", qty: 1, purchasedOn: "2026-01-03" },
+      ],
+      dates,
+      values,
+    );
+    expect(result.map((p) => p.t)).toEqual(["2026-01-02", "2026-01-03", "2026-01-04"]);
+    expect(result.map((p) => p.v)).toEqual([22, 24 + 110, 26 + 120]);
+  });
+
+  it("sin posiciones devuelve una serie vacía", () => {
+    expect(portfolioSeries([], dates, values)).toEqual([]);
   });
 });

@@ -19,6 +19,7 @@ export interface InvestmentRow {
   /** `numeric` puede llegar como número o como texto. */
   quantity: number | string;
   avg_cost: number | string;
+  purchased_on: string;
   created_at: string;
   updated_at: string;
 }
@@ -33,6 +34,7 @@ export function investmentFromRow(row: InvestmentRow): Investment {
     kind: row.kind,
     quantity: Number(row.quantity),
     avgCost: Number(row.avg_cost),
+    purchasedOn: row.purchased_on,
     createdAt: millisFromDb(row.created_at),
     updatedAt: millisFromDb(row.updated_at),
   };
@@ -45,6 +47,7 @@ function toColumns(item: Investment) {
     kind: item.kind,
     quantity: item.quantity,
     avg_cost: item.avgCost,
+    purchased_on: item.purchasedOn,
   };
 }
 

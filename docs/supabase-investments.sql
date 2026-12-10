@@ -6,6 +6,7 @@
 -- (tabla feature_access) y docs/supabase-money.sql (función set_updated_at).
 --
 -- · symbol: símbolo en Twelve Data (AAPL, VOO, BTC/USD…).
+-- · purchased_on: día de la primera compra (la gráfica de la cartera empieza ese día).
 -- · quantity: unidades que tienes. avg_cost: precio medio de compra en EUROS por unidad.
 -- · Solo ve y toca sus filas quien es dueño Y tiene el permiso `investments` (RLS).
 -- =============================================================================
@@ -18,10 +19,14 @@ create table if not exists public.investments (
   kind       text not null check (kind in ('stock', 'etf', 'crypto')),
   quantity   numeric not null check (quantity > 0 and quantity < 1000000000000),
   avg_cost   numeric not null check (avg_cost > 0 and avg_cost < 1000000000000),
+  purchased_on date not null default current_date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, symbol)
 );
+
+-- Si la tabla ya existía de una versión anterior, se añade la fecha de la primera compra.
+alter table public.investments add column if not exists purchased_on date not null default current_date;
 
 drop trigger if exists investments_set_updated_at on public.investments;
 create trigger investments_set_updated_at

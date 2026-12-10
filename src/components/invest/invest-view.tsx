@@ -31,7 +31,7 @@ import { SectionCard } from "@/components/common/section-card";
 import { InvestmentDialog } from "@/components/invest/investment-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { tickerOf } from "@/lib/investments";
+import { portfolioSeries, tickerOf } from "@/lib/investments";
 import { alignSeries, usdToEur, type MarketPoint } from "@/lib/market";
 import { cn } from "@/lib/utils";
 import { getMarketSeries, type MarketResult } from "@/services/market-data";
@@ -53,6 +53,7 @@ interface Asset {
   price: number;
   qty: number;
   avgCost: number;
+  purchasedOn: string;
   volatility: number;
   drift: number;
 }
@@ -208,6 +209,12 @@ function Spark({ data, up }: { data: number[]; up: boolean }) {
   );
 }
 
+const dateLabel = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("es-ES", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 const isoOf = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const labelOf = (iso: string, days: number) => shortDate(new Date(`${iso}T00:00:00`), days);
@@ -340,10 +347,7 @@ function InvestDashboard({ holdings }: { holdings: Asset[] }) {
     const aligned = alignSeries(
       Object.fromEntries(assets.map((a) => [a.symbol, series[a.symbol]!])),
     );
-    return aligned.dates.map((t, i) => ({
-      t,
-      v: assets.reduce((sum, a) => sum + a.qty * aligned.values[a.symbol]![i]!, 0),
-    }));
+    return portfolioSeries(assets, aligned.dates, aligned.values);
   }, [assets, series]);
 
   const totals = useMemo(() => {
@@ -764,6 +768,7 @@ function InvestDashboard({ holdings }: { holdings: Asset[] }) {
             <p className="eyebrow">Tu posición</p>
             {[
               ["Cantidad", String(asset.qty).replace(".", ",")],
+              ["Primera compra", dateLabel(asset.purchasedOn)],
               ["Invertido", eur(asset.qty * asset.avgCost)],
               ["Precio medio de compra", eur(asset.avgCost)],
               ["Valor actual", eur(posValue)],
@@ -859,6 +864,7 @@ function toAsset(item: Investment): Asset {
     price: item.avgCost * 1.15,
     qty: item.quantity,
     avgCost: item.avgCost,
+    purchasedOn: item.purchasedOn,
     volatility: item.kind === "crypto" ? 0.032 : item.kind === "etf" ? 0.009 : 0.02,
     drift: 0.0005,
   };

@@ -1,3 +1,4 @@
+import type { MarketPoint } from "@/lib/market";
 import type { InvestmentKind } from "@/types/investments";
 
 /** "12,5", "1.234,56", "0.045" → número > 0 con como mucho `maxDecimals` decimales; si no, `null`. */
@@ -48,4 +49,25 @@ export function mergePosition(
   const quantity = current.quantity + added.quantity;
   const avgCost = (current.quantity * current.avgCost + added.quantity * added.avgCost) / quantity;
   return { quantity, avgCost };
+}
+
+/**
+ * Valor de la cartera por día. Cada posición cuenta desde el día de su primera compra, y la serie
+ * empieza el primer día en que hay algo comprado (antes no había cartera).
+ * Aproximación: usa la cantidad actual de cada posición desde esa fecha.
+ */
+export function portfolioSeries(
+  holdings: { symbol: string; qty: number; purchasedOn: string }[],
+  dates: string[],
+  values: Record<string, number[]>,
+): MarketPoint[] {
+  const points: MarketPoint[] = [];
+  dates.forEach((t, i) => {
+    let v = 0;
+    for (const h of holdings) {
+      if (t >= h.purchasedOn) v += h.qty * (values[h.symbol]?.[i] ?? 0);
+    }
+    if (v > 0 || points.length > 0) points.push({ t, v });
+  });
+  return points;
 }

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { toISODate } from "@/lib/dates";
 import { normalizeSymbol, parseDecimal, SYMBOL_PATTERN } from "@/lib/investments";
 import { useInvestments } from "@/store/investments-store";
 import type { Investment, InvestmentKind, NewInvestmentInput } from "@/types/investments";
@@ -41,6 +42,8 @@ function InvestmentForm({
   const [invested, setInvested] = useState(
     investment ? num(Math.round(investment.quantity * investment.avgCost * 100) / 100) : "",
   );
+  const today = toISODate(new Date());
+  const [purchasedOn, setPurchasedOn] = useState(investment?.purchasedOn ?? today);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const normalized = normalizeSymbol(symbol, kind);
@@ -49,13 +52,21 @@ function InvestmentForm({
   // El precio medio sale de lo invertido entre las unidades: no hay que calcularlo a mano.
   const cost = qty !== null && total !== null ? total / qty : null;
   const symbolOk = SYMBOL_PATTERN.test(normalized);
-  const canSubmit = symbolOk && qty !== null && cost !== null;
+  const dateOk = purchasedOn !== "" && purchasedOn <= today;
+  const canSubmit = symbolOk && qty !== null && cost !== null && dateOk;
   const hint = KINDS.find((item) => item.id === kind)!.hint;
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit || qty === null || cost === null) return;
-    onSubmit({ symbol: normalized, name: name.trim(), kind, quantity: qty, avgCost: cost });
+    onSubmit({
+      symbol: normalized,
+      name: name.trim(),
+      kind,
+      quantity: qty,
+      avgCost: cost,
+      purchasedOn,
+    });
   }
 
   return (
@@ -97,7 +108,7 @@ function InvestmentForm({
           />
         </div>
         <div className="space-y-2">
-          <p className="eyebrow">Cantidad</p>
+          <p className="eyebrow">Cantidad que tienes ahora</p>
           <Input
             inputMode="decimal"
             value={quantity}
@@ -119,6 +130,21 @@ function InvestmentForm({
             aria-invalid={invested.trim() !== "" && total === null}
             className="h-10 rounded-xl tabular-nums"
           />
+        </div>
+        <div className="space-y-2 sm:col-span-2">
+          <p className="eyebrow">Fecha de la primera compra</p>
+          <Input
+            type="date"
+            value={purchasedOn}
+            max={today}
+            onChange={(event) => setPurchasedOn(event.target.value)}
+            aria-label="Fecha de la primera compra"
+            aria-invalid={!dateOk}
+            className="h-10 rounded-xl"
+          />
+          <p className="text-xs text-muted-foreground">
+            Si no te acuerdas, pon una fecha aproximada. La gráfica de tu cartera empieza ese día.
+          </p>
         </div>
       </div>
       {cost !== null && (

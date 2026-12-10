@@ -87,6 +87,8 @@ export function InvestmentsProvider({
           ...existing,
           ...merged,
           name: input.name || existing.name,
+          purchasedOn:
+            input.purchasedOn < existing.purchasedOn ? input.purchasedOn : existing.purchasedOn,
           updatedAt: Date.now(),
         };
         setInvestments((prev) => prev.map((item) => (item.id === existing.id ? updated : item)));
