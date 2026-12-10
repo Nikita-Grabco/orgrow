@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/store/auth-store";
+import { TriangleAlert } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 export const DELETE_CONFIRMATION = "ELIMINAR";
 
@@ -39,12 +41,15 @@ export function DangerSection() {
   return (
     <SettingsSection
       tone="danger"
-      title="Zona de peligro"
-      description="Borrar la cuenta elimina para siempre tu perfil y todos tus datos del servidor. No se puede deshacer."
+      title={t("Zona de peligro")}
+      icon={<TriangleAlert />}
+      description={t(
+        "Borrar la cuenta elimina para siempre tu perfil y todos tus datos del servidor. No se puede deshacer.",
+      )}
     >
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => void signOut()}>
-          Cerrar sesión
+          {t("Cerrar sesión")}
         </Button>
 
         <AlertDialog
@@ -56,31 +61,33 @@ export function DangerSection() {
           }}
         >
           <AlertDialogTrigger asChild>
-            <Button variant="destructive">Borrar mi cuenta</Button>
+            <Button variant="destructive">{t("Borrar mi cuenta")}</Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>¿Borrar tu cuenta?</AlertDialogTitle>
+              <AlertDialogTitle>{t("¿Borrar tu cuenta?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Se eliminarán tus tareas, agenda, hábitos, notas y avisos. Te recomendamos exportar
-                una copia antes. Para confirmar escribe <strong>{DELETE_CONFIRMATION}</strong>.
+                {t(
+                  "Se eliminarán tus tareas, agenda, hábitos, notas y avisos. Te recomendamos exportar una copia antes. Para confirmar escribe",
+                )}{" "}
+                <strong>{DELETE_CONFIRMATION}</strong>.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <Input
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
-              aria-label="Escribe ELIMINAR para confirmar"
+              aria-label={t("Escribe ELIMINAR para confirmar")}
               autoComplete="off"
               className="h-10 rounded-xl"
             />
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+              <AlertDialogCancel disabled={busy}>{t("Cancelar")}</AlertDialogCancel>
               <Button
                 variant="destructive"
                 disabled={busy || typed.trim() !== DELETE_CONFIRMATION}
                 onClick={() => void confirm()}
               >
-                {busy ? "Borrando…" : "Borrar para siempre"}
+                {busy ? t("Borrando…") : t("Borrar para siempre")}
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>

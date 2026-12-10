@@ -1,10 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Loader2, LogIn } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { getTurnstileSiteKey, Turnstile } from "@/components/auth/turnstile";
 import { Chip } from "@/components/common/chip";
 import { Brand } from "@/components/layout/brand";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { t } from "@/lib/i18n";
@@ -13,10 +15,13 @@ import { useAuth } from "@/store/auth-store";
 export const Route = createFileRoute("/acceso")({
   head: () => ({
     meta: [
-      { title: "Acceso — Orgrow" },
-      { name: "description", content: "Entra en tu cuenta de Orgrow para ver tus tareas." },
-      { property: "og:title", content: "Acceso — Orgrow" },
-      { property: "og:description", content: "Entra en tu cuenta de Orgrow para ver tus tareas." },
+      { title: t("Acceso — Orgrow") },
+      { name: "description", content: t("Entra en tu cuenta de Orgrow para ver tus tareas.") },
+      { property: "og:title", content: t("Acceso — Orgrow") },
+      {
+        property: "og:description",
+        content: t("Entra en tu cuenta de Orgrow para ver tus tareas."),
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,9 +38,13 @@ function AccessPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const captchaRequired = getTurnstileSiteKey() !== "";
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -50,7 +59,9 @@ function AccessPage() {
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !password) return;
+    if (captchaRequired && !captchaToken) return;
     if (mode === "signup" && !nickname.trim()) return;
+    if (mode === "signup" && !accepted) return;
     if (mode === "signup" && password !== confirmPassword) {
       setError(t("Las contraseñas no coinciden."));
       return;
@@ -62,7 +73,11 @@ function AccessPage() {
 
     try {
       if (mode === "signin") {
-        const { error: signInError } = await signIn(cleanEmail, password);
+        const { error: signInError } = await signIn(
+          cleanEmail,
+          password,
+          captchaToken ?? undefined,
+        );
         // Si va bien, la puerta de la app redirige sola al dashboard.
         if (signInError) setError(signInError);
       } else {
@@ -70,6 +85,7 @@ function AccessPage() {
           cleanEmail,
           password,
           nickname,
+          captchaToken ?? undefined,
         );
         if (signUpError) setError(signUpError);
         else if (needsConfirmation) {
@@ -78,6 +94,8 @@ function AccessPage() {
         }
       }
     } finally {
+      // Cada captcha vale una sola vez: se pide uno nuevo tras cada intento.
+      if (captchaRequired) setCaptchaReset((n) => n + 1);
       setPending(false);
     }
   }
@@ -127,7 +145,7 @@ function AccessPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -184,6 +202,30 @@ function AccessPage() {
               </div>
             )}
 
+            {isSignup && (
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="accept-legal"
+                  checked={accepted}
+                  onCheckedChange={(value) => setAccepted(value === true)}
+                  className="mt-0.5"
+                />
+                <Label htmlFor="accept-legal" className="text-xs font-normal leading-relaxed">
+                  {t("Tengo 14 años o más y acepto los")}{" "}
+                  <Link to="/terminos" className="font-medium text-primary hover:underline">
+                    {t("Términos de uso")}
+                  </Link>{" "}
+                  {t("y la")}{" "}
+                  <Link to="/privacidad" className="font-medium text-primary hover:underline">
+                    {t("Política de privacidad")}
+                  </Link>
+                  .
+                </Label>
+              </div>
+            )}
+
+            <Turnstile resetKey={captchaReset + (isSignup ? 1000 : 0)} onToken={setCaptchaToken} />
+
             {error && (
               <p
                 role="alert"
@@ -208,7 +250,8 @@ function AccessPage() {
                 pending ||
                 !email.trim() ||
                 !password ||
-                (isSignup && (!nickname.trim() || password !== confirmPassword))
+                (captchaRequired && !captchaToken) ||
+                (isSignup && (!nickname.trim() || password !== confirmPassword || !accepted))
               }
             >
               {pending ? <Loader2 className="animate-spin" /> : <LogIn />}
@@ -218,7 +261,14 @@ function AccessPage() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          {t("Tus datos solo son visibles para ti.")}
+          {t("Tus datos están separados de los de otras personas.")}{" "}
+          <Link to="/privacidad" className="underline hover:text-foreground">
+            {t("Privacidad")}
+          </Link>
+          {" · "}
+          <Link to="/terminos" className="underline hover:text-foreground">
+            {t("Términos")}
+          </Link>
         </p>
       </div>
     </div>

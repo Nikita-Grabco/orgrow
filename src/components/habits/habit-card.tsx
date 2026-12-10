@@ -1,11 +1,13 @@
-import { Check, Minus, Pencil, Plus } from "lucide-react";
+import { Check, Flame, Minus, Pencil, Plus } from "lucide-react";
 
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { HabitHeatmap } from "@/components/habits/habit-heatmap";
 import { HabitTimerButton } from "@/components/habits/habit-timer-button";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/categories";
 import { isTimedHabit } from "@/lib/habit-timer";
 import {
+  currentStreak,
   dayRatio,
   formatProgress,
   frequencyLabel,
@@ -19,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { Habit } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface HabitCardProps {
   habit: Habit;
@@ -36,20 +39,33 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
   const done = isDone(habit, value);
   const week = weekProgress(habit, index, dateISO);
   const offPlan = !isScheduledOn(habit, dateISO);
+  const streak = currentStreak(habit, index, todayISO);
+  const percent = Math.round(dayRatio(habit, value) * 100);
 
   return (
     <article className="surface min-w-0 space-y-4 p-5 sm:p-6">
       <div className="flex items-start gap-3">
+        <ProgressRing value={percent} size={52} stroke={6}>
+          <span className="text-[11px] font-extrabold tabular-nums text-foreground">
+            {percent}%
+          </span>
+        </ProgressRing>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className={cn("size-2 shrink-0 rounded-full", category.dot)} />
+            <category.icon className={cn("size-4 shrink-0", category.ink)} aria-hidden="true" />
             <h2 className="truncate text-base font-bold text-foreground">{habit.name}</h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {habit.customCategory && `${habit.customCategory} · `}
-            {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} esta semana
-            {offPlan && " · hoy no toca"}
+            {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} {t("esta semana")}
+            {offPlan && ` · ${t("hoy no toca")}`}
           </p>
+          {streak > 1 && (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">
+              <Flame className="size-3" />
+              {t("{n} días", { n: streak })}
+            </span>
+          )}
         </div>
         <Button
           variant="ghost"
@@ -82,7 +98,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
           >
             {done && <Check className="size-4" strokeWidth={3} />}
           </span>
-          {done ? "Hecho" : "Marcar como hecho"}
+          {done ? t("Hecho") : t("Marcar como hecho")}
         </button>
       ) : (
         <div className="space-y-2">
@@ -92,7 +108,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
               size="icon"
               onClick={() => setHabitValue(habit.id, dateISO, roundValue(value - habit.step))}
               disabled={value <= 0}
-              aria-label={`Restar de ${habit.name}`}
+              aria-label={t("Restar de {name}", { name: habit.name })}
               className="size-10 shrink-0 rounded-xl"
             >
               <Minus />
@@ -112,7 +128,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
                 aria-valuemin={0}
                 aria-valuemax={habit.target}
                 aria-valuenow={Math.min(value, habit.target)}
-                aria-label={`Progreso de ${habit.name}`}
+                aria-label={t("Progreso de {name}", { name: habit.name })}
               >
                 <div
                   className="h-full rounded-full bg-primary transition-[width] duration-300"

@@ -11,6 +11,7 @@ import { useToday } from "@/hooks/use-today";
 import { longDateLabel, shiftISODate, toISODate } from "@/lib/dates";
 import { indexLogs } from "@/lib/habits";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 export function HabitsView() {
   const { habits, habitLogs, isReady } = usePlanner();
@@ -38,10 +39,10 @@ export function HabitsView() {
     <div className="space-y-6 sm:space-y-8">
       <div className="flex gap-2">
         <Chip selected={view === "hoy"} onClick={() => setView("hoy")}>
-          Hoy
+          {t("Hoy")}
         </Chip>
         <Chip selected={view === "progreso"} onClick={() => setView("progreso")}>
-          Progreso del mes
+          {t("Progreso del mes")}
         </Chip>
       </div>
 
@@ -52,7 +53,7 @@ export function HabitsView() {
             size="icon"
             onClick={() => dateISO && goTo(shiftISODate(dateISO, -1))}
             disabled={!dateISO}
-            aria-label="Día anterior"
+            aria-label={t("Día anterior")}
             className="size-9 rounded-full"
           >
             <ChevronLeft />
@@ -62,17 +63,21 @@ export function HabitsView() {
             size="icon"
             onClick={() => dateISO && goTo(shiftISODate(dateISO, 1))}
             disabled={!dateISO || isToday}
-            aria-label="Día siguiente"
+            aria-label={t("Día siguiente")}
             className="size-9 rounded-full"
           >
             <ChevronRight />
           </Button>
           <p className="px-1 text-sm font-bold text-foreground">
-            {dateISO ? (isToday ? `Hoy · ${longDateLabel(dateISO)}` : longDateLabel(dateISO)) : " "}
+            {dateISO
+              ? isToday
+                ? `${t("Hoy")} · ${longDateLabel(dateISO)}`
+                : longDateLabel(dateISO)
+              : " "}
           </p>
           {!isToday && (
             <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
-              Volver a hoy
+              {t("Volver a hoy")}
             </Button>
           )}
         </div>
@@ -101,8 +106,8 @@ export function HabitsView() {
       ) : (
         <EmptyState
           icon={<Repeat />}
-          title="Todavía no tienes hábitos"
-          description="Crea el primero: ir al gimnasio, leer, beber agua…"
+          title={t("Todavía no tienes hábitos")}
+          description={t("Crea el primero: ir al gimnasio, leer, beber agua…")}
         />
       )}
     </div>

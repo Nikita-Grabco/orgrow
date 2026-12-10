@@ -72,3 +72,15 @@ describe("translateAuthError", () => {
     expect(translateAuthError(null)).toMatch(/Inténtalo de nuevo/);
   });
 });
+
+describe("translateAuthError: captcha y envío de correo", () => {
+  it("explica el fallo de captcha", () => {
+    expect(translateAuthError({ message: "captcha protection: request disallowed" })).toMatch(
+      /captcha/i,
+    );
+  });
+
+  it("explica el fallo al enviar el correo", () => {
+    expect(translateAuthError({ message: "Error sending confirmation email" })).toMatch(/correo/i);
+  });
+});

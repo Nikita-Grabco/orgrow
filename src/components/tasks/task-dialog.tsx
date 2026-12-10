@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/common/category-icon";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { isPushConfigured } from "@/services/push-service";
 import { usePlanner } from "@/store/planner-store";
 import type { CategoryId, NewTaskInput, Priority, Task } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -44,20 +46,28 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
   const [title, setTitle] = useState(task?.title ?? "");
   const [dueDate, setDueDate] = useState<string | null>(task?.dueDate ?? initialDueDate);
   const [time, setTime] = useState(task?.time ?? "");
+  const [endTime, setEndTime] = useState(task?.endTime ?? "");
   const [category, setCategory] = useState<CategoryId>(task?.category ?? "personal");
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "media");
   const [remindBefore, setRemindBefore] = useState<number | null>(
     task ? (task.remindBefore ?? null) : initialReminder(),
   );
 
+  // La hora de fin solo cuenta con hora de inicio y debe ser posterior.
+  const endInvalid = Boolean(time && endTime && endTime <= time);
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const clean = title.trim();
-    if (!clean) return;
+    if (!clean || endInvalid) return;
+    // `undefined` = no tocar (el servidor puede no tener la columna aún); `null` = borrar.
+    const hadEnd = task !== undefined && task.endTime !== undefined;
+    const nextEnd = time && endTime ? endTime : hadEnd ? null : undefined;
     onSubmit({
       title: clean,
       dueDate,
       time: time || undefined,
+      endTime: nextEnd,
       category,
       priority,
       // Sin recordatorios configurados no se toca el valor que ya tuviera la tarea.
@@ -71,23 +81,44 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
         autoFocus
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="¿Qué necesitas hacer?"
-        aria-label="Título de la tarea"
+        placeholder={t("¿Qué necesitas hacer?")}
+        aria-label={t("Título de la tarea")}
         className="h-12 rounded-xl text-base"
       />
 
-      <Field label="Cuándo">
+      <Field label={t("Cuándo")}>
         <DatePickerField value={dueDate} onChange={setDueDate} today={today} />
       </Field>
 
-      <Field label="Hora (opcional)">
-        <Input
-          type="time"
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
-          aria-label="Hora"
-          className="h-10 w-36 rounded-xl"
-        />
+      <Field label={t("Hora (opcional)")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            aria-label={t("Hora de inicio")}
+            className="h-10 w-36 rounded-xl"
+          />
+          {time && (
+            <>
+              <span className="text-sm text-muted-foreground">a</span>
+              <Input
+                type="time"
+                value={endTime}
+                min={time}
+                onChange={(e) => setEndTime(e.target.value)}
+                aria-label={t("Hora de fin (opcional)")}
+                aria-invalid={endInvalid}
+                className="h-10 w-36 rounded-xl"
+              />
+            </>
+          )}
+        </div>
+        {endInvalid && (
+          <p role="alert" className="text-xs font-medium text-destructive">
+            {t("La hora de fin tiene que ser posterior a la de inicio.")}
+          </p>
+        )}
       </Field>
 
       <ReminderField
@@ -97,18 +128,18 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
         hasTime={Boolean(time)}
       />
 
-      <Field label="Categoría">
+      <Field label={t("Categoría")}>
         <div className="flex flex-wrap gap-2">
           {CATEGORY_IDS.map((id) => (
             <Chip key={id} selected={category === id} onClick={() => setCategory(id)}>
-              <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
+              <CategoryIcon id={id} />
               {CATEGORIES[id].label}
             </Chip>
           ))}
         </div>
       </Field>
 
-      <Field label="Prioridad">
+      <Field label={t("Prioridad")}>
         <div className="flex flex-wrap gap-2">
           {PRIORITY_IDS.map((id) => (
             <Chip key={id} selected={priority === id} onClick={() => setPriority(id)}>
@@ -120,8 +151,8 @@ function TaskForm({ mode, task, initialDueDate, onSubmit }: TaskFormProps) {
       </Field>
 
       <DialogFooter className="gap-2 pt-2 sm:gap-2">
-        <Button type="submit" disabled={!title.trim()}>
-          {mode === "edit" ? "Guardar cambios" : "Añadir tarea"}
+        <Button type="submit" disabled={!title.trim() || endInvalid}>
+          {mode === "edit" ? t("Guardar cambios") : t("Añadir tarea")}
         </Button>
       </DialogFooter>
     </form>
@@ -141,25 +172,25 @@ export function TaskDialog() {
   function handleSubmit(input: NewTaskInput) {
     if (mode === "edit" && editingTask) {
       editTask(editingTask.id, input);
-      toast.success("Tarea actualizada", { description: input.title });
+      toast.success(t("Tarea actualizada"), { description: input.title });
     } else {
       addTask(input);
-      toast.success("Tarea añadida", { description: input.title });
+      toast.success(t("Tarea añadida"), { description: input.title });
     }
     setTaskDialogOpen(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={setTaskDialogOpen}>
-      <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg sm:rounded-3xl">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl font-semibold">
-            {mode === "edit" ? "Editar tarea" : "Nueva tarea"}
+            {mode === "edit" ? t("Editar tarea") : t("Nueva tarea")}
           </DialogTitle>
           <DialogDescription>
             {mode === "edit"
-              ? "Cambia lo que necesites y guarda los cambios."
-              : "Apunta lo que quieres hacer y cuándo."}
+              ? t("Cambia lo que necesites y guarda los cambios.")
+              : t("Apunta lo que quieres hacer y cuándo.")}
           </DialogDescription>
         </DialogHeader>
 

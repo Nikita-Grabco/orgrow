@@ -2,6 +2,7 @@ import { Download, Share, SquarePlus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
+import { t } from "@/lib/i18n";
 
 /**
  * Invita a instalar Orgrow como app. Solo aparece si se puede instalar y aún no
@@ -19,31 +20,36 @@ export function InstallCard() {
       </span>
 
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-bold text-foreground">Instala Orgrow en este dispositivo</h2>
+        <h2 className="text-sm font-bold text-foreground">
+          {t("Instala Orgrow en este dispositivo")}
+        </h2>
         {mode === "prompt" ? (
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Se abre como una app, más rápida y también sin conexión.
+            {t("Se abre como una app, más rápida y también sin conexión.")}
           </p>
         ) : (
           <p className="mt-0.5 text-sm text-muted-foreground">
             Pulsa{" "}
-            <Share className="mx-0.5 inline size-4 align-text-bottom" aria-label="Compartir" /> y
-            elige <SquarePlus className="mx-0.5 inline size-4 align-text-bottom" aria-hidden />{" "}
-            <strong className="font-semibold text-foreground">Añadir a pantalla de inicio</strong>.
+            <Share className="mx-0.5 inline size-4 align-text-bottom" aria-label={t("Compartir")} />{" "}
+            y elige <SquarePlus className="mx-0.5 inline size-4 align-text-bottom" aria-hidden />{" "}
+            <strong className="font-semibold text-foreground">
+              {t("Añadir a pantalla de inicio")}
+            </strong>
+            .
           </p>
         )}
       </div>
 
       {mode === "prompt" && (
         <Button size="sm" onClick={() => void install()} className="shrink-0">
-          Instalar
+          {t("Instalar")}
         </Button>
       )}
 
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="No volver a mostrar"
+        aria-label={t("No volver a mostrar")}
         className="absolute right-2 top-2"
         onClick={dismiss}
       >

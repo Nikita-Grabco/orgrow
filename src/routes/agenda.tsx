@@ -23,14 +23,15 @@ import {
 } from "@/lib/dates";
 import { getActivitiesOn } from "@/lib/planner";
 import { usePlanner } from "@/store/planner-store";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda — Orgrow" },
-      { name: "description", content: "Tus actividades y tareas por día, semana o mes." },
-      { property: "og:title", content: "Agenda — Orgrow" },
-      { property: "og:description", content: "Tus actividades y tareas por día, semana o mes." },
+      { title: t("Agenda — Orgrow") },
+      { name: "description", content: t("Tus actividades y tareas por día, semana o mes.") },
+      { property: "og:title", content: t("Agenda — Orgrow") },
+      { property: "og:description", content: t("Tus actividades y tareas por día, semana o mes.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -39,11 +40,11 @@ export const Route = createFileRoute("/agenda")({
 });
 
 function AgendaPage() {
-  const { activities, tasks, specialDates, isReady, openAddActivity, openAddTask } = usePlanner();
+  const { activities, tasks, specialDates, dayMarks, isReady, openAddActivity } = usePlanner();
   const today = useToday();
   const todayISO = today ? toISODate(today) : null;
 
-  const [view, setView] = useState<AgendaViewId>("mes");
+  const [view, setView] = useState<AgendaViewId>("semana");
   // Anchor is any date inside the visible day/week/month; null means "today".
   const [anchor, setAnchorState] = useState<string | null>(null);
   const anchorISO = anchor ?? todayISO;
@@ -78,11 +79,11 @@ function AgendaPage() {
     view === "dia"
       ? anchorISO
         ? longDateLabel(anchorISO)
-        : "Agenda"
+        : t("Agenda")
       : view === "semana"
         ? anchorISO
           ? weekLabel(anchorISO)
-          : "Esta semana"
+          : t("Esta semana")
         : anchorISO
           ? monthLabel(anchorISO)
           : "Este mes";
@@ -90,9 +91,9 @@ function AgendaPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow="Planificación"
-        title="Agenda"
-        description="Tus actividades y tus tareas, por día, semana o mes."
+        eyebrow={t("Planificación")}
+        title={t("Agenda")}
+        description={t("Tus actividades y tus tareas, por día, semana o mes.")}
         actions={
           <Button onClick={() => openAddActivity(anchorISO ?? undefined)}>
             <Plus /> Nueva actividad
@@ -117,14 +118,7 @@ function AgendaPage() {
             <Skeleton className="h-56 rounded-2xl" />
           </div>
         ) : view === "dia" ? (
-          <DayView
-            dateISO={anchorISO}
-            label={longDateLabel(anchorISO)}
-            activities={getActivitiesOn(activities, anchorISO)}
-            tasks={tasks.filter((task) => task.dueDate === anchorISO)}
-            onAddActivity={() => openAddActivity(anchorISO)}
-            onAddTask={() => openAddTask(anchorISO)}
-          />
+          <DayView dateISO={anchorISO} label={longDateLabel(anchorISO)} />
         ) : view === "semana" ? (
           <WeekView
             dates={weekDates}
@@ -138,6 +132,7 @@ function AgendaPage() {
             anchorISO={anchorISO}
             activities={activities}
             specialDates={specialDates}
+            dayMarks={dayMarks}
             tasks={tasks}
             todayISO={todayISO}
             onSelectDay={selectDay}

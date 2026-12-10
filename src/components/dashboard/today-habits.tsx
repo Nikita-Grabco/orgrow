@@ -35,7 +35,7 @@ export function TodayHabits() {
 
   return (
     <SectionCard
-      title="Hábitos de hoy"
+      title={t("Hábitos de hoy")}
       icon={<Repeat />}
       action={
         planned.length > 0 ? (
@@ -56,8 +56,8 @@ export function TodayHabits() {
       {todayISO === null || planned.length === 0 ? (
         <EmptyState
           icon={<Repeat />}
-          title="Sin hábitos para hoy"
-          description="Crea un hábito y lo marcas desde aquí."
+          title={t("Sin hábitos para hoy")}
+          description={t("Crea un hábito y lo marcas desde aquí.")}
         />
       ) : (
         <ul className="space-y-1.5">

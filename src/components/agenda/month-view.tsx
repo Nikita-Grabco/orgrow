@@ -1,16 +1,21 @@
 import { Gift } from "lucide-react";
+import { loadStyle } from "@/lib/day-load";
 
 import { CATEGORIES } from "@/config/categories";
 import { dayOfMonth, isSameMonthISO, monthGridISO, weekdayInitials } from "@/lib/dates";
 import { getActivitiesOn } from "@/lib/planner";
+import { markCellStyle, marksOn } from "@/lib/day-marks";
+import { MARK_COLORS } from "@/config/day-marks";
 import { specialDatesOn } from "@/lib/special-dates";
 import { cn } from "@/lib/utils";
-import type { Activity, SpecialDate, Task } from "@/types/planner";
+import type { Activity, DayMark, SpecialDate, Task } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface MonthViewProps {
   anchorISO: string;
   activities: Activity[];
   specialDates: SpecialDate[];
+  dayMarks: DayMark[];
   tasks: Task[];
   todayISO: string | null;
   onSelectDay: (dateISO: string) => void;
@@ -21,6 +26,7 @@ export function MonthView({
   anchorISO,
   activities,
   specialDates,
+  dayMarks,
   tasks,
   todayISO,
   onSelectDay,
@@ -44,6 +50,7 @@ export function MonthView({
         {dates.map((dateISO) => {
           const dayActivities = getActivitiesOn(activities, dateISO);
           const daySpecial = specialDatesOn(specialDates, dateISO);
+          const dayMarkList = marksOn(dayMarks, dateISO);
           const pendingTasks = tasks.filter(
             (task) => task.dueDate === dateISO && !task.completed,
           ).length;
@@ -55,11 +62,12 @@ export function MonthView({
               key={dateISO}
               type="button"
               onClick={() => onSelectDay(dateISO)}
-              aria-label={`Ver el día ${dayOfMonth(dateISO)}`}
+              aria-label={t("Ver el día {day}", { day: dayOfMonth(dateISO) })}
+              style={markCellStyle(dayMarkList) ?? loadStyle(dayActivities.length + pendingTasks)}
               className={cn(
                 "flex min-h-16 cursor-pointer flex-col gap-1 rounded-xl border border-border/70 p-1.5 text-left transition-colors hover:border-primary/40 hover:bg-secondary/50 sm:min-h-24",
                 !inMonth && "opacity-35",
-                isToday && "border-primary/60 bg-primary-soft/40",
+                isToday && "border-primary/60",
               )}
             >
               <span
@@ -73,6 +81,12 @@ export function MonthView({
 
               <div className="flex flex-wrap gap-0.5">
                 {daySpecial.length > 0 && <span className="size-1.5 rounded-full bg-primary" />}
+                {dayMarkList.slice(0, 2).map((mark) => (
+                  <span
+                    key={mark.id}
+                    className={cn("size-1.5 rounded-sm", MARK_COLORS[mark.color].dot)}
+                  />
+                ))}
                 {dayActivities.slice(0, 4).map((activity) => (
                   <span
                     key={activity.id}
@@ -82,6 +96,17 @@ export function MonthView({
               </div>
 
               <div className="mt-auto flex flex-col gap-0.5">
+                {dayMarkList.slice(-1).map((mark) => (
+                  <span
+                    key={mark.id}
+                    className={cn(
+                      "hidden truncate text-[10px] font-bold sm:block",
+                      MARK_COLORS[mark.color].ink,
+                    )}
+                  >
+                    {mark.title}
+                  </span>
+                ))}
                 {daySpecial.slice(0, 1).map((item) => (
                   <span
                     key={item.id}

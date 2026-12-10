@@ -66,6 +66,12 @@ function memoryRepositories(initialTasks: Task[] = []) {
       update: async (g) => g,
       remove: async () => {},
     },
+    dayMarks: {
+      list: async () => [],
+      create: async (m) => m,
+      update: async (m) => m,
+      remove: async () => {},
+    },
   };
 
   return {

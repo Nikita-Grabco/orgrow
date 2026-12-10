@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "@/lib/i18n";
 
 interface ProgressRingProps {
   value: number;
@@ -20,7 +21,7 @@ export function ProgressRing({ value, size = 136, stroke = 11, children }: Progr
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value}
-      aria-label="Progreso del día"
+      aria-label={t("Progreso del día")}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <circle

@@ -9,6 +9,7 @@ import type {
   Task,
   TaskPatch,
 } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 export function getProgress(tasks: Task[]) {
   const total = tasks.length;
@@ -22,12 +23,12 @@ export function getProgress(tasks: Task[]) {
 }
 
 export function getProgressMessage(percent: number, total: number): string {
-  if (total === 0) return "Un día en blanco";
-  if (percent === 100) return "¡Día completado!";
-  if (percent >= 70) return "Ya casi lo tienes";
-  if (percent >= 40) return "Vas por buen camino";
-  if (percent > 0) return "Buen comienzo";
-  return "Empecemos con calma";
+  if (total === 0) return t("Un día en blanco");
+  if (percent === 100) return t("¡Día completado!");
+  if (percent >= 70) return t("Ya casi lo tienes");
+  if (percent >= 40) return t("Vas por buen camino");
+  if (percent > 0) return t("Buen comienzo");
+  return t("Empecemos con calma");
 }
 
 const priorityRank: Record<Priority, number> = { alta: 0, media: 1, baja: 2 };
@@ -191,7 +192,7 @@ export function groupTasksByDate(tasks: Task[], today: Date | null): TaskGroup[]
   }
 
   if (undated.length > 0) {
-    groups.push({ key: "undated", label: "Sin fecha", tasks: sortTasks(undated) });
+    groups.push({ key: "undated", label: t("Sin fecha"), tasks: sortTasks(undated) });
   }
 
   return groups;
@@ -206,6 +207,7 @@ export function applyTaskPatch(task: Task, patch: TaskPatch): Task {
     priority: patch.priority ?? task.priority,
     dueDate: patch.dueDate !== undefined ? patch.dueDate : task.dueDate,
     time: patch.time !== undefined ? patch.time : task.time,
+    endTime: patch.endTime !== undefined ? patch.endTime : task.endTime,
     remindBefore: patch.remindBefore !== undefined ? patch.remindBefore : task.remindBefore,
     completed: patch.completed ?? task.completed,
     completedAt: patch.completedAt !== undefined ? patch.completedAt : task.completedAt,

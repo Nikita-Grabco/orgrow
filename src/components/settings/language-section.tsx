@@ -1,3 +1,4 @@
+import { Languages } from "lucide-react";
 import { Chip } from "@/components/common/chip";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { useLanguage } from "@/hooks/use-language";
@@ -9,8 +10,9 @@ export function LanguageSection() {
 
   return (
     <SettingsSection
-      title="Idioma"
-      description="Cambia el idioma de la aplicación. Se guarda en este dispositivo."
+      title={t("Idioma")}
+      icon={<Languages />}
+      description={t("Cambia el idioma de la aplicación. Se guarda en este dispositivo.")}
     >
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("Idioma")}>
         {LANGUAGE_OPTIONS.map((option) => (

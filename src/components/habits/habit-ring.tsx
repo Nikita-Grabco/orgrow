@@ -18,6 +18,7 @@ import {
 import { formatProgress, indexLogs, logValue } from "@/lib/habits";
 import { cn } from "@/lib/utils";
 import type { CategoryId, Habit, HabitLog } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 const SIZE = 640;
 const CENTER = SIZE / 2;
@@ -70,7 +71,7 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label="Mes anterior"
+          aria-label={t("Mes anterior")}
           onClick={() => setMonthAnchor((m) => shiftISOMonths(m, -1))}
         >
           <ChevronLeft />
@@ -78,7 +79,7 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label="Mes siguiente"
+          aria-label={t("Mes siguiente")}
           onClick={() => setMonthAnchor((m) => shiftISOMonths(m, 1))}
         >
           <ChevronRight />
@@ -86,14 +87,14 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
         <h2 className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
           {monthLabel(monthAnchor)}
         </h2>
-        {!isCurrentMonth && <Chip onClick={() => setMonthAnchor(todayISO)}>Este mes</Chip>}
+        {!isCurrentMonth && <Chip onClick={() => setMonthAnchor(todayISO)}>{t("Este mes")}</Chip>}
       </div>
 
       {rings.length === 0 ? (
         <EmptyState
           icon={<CircleDashed />}
-          title="Sin hábitos que mostrar"
-          description="Crea un hábito y verás aquí su círculo del mes."
+          title={t("Sin hábitos que mostrar")}
+          description={t("Crea un hábito y verás aquí su círculo del mes.")}
         />
       ) : (
         <>
@@ -101,7 +102,10 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             className="mx-auto block h-auto w-full max-w-xl"
             role="img"
-            aria-label={`Progreso de hábitos en ${monthLabel(monthAnchor)}: ${percent}% cumplido`}
+            aria-label={t("Progreso de hábitos en {month}: {percent}% cumplido", {
+              month: monthLabel(monthAnchor),
+              percent,
+            })}
           >
             {rings.map(({ habit, cells }, ringIndex) => {
               const outer = OUTER - ringIndex * (thickness + 5);
@@ -188,7 +192,7 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
               textAnchor="middle"
               className="fill-muted-foreground text-[18px]"
             >
-              cumplido
+              {t("cumplido")}
             </text>
           </svg>
 
@@ -202,7 +206,7 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
                   {habit.name}
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  {totals.done}/{totals.planned} días
+                  {totals.done}/{totals.planned} {t("días")}
                 </span>
               </li>
             ))}

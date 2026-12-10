@@ -6,6 +6,7 @@ import {
 } from "@/lib/push";
 import { detectIOS } from "@/lib/install";
 import { getSupabaseClient } from "@/services/supabase-client";
+import { t } from "@/lib/i18n";
 
 /**
  * Avisos push desde el navegador: pedir permiso, suscribir este dispositivo y
@@ -90,8 +91,8 @@ async function registerOnServer(subscription: PushSubscription, userId: string):
 
 export async function enablePush(userId: string): Promise<PushResult> {
   const key = vapidKey();
-  if (!key) return { error: "Los avisos no están configurados en esta instalación." };
-  if (!browserSupportsPush()) return { error: "Este navegador no puede recibir avisos." };
+  if (!key) return { error: t("Los avisos no están configurados en esta instalación.") };
+  if (!browserSupportsPush()) return { error: t("Este navegador no puede recibir avisos.") };
 
   try {
     const permission = await Notification.requestPermission();
@@ -99,14 +100,16 @@ export async function enablePush(userId: string): Promise<PushResult> {
       return {
         error:
           permission === "denied"
-            ? "Has bloqueado los avisos. Actívalos desde los ajustes del navegador para este sitio."
-            : "No se concedió el permiso para los avisos.",
+            ? t(
+                "Has bloqueado los avisos. Actívalos desde los ajustes del navegador para este sitio.",
+              )
+            : t("No se concedió el permiso para los avisos."),
       };
     }
 
     const registration = await navigator.serviceWorker.getRegistration("/");
     if (!registration)
-      return { error: "La app aún no está lista para avisos. Recarga e inténtalo de nuevo." };
+      return { error: t("La app aún no está lista para avisos. Recarga e inténtalo de nuevo.") };
 
     const subscription =
       (await registration.pushManager.getSubscription()) ??
@@ -125,7 +128,7 @@ export async function enablePush(userId: string): Promise<PushResult> {
     return { error: null };
   } catch (error) {
     console.error("[orgrow] No se pudieron activar los avisos", error);
-    return { error: "No se pudieron activar los avisos. Inténtalo de nuevo." };
+    return { error: t("No se pudieron activar los avisos. Inténtalo de nuevo.") };
   }
 }
 
@@ -159,6 +162,6 @@ export async function disablePush(): Promise<PushResult> {
     return { error: null };
   } catch (error) {
     console.error("[orgrow] No se pudieron desactivar los avisos", error);
-    return { error: "No se pudieron desactivar los avisos. Inténtalo de nuevo." };
+    return { error: t("No se pudieron desactivar los avisos. Inténtalo de nuevo.") };
   }
 }

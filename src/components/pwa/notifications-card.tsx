@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
+import { t } from "@/lib/i18n";
 
 const DISMISSED_KEY = "orgrow:v1:notifications-card-dismissed";
 
@@ -45,13 +46,19 @@ export function NotificationsCard() {
       </span>
 
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-bold text-foreground">Recibe avisos de tus tareas y citas</h2>
+        <h2 className="text-sm font-bold text-foreground">
+          {t("Recibe avisos de tus tareas y citas")}
+        </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          {status === "off" && "Te avisamos a la hora que elijas, aunque tengas la app cerrada."}
+          {status === "off" && t("Te avisamos a la hora que elijas, aunque tengas la app cerrada.")}
           {status === "needs-install" &&
-            "En iPhone y iPad primero instala Orgrow en la pantalla de inicio y ábrela desde ahí."}
+            t(
+              "En iPhone y iPad primero instala Orgrow en la pantalla de inicio y ábrela desde ahí.",
+            )}
           {status === "denied" &&
-            "Los tienes bloqueados en el navegador. Para recibirlos, permítelos en los ajustes del sitio."}
+            t(
+              "Los tienes bloqueados en el navegador. Para recibirlos, permítelos en los ajustes del sitio.",
+            )}
         </p>
         {error && (
           <p role="alert" className="mt-1 text-xs font-semibold text-destructive">
@@ -62,14 +69,14 @@ export function NotificationsCard() {
 
       {status === "off" && (
         <Button size="sm" disabled={busy} onClick={() => void enable()} className="shrink-0">
-          Activar avisos
+          {t("Activar avisos")}
         </Button>
       )}
 
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="No volver a mostrar"
+        aria-label={t("No volver a mostrar")}
         className="absolute right-2 top-2"
         onClick={dismiss}
       >

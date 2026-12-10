@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { deviceTimeZone } from "@/lib/push";
 import { useAuth } from "@/store/auth-store";
+import { User } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 const FALLBACK_ZONES = [
   "Europe/Madrid",
@@ -48,33 +50,34 @@ export function ProfileSection() {
     const error = await updateProfile({ displayName: name, timezone: zone });
     setSaving(false);
     if (error) toast.error(error);
-    else toast.success("Perfil guardado");
+    else toast.success(t("Perfil guardado"));
   }
 
   return (
     <SettingsSection
-      title="Perfil"
-      description="Cómo te llamamos y en qué zona horaria están tus avisos."
+      title={t("Perfil")}
+      icon={<User />}
+      description={t("Cómo te llamamos y en qué zona horaria están tus avisos.")}
     >
       <form onSubmit={(event) => void save(event)} className="space-y-4">
         <label className="block space-y-1.5">
-          <span className="eyebrow">Nombre</span>
+          <span className="eyebrow">{t("Nombre")}</span>
           <Input
             value={name}
             maxLength={60}
             onChange={(event) => setName(event.target.value)}
             placeholder={displayName}
-            aria-label="Nombre"
+            aria-label={t("Nombre")}
             className="h-10 rounded-xl"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="eyebrow">Zona horaria</span>
+          <span className="eyebrow">{t("Zona horaria")}</span>
           <select
             value={zone}
             onChange={(event) => setZone(event.target.value)}
-            aria-label="Zona horaria"
+            aria-label={t("Zona horaria")}
             className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {zones.map((item) => (
@@ -100,7 +103,7 @@ export function ProfileSection() {
         {email && <p className="text-xs text-muted-foreground">Cuenta: {email}</p>}
 
         <Button type="submit" disabled={saving || !dirty}>
-          {saving ? "Guardando…" : "Guardar cambios"}
+          {saving ? t("Guardando…") : t("Guardar cambios")}
         </Button>
       </form>
     </SettingsSection>

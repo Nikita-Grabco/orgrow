@@ -20,11 +20,12 @@ import { Input } from "@/components/ui/input";
 import { weekdayInitials } from "@/lib/dates";
 import { usePlanner } from "@/store/planner-store";
 import type { Habit, HabitKind, NewHabitInput } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 type FrequencyMode = "daily" | "weekdays" | "weekly";
 
 const KIND_OPTIONS: { id: HabitKind; label: string; hint: string }[] = [
-  { id: "check", label: "Sí / no", hint: "Lo haces o no lo haces (ir al gimnasio)." },
+  { id: "check", label: "Sí / no", hint: t("Lo haces o no lo haces (ir al gimnasio).") },
   {
     id: "count",
     label: "Cantidad",
@@ -42,9 +43,9 @@ function editableKind(habit: Habit | undefined): HabitKind {
 }
 
 const FREQUENCY_OPTIONS: { id: FrequencyMode; label: string }[] = [
-  { id: "daily", label: "Cada día" },
-  { id: "weekdays", label: "Días concretos" },
-  { id: "weekly", label: "Veces por semana" },
+  { id: "daily", label: t("Cada día") },
+  { id: "weekdays", label: t("Días concretos") },
+  { id: "weekly", label: t("Veces por semana") },
 ];
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -144,12 +145,12 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
         autoFocus
         value={name}
         onChange={(event) => setName(event.target.value)}
-        placeholder="Ej.: Beber agua, leer, ir al gimnasio"
-        aria-label="Nombre del hábito"
+        placeholder={t("Ej.: Beber agua, leer, ir al gimnasio")}
+        aria-label={t("Nombre del hábito")}
         className="h-12 rounded-xl text-base"
       />
 
-      <Field label="¿Cómo lo mides?">
+      <Field label={t("¿Cómo lo mides?")}>
         <div className="flex flex-wrap gap-2">
           {KIND_OPTIONS.map((option) => (
             <Chip
@@ -157,41 +158,41 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
               selected={kind === option.id}
               onClick={() => changeKind(option.id)}
             >
-              {option.label}
+              {t(option.label)}
             </Chip>
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          {KIND_OPTIONS.find((option) => option.id === kind)?.hint}
+          {t(KIND_OPTIONS.find((option) => option.id === kind)?.hint ?? "")}
         </p>
       </Field>
 
       {kind !== "check" && (
         <div className="flex flex-wrap gap-4">
-          <Field label="Meta diaria">
+          <Field label={t("Meta diaria")}>
             <Input
               inputMode="decimal"
               value={target}
               onChange={(event) => setTarget(event.target.value)}
-              aria-label="Meta diaria"
+              aria-label={t("Meta diaria")}
               className="h-10 w-28 rounded-xl"
             />
           </Field>
-          <Field label="Unidad">
+          <Field label={t("Unidad")}>
             <Input
               value={unit}
               onChange={(event) => setUnit(event.target.value)}
-              placeholder="L, min, páginas…"
-              aria-label="Unidad"
+              placeholder={t("L, min, páginas…")}
+              aria-label={t("Unidad")}
               className="h-10 w-28 rounded-xl"
             />
           </Field>
-          <Field label="Suma por toque">
+          <Field label={t("Suma por toque")}>
             <Input
               inputMode="decimal"
               value={step}
               onChange={(event) => setStep(event.target.value)}
-              aria-label="Cantidad que suma cada toque"
+              aria-label={t("Cantidad que suma cada toque")}
               className="h-10 w-28 rounded-xl"
             />
           </Field>
@@ -199,7 +200,7 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
       )}
 
       {kind === "count" && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Unidades sugeridas">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("Unidades sugeridas")}>
           {UNIT_SUGGESTIONS.map((suggestion) => (
             <Chip
               key={suggestion}
@@ -214,11 +215,11 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
 
       {invalidAmount && (
         <p role="alert" className="text-xs font-semibold text-priority-high">
-          La meta y lo que suma cada toque deben ser números mayores que 0.
+          {t("La meta y lo que suma cada toque deben ser números mayores que 0.")}
         </p>
       )}
 
-      <Field label="Frecuencia">
+      <Field label={t("Frecuencia")}>
         <div className="flex flex-wrap gap-2">
           {FREQUENCY_OPTIONS.map((option) => (
             <Chip
@@ -226,21 +227,24 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
               selected={frequencyMode === option.id}
               onClick={() => setFrequencyMode(option.id)}
             >
-              {option.label}
+              {t(option.label)}
             </Chip>
           ))}
         </div>
 
         {frequencyMode === "weekdays" && (
-          <div className="flex gap-1.5 pt-1" role="group" aria-label="Días de la semana">
+          <div className="flex gap-1.5 pt-1" role="group" aria-label={t("Días de la semana")}>
             {weekdayInitials().map((initial, day) => (
               <Chip
                 key={initial + day}
                 selected={days.includes(day)}
                 onClick={() => toggleDay(day)}
                 aria-label={
-                  ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"][day] ??
-                  initial
+                  t(
+                    ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"][
+                      day
+                    ] ?? "",
+                  ) || initial
                 }
                 className="size-9 justify-center px-0"
               >
@@ -254,7 +258,7 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
           <div
             className="flex items-center gap-1.5 pt-1"
             role="group"
-            aria-label="Veces por semana"
+            aria-label={t("Veces por semana")}
           >
             {[1, 2, 3, 4, 5, 6, 7].map((count) => (
               <Chip
@@ -266,18 +270,18 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
                 {count}
               </Chip>
             ))}
-            <span className="pl-1 text-xs text-muted-foreground">por semana</span>
+            <span className="pl-1 text-xs text-muted-foreground">{t("por semana")}</span>
           </div>
         )}
 
         {invalidDays && (
           <p role="alert" className="text-xs font-semibold text-priority-high">
-            Elige al menos un día.
+            {t("Elige al menos un día.")}
           </p>
         )}
       </Field>
 
-      <Field label="Categoría">
+      <Field label={t("Categoría")}>
         <CategoryPicker value={category} onChange={setCategory} />
       </Field>
 
@@ -289,13 +293,13 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
             className="text-priority-high hover:text-priority-high"
             onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
           >
-            {confirmDelete ? "Confirmar: se borra también su progreso" : "Eliminar"}
+            {confirmDelete ? t("Confirmar: se borra también su progreso") : t("Eliminar")}
           </Button>
         ) : (
           <span />
         )}
         <Button type="submit" disabled={!canSubmit}>
-          {mode === "edit" ? "Guardar cambios" : "Añadir hábito"}
+          {mode === "edit" ? t("Guardar cambios") : t("Añadir hábito")}
         </Button>
       </DialogFooter>
     </form>
@@ -319,10 +323,10 @@ export function HabitDialog() {
         unit: input.unit ?? null,
         customCategory: input.customCategory ?? null,
       });
-      toast.success("Hábito actualizado", { description: input.name });
+      toast.success(t("Hábito actualizado"), { description: input.name });
     } else {
       addHabit(input);
-      toast.success("Hábito añadido", { description: input.name });
+      toast.success(t("Hábito añadido"), { description: input.name });
     }
     setHabitDialogOpen(false);
   }
@@ -330,21 +334,21 @@ export function HabitDialog() {
   function handleDelete() {
     if (!editing) return;
     deleteHabit(editing.id);
-    toast.success("Hábito eliminado", { description: editing.name });
+    toast.success(t("Hábito eliminado"), { description: editing.name });
     setHabitDialogOpen(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={setHabitDialogOpen}>
-      <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl sm:max-w-lg sm:rounded-3xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg sm:rounded-3xl">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl font-semibold">
-            {mode === "edit" ? "Editar hábito" : "Nuevo hábito"}
+            {mode === "edit" ? t("Editar hábito") : t("Nuevo hábito")}
           </DialogTitle>
           <DialogDescription>
             {mode === "edit"
-              ? "Cambia lo que necesites. Tu progreso anterior se conserva."
-              : "Algo que quieres repetir y ver cómo avanza."}
+              ? t("Cambia lo que necesites. Tu progreso anterior se conserva.")
+              : t("Algo que quieres repetir y ver cómo avanza.")}
           </DialogDescription>
         </DialogHeader>
 

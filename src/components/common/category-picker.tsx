@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/common/category-icon";
 import { useState } from "react";
 
 import { Chip } from "@/components/common/chip";
@@ -5,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { CATEGORIES, CATEGORY_IDS, MAX_CUSTOM_CATEGORY } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import type { CategoryId } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /** Color que usa una categoría escrita a mano (el de "Personal"). */
 export const CUSTOM_CATEGORY_COLOR: CategoryId = "personal";
@@ -37,7 +39,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
               onChange({ category: id, customCategory: undefined });
             }}
           >
-            <span className={cn("size-2 rounded-full", CATEGORIES[id].dot)} />
+            <CategoryIcon id={id} />
             {CATEGORIES[id].label}
           </Chip>
         ))}
@@ -51,7 +53,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
             });
           }}
         >
-          Otro
+          {t("Otro")}
         </Chip>
       </div>
 
@@ -62,8 +64,8 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
           onChange={(event) =>
             onChange({ category: CUSTOM_CATEGORY_COLOR, customCategory: event.target.value })
           }
-          placeholder="Escribe la categoría (deporte, estudios…)"
-          aria-label="Categoría personalizada"
+          placeholder={t("Escribe la categoría (deporte, estudios…)")}
+          aria-label={t("Categoría personalizada")}
           maxLength={MAX_CUSTOM_CATEGORY}
           className="h-10 rounded-xl"
         />

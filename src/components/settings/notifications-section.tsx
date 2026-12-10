@@ -8,6 +8,8 @@ import { REMINDER_OPTIONS } from "@/config/reminders";
 import { readDefaultReminder, writeDefaultReminder } from "@/lib/default-reminder";
 import type { PushStatus } from "@/lib/push";
 import { isPushConfigured } from "@/services/push-service";
+import { Bell } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 const TEXT: Record<PushStatus, string> = {
   on: "Este dispositivo recibe los avisos de tus tareas y actividades.",
@@ -34,10 +36,11 @@ export function NotificationsSection() {
 
   return (
     <SettingsSection
-      title="Avisos"
-      description="Recordatorios en este dispositivo. Cada dispositivo se activa por separado."
+      title={t("Avisos")}
+      icon={<Bell />}
+      description={t("Recordatorios en este dispositivo. Cada dispositivo se activa por separado.")}
     >
-      <p className="text-sm text-foreground">{status ? TEXT[status] : "Comprobando…"}</p>
+      <p className="text-sm text-foreground">{status ? t(TEXT[status]) : t("Comprobando…")}</p>
       {error && (
         <p role="alert" className="text-xs font-semibold text-destructive">
           {error}
@@ -45,18 +48,18 @@ export function NotificationsSection() {
       )}
       {status === "off" && (
         <Button disabled={busy} onClick={() => void enable()}>
-          Activar avisos
+          {t("Activar avisos")}
         </Button>
       )}
       {status === "on" && (
         <Button variant="outline" disabled={busy} onClick={() => void disable()}>
-          Desactivar en este dispositivo
+          {t("Desactivar en este dispositivo")}
         </Button>
       )}
       {isPushConfigured() && (
         <div className="space-y-2">
-          <p className="eyebrow">Avisarme por defecto</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Aviso por defecto">
+          <p className="eyebrow">{t("Avisarme por defecto")}</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("Aviso por defecto")}>
             {REMINDER_OPTIONS.map((option) => (
               <Chip
                 key={String(option.value)}

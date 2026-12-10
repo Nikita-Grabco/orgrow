@@ -18,6 +18,8 @@ import { loadStoredLanguage, t } from "@/lib/i18n";
 import { useAuth } from "@/store/auth-store";
 
 export const ACCESS_PATH = "/acceso";
+/** Páginas que se pueden leer sin sesión (y también con ella, sin menú ni datos). */
+export const PUBLIC_PATHS: readonly string[] = ["/privacidad", "/terminos"];
 
 function CenteredScreen({ children }: { children: React.ReactNode }) {
   return (
@@ -46,12 +48,12 @@ function MissingConfiguration() {
       <Brand link={false} />
       <div className="surface max-w-md space-y-3 p-6 text-center">
         <h1 className="font-display font-semibold text-xl text-foreground">
-          Falta configurar el servidor
+          {t("Falta configurar el servidor")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Copia <code className="font-semibold text-foreground">.env.example</code> a{" "}
-          <code className="font-semibold text-foreground">.env.local</code>, rellena la URL y la
-          clave pública de Supabase, y reinicia la aplicación.
+          {t("Copia")} <code className="font-semibold text-foreground">.env.example</code> {t("a")}{" "}
+          <code className="font-semibold text-foreground">.env.local</code>
+          {t(", rellena la URL y la clave pública de Supabase, y reinicia la aplicación.")}
         </p>
       </div>
     </CenteredScreen>
@@ -82,19 +84,23 @@ export function AuthGate() {
     select: (state) => state.matches.some((match) => match.pathname === ACCESS_PATH),
   });
 
+  const onPublicPage = useRouterState({
+    select: (state) => state.matches.some((match) => PUBLIC_PATHS.includes(match.pathname)),
+  });
+
   useEffect(() => {
-    if (!configured || status === "loading") return;
+    if (!configured || status === "loading" || onPublicPage) return;
 
     if (status === "anonymous" && !onAccessPage) {
       void navigate({ to: ACCESS_PATH, replace: true });
     } else if (status === "authenticated" && onAccessPage) {
       void navigate({ to: "/", replace: true });
     }
-  }, [configured, status, onAccessPage, navigate]);
+  }, [configured, status, onAccessPage, onPublicPage, navigate]);
 
   if (!configured) return <MissingConfiguration />;
 
-  if (onAccessPage) return <Outlet key={language} />;
+  if (onAccessPage || onPublicPage) return <Outlet key={language} />;
 
   if (status !== "authenticated") return <AuthSplash />;
 
@@ -118,7 +124,7 @@ function AuthenticatedApp() {
         userId ?? "anonymous",
         {
           onDiscard: () =>
-            toast.error("Un cambio hecho sin conexión no se pudo guardar y se descartó."),
+            toast.error(t("Un cambio hecho sin conexión no se pudo guardar y se descartó.")),
         },
       ),
     [userId],
@@ -140,11 +146,13 @@ function AuthenticatedApp() {
         importPlannerData(getSupabaseClient(), payload),
       );
       if (total > 0) {
-        toast.success(`Hemos subido a tu cuenta ${total} elementos guardados en este dispositivo`);
+        toast.success(
+          t("Hemos subido a tu cuenta {total} elementos guardados en este dispositivo", { total }),
+        );
       }
     } catch (error) {
       console.error("[orgrow] No se pudieron importar los datos locales", error);
-      toast.error("No se pudieron subir tus datos de este dispositivo. Lo reintentaremos.");
+      toast.error(t("No se pudieron subir tus datos de este dispositivo. Lo reintentaremos."));
     }
   }, [userId]);
 

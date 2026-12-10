@@ -13,17 +13,18 @@ import { NOTE_KIND_IDS, NOTE_KINDS } from "@/config/categories";
 import { filterNotes, sortNotes } from "@/lib/planner";
 import { usePlanner } from "@/store/planner-store";
 import type { NoteKind } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/notas")({
   head: () => ({
     meta: [
-      { title: "Notas e ideas — Orgrow" },
+      { title: t("Notas e ideas — Orgrow") },
       {
         name: "description",
         content:
           "Apunta ideas y cosas que quieres hacer algún día, sin fecha, para que no se te olviden.",
       },
-      { property: "og:title", content: "Notas e ideas — Orgrow" },
+      { property: "og:title", content: t("Notas e ideas — Orgrow") },
       {
         property: "og:description",
         content: "Ideas y pendientes sin fecha, para que no se te olviden.",
@@ -48,9 +49,11 @@ function NotesPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow="Sin fecha"
-        title="Notas e ideas"
-        description="Lo que tienes en mente para algún día. Conviértelo en tarea cuando llegue el momento."
+        eyebrow={t("Sin fecha")}
+        title={t("Notas e ideas")}
+        description={t(
+          "Lo que tienes en mente para algún día. Conviértelo en tarea cuando llegue el momento.",
+        )}
       />
 
       <NoteComposer className="max-w-2xl" />
@@ -65,15 +68,15 @@ function NotesPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => event.key === "Escape" && setQuery("")}
-          placeholder="Buscar en tus notas…"
-          aria-label="Buscar notas"
+          placeholder={t("Buscar en tus notas…")}
+          aria-label={t("Buscar notas")}
           className="h-10 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Borrar búsqueda"
+            aria-label={t("Borrar búsqueda")}
             className="absolute right-1 top-1/2 -translate-y-1/2"
             onClick={() => setQuery("")}
           >
@@ -107,14 +110,18 @@ function NotesPage() {
       ) : searching ? (
         <EmptyState
           icon={<SearchX />}
-          title="Sin resultados"
-          description={`Ninguna nota contiene "${query.trim()}"${filter === "todas" ? "" : " en este tipo"}.`}
+          title={t("Sin resultados")}
+          description={
+            filter === "todas"
+              ? t('Ninguna nota contiene "{q}".', { q: query.trim() })
+              : t('Ninguna nota de este tipo contiene "{q}".', { q: query.trim() })
+          }
         />
       ) : (
         <EmptyState
           icon={<NotebookPen />}
-          title="Aún no hay notas aquí"
-          description="Escribe arriba tu primera idea."
+          title={t("Aún no hay notas aquí")}
+          description={t("Escribe arriba tu primera idea.")}
         />
       )}
     </div>

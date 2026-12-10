@@ -19,7 +19,7 @@ export function TodayTasks() {
   const { total, completed, pending, percent } = getProgress(todaysTasks);
 
   return (
-    <SectionCard title="Tareas de hoy" icon={<ListChecks />}>
+    <SectionCard title={t("Tareas de hoy")} icon={<ListChecks />}>
       {!isReady ? (
         <Skeleton className="h-40 rounded-2xl" />
       ) : (

@@ -15,7 +15,7 @@ export const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[]
 ];
 
 /** Color de la barra del navegador (`theme-color`) para cada tema. */
-export const THEME_COLORS: Record<ResolvedTheme, string> = { dark: "#0b0d12", light: "#f6f7fb" };
+export const THEME_COLORS: Record<ResolvedTheme, string> = { dark: "#0b0a14", light: "#f3f1fa" };
 
 /** Quien entra por primera vez (sin preferencia guardada) ve el tema oscuro. */
 export const DEFAULT_THEME: ThemePreference = "dark";
@@ -54,6 +54,6 @@ export function applyTheme(resolved: ResolvedTheme, doc: Document): void {
  */
 export const THEME_INIT_SCRIPT = `(function(){try{var p=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});var l=p==="light"||(p==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);var r=document.documentElement;if(l){r.classList.add("light");r.style.colorScheme="light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",${JSON.stringify(
+)});var l=p==="light"||(p==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);var r=document.documentElement;var a=localStorage.getItem("orgrow:accent");if(a&&/^[a-z]+$/.test(a)&&a!=="violeta")r.setAttribute("data-accent",a);if(l){r.classList.add("light");r.style.colorScheme="light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",${JSON.stringify(
   THEME_COLORS.light,
 )})}}catch(e){}})();`;

@@ -1,4 +1,4 @@
-import { CalendarClock, Gift, ListChecks, Target } from "lucide-react";
+import { CalendarClock, Flag, Gift, ListChecks, Target } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -19,7 +19,8 @@ interface AddMenuProps {
 
 /** "¿Qué quieres añadir?": pregunta si es una tarea o una actividad antes de abrir su formulario. */
 export function AddMenu({ children }: AddMenuProps) {
-  const { openAddTask, openAddActivity, openAddSpecialDate, openAddGoal } = usePlanner();
+  const { openAddTask, openAddActivity, openAddSpecialDate, openAddGoal, openAddDayMark } =
+    usePlanner();
   const [open, setOpen] = useState(false);
 
   const choose = (open: () => void) => {
@@ -55,6 +56,12 @@ export function AddMenu({ children }: AddMenuProps) {
             title={t("Fecha importante")}
             hint={t("Cumpleaños o aniversario que se repite cada año")}
             onClick={() => choose(() => openAddSpecialDate())}
+          />
+          <ChoiceButton
+            icon={<Flag className="size-5" />}
+            title={t("Marcar días")}
+            hint={t("Colorea uno o varios días: festivo, exámenes, vacaciones…")}
+            onClick={() => choose(() => openAddDayMark())}
           />
           <ChoiceButton
             icon={<Target className="size-5" />}

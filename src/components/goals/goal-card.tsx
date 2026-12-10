@@ -1,5 +1,6 @@
 import { Check, CircleCheck, Pencil, RotateCcw, Trophy } from "lucide-react";
 
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, categoryLabel } from "@/config/categories";
 import {
@@ -12,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { Goal } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 interface GoalCardProps {
   goal: Goal;
@@ -33,11 +35,18 @@ export function GoalCard({ goal, context }: GoalCardProps) {
   }
 
   return (
-    <article className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+    <article className="surface space-y-4 p-5">
       <header className="flex items-start justify-between gap-3">
+        {progress.total > 0 && (
+          <ProgressRing value={progress.percent} size={60} stroke={7}>
+            <span className="text-xs font-extrabold tabular-nums text-foreground">
+              {progress.percent}%
+            </span>
+          </ProgressRing>
+        )}
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <span className={cn("size-2 rounded-full", category.dot)} />
+            <category.icon className={cn("size-3.5", category.ink)} aria-hidden="true" />
             {categoryLabel(goal)}
             {achieved && (
               <span className="inline-flex items-center gap-1 text-primary">
@@ -77,7 +86,7 @@ export function GoalCard({ goal, context }: GoalCardProps) {
             aria-valuenow={progress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Progreso de ${goal.title}`}
+            aria-label={t("Progreso de {name}", { name: goal.title })}
             className="h-2 overflow-hidden rounded-full bg-secondary"
           >
             <div
@@ -86,23 +95,24 @@ export function GoalCard({ goal, context }: GoalCardProps) {
             />
           </div>
           <p className="text-xs font-semibold tabular-nums text-muted-foreground">
-            {progress.done} de {progress.total} hitos · {progress.percent}%
+            {t("{done} de {total} hitos", { done: progress.done, total: progress.total })} ·{" "}
+            {progress.percent}%
           </p>
         </div>
       )}
 
       {goal.milestones.length > 0 && (
-        <ul className="space-y-1.5">
+        <ul className="relative space-y-2 before:absolute before:bottom-3 before:left-[9.5px] before:top-3 before:w-px before:bg-border">
           {goal.milestones.map((milestone) => {
             const state = milestoneState(milestone, goal, context);
             const manual = !milestone.link || state.broken;
             return (
-              <li key={milestone.id} className="flex items-center gap-2.5">
+              <li key={milestone.id} className="relative flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={!manual || achieved}
                   onClick={() => toggleManual(milestone.id)}
-                  aria-label={`${state.done ? "Desmarcar" : "Marcar"} ${milestone.title}`}
+                  aria-label={`${state.done ? t("Desmarcar") : t("Marcar")} ${milestone.title}`}
                   aria-pressed={state.done}
                   className={cn(
                     "grid size-5 shrink-0 place-items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -128,7 +138,9 @@ export function GoalCard({ goal, context }: GoalCardProps) {
                   </span>
                 )}
                 {state.broken && (
-                  <span className="shrink-0 text-xs text-muted-foreground">enlace perdido</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {t("enlace perdido")}
+                  </span>
                 )}
               </li>
             );

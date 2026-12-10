@@ -8,6 +8,7 @@ import { NOTE_KIND_IDS, NOTE_KINDS } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { NoteKind } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /** Quick capture for undated ideas. `compact` hides the type selector. */
 export function NoteComposer({
@@ -27,7 +28,7 @@ export function NoteComposer({
     if (!clean) return;
     addNote({ content: clean, kind });
     setContent("");
-    toast.success("Nota guardada");
+    toast.success(t("Nota guardada"));
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -50,8 +51,8 @@ export function NoteComposer({
         onChange={(e) => setContent(e.target.value)}
         onKeyDown={onKeyDown}
         rows={compact ? 2 : 3}
-        placeholder="Apunta una idea, algo pendiente… sin fecha."
-        aria-label="Nueva nota"
+        placeholder={t("Apunta una idea, algo pendiente… sin fecha.")}
+        aria-label={t("Nueva nota")}
         className="w-full resize-none bg-transparent px-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
       />
       <div className="mt-2 flex items-center justify-between gap-2">
@@ -73,7 +74,7 @@ export function NoteComposer({
           </div>
         )}
         <Button type="submit" size="sm" disabled={!content.trim()} className="ml-auto">
-          Guardar
+          {t("Guardar")}
         </Button>
       </div>
     </form>

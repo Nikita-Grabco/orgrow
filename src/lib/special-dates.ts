@@ -2,6 +2,7 @@ import { getDaysInMonth, isLeapYear } from "date-fns";
 
 import { parseISODate } from "@/lib/dates";
 import type { SpecialDate, SpecialDatePatch } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -85,16 +86,16 @@ export function sortByNextOccurrence(
 
 /** "Hoy", "Mañana" o "En 5 días". */
 export function inDaysLabel(inDays: number): string {
-  if (inDays === 0) return "Hoy";
-  if (inDays === 1) return "Mañana";
-  return `En ${inDays} días`;
+  if (inDays === 0) return t("Hoy");
+  if (inDays === 1) return t("Mañana");
+  return t("En {n} días", { n: inDays });
 }
 
 /** Edad o años cumplidos para mostrar junto al título: "cumple 30", "25 años". */
 export function yearsLabel(kind: SpecialDate["kind"], years: number | null): string | null {
   if (years === null) return null;
-  if (years === 0) return kind === "cumpleanos" ? "nace" : "primer año";
-  return kind === "cumpleanos" ? `cumple ${years}` : `${years} años`;
+  if (years === 0) return kind === "cumpleanos" ? t("nace") : t("primer año");
+  return kind === "cumpleanos" ? t("cumple {n}", { n: years }) : t("{n} años", { n: years });
 }
 
 /** Aplica un cambio a una fecha. `year: null` quita el año; `undefined` no toca nada. */

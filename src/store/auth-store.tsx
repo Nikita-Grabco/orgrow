@@ -26,6 +26,7 @@ import {
 } from "@/services/profile-repository";
 import { disablePush } from "@/services/push-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/services/supabase-client";
+import { t } from "@/lib/i18n";
 
 /**
  * Sesión y cuenta.
@@ -50,8 +51,13 @@ interface AuthContextValue {
   email: string | null;
   displayName: string;
   initials: string;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (email: string, password: string, fullName?: string) => Promise<AuthResult>;
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>;
+  signUp: (
+    email: string,
+    password: string,
+    fullName?: string,
+    captchaToken?: string,
+  ) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   /** Zona horaria del perfil (de la que depende la hora de los avisos). */
   timezone: string | null;
@@ -146,10 +152,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [configured, userId]);
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<AuthResult> => {
-      if (!configured) return { error: "Este dispositivo no tiene configurado el servidor." };
+    async (email: string, password: string, captchaToken?: string): Promise<AuthResult> => {
+      if (!configured) return { error: t("Este dispositivo no tiene configurado el servidor.") };
       try {
-        const { error } = await getSupabaseClient().auth.signInWithPassword({ email, password });
+        const { error } = await getSupabaseClient().auth.signInWithPassword({
+          email,
+          password,
+          ...(captchaToken ? { options: { captchaToken } } : {}),
+        });
         return { error: error ? translateAuthError(error) : null };
       } catch (error) {
         return { error: translateAuthError(error) };
@@ -159,8 +169,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signUp = useCallback(
-    async (email: string, password: string, fullName?: string): Promise<AuthResult> => {
-      if (!configured) return { error: "Este dispositivo no tiene configurado el servidor." };
+    async (
+      email: string,
+      password: string,
+      fullName?: string,
+      captchaToken?: string,
+    ): Promise<AuthResult> => {
+      if (!configured) return { error: t("Este dispositivo no tiene configurado el servidor.") };
       try {
         const cleanName = fullName?.trim() ?? "";
         const { data, error } = await getSupabaseClient().auth.signUp({
@@ -168,7 +183,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
           // `full_name` acaba en `raw_user_meta_data` y es el nombre que se
           // muestra en la app hasta que carga `profiles`, que lo recibe por trigger.
-          ...(cleanName ? { options: { data: { full_name: cleanName } } } : {}),
+          ...(cleanName || captchaToken
+            ? {
+                options: {
+                  ...(cleanName ? { data: { full_name: cleanName } } : {}),
+                  ...(captchaToken ? { captchaToken } : {}),
+                },
+              }
+            : {}),
         });
         if (error) return { error: translateAuthError(error) };
         // Sin sesión = el proyecto exige confirmar el email antes de entrar.
@@ -204,7 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = useCallback(
     async (changes: ProfileChanges): Promise<string | null> => {
-      if (!configured || !userId) return "Inicia sesión para guardar el perfil.";
+      if (!configured || !userId) return t("Inicia sesión para guardar el perfil.");
       const error = await updateOwnProfile(userId, changes);
       if (!error)
         setProfile({
@@ -218,7 +240,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteAccount = useCallback(async (): Promise<string | null> => {
-    if (!configured || !userId) return "Inicia sesión para borrar la cuenta.";
+    if (!configured || !userId) return t("Inicia sesión para borrar la cuenta.");
     const error = await deleteOwnAccount();
     if (error) return error;
 

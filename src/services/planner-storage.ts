@@ -16,6 +16,7 @@ export const STORAGE_KEYS = {
   habitLogs: "orgrow:v1:habit-logs",
   specialDates: "orgrow:v1:special-dates",
   goals: "orgrow:v1:goals",
+  dayMarks: "orgrow:v1:day-marks",
 } as const;
 
 export interface StoredCollection<T> {

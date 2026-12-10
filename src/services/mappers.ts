@@ -27,8 +27,12 @@ import type {
   NewActivityInput,
   NewHabitInput,
   NewNoteInput,
+  DayMark,
+  DayMarkPatch,
   Goal,
   GoalPatch,
+  MarkColorId,
+  NewDayMarkInput,
   NewGoalInput,
   NewSpecialDateInput,
   NewTaskInput,
@@ -60,6 +64,8 @@ export interface TaskRow {
   priority: Priority;
   due_date: string | null;
   due_time: string | null;
+  /** Ausente mientras no se aplique `docs/supabase-day-plan.sql`. */
+  due_end_time?: string | null;
   completed: boolean;
   completed_at: string | null;
   /** Ausente mientras no se aplique `docs/supabase-reminders.sql`. */
@@ -123,6 +129,16 @@ export interface GoalRow {
   start_date: string;
   achieved_at: string | null;
   milestones: unknown;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DayMarkRow {
+  id: string;
+  title: string;
+  color: MarkColorId;
+  start_date: string;
+  end_date: string;
   created_at: string;
   updated_at: string;
 }
@@ -203,6 +219,8 @@ export function taskFromRow(row: TaskRow): Task {
     priority: row.priority,
     dueDate: row.due_date,
     time: timeFromDb(row.due_time),
+    // `undefined` (columna inexistente) se distingue de `null` (sin hora de fin).
+    endTime: row.due_end_time === undefined ? undefined : (timeFromDb(row.due_end_time) ?? null),
     completed: row.completed,
     // `undefined` (columna inexistente) se distingue de `null` (sin aviso).
     remindBefore: row.remind_before_minutes,
@@ -221,6 +239,7 @@ export function taskToInsert(input: NewTaskInput, id?: string) {
     priority: input.priority,
     due_date: input.dueDate,
     due_time: input.time ?? null,
+    due_end_time: input.endTime,
     remind_before_minutes: reminderToInsert(input.remindBefore),
   });
 }
@@ -233,6 +252,7 @@ export function taskToUpdate(patch: TaskPatch) {
     due_date: patch.dueDate,
     // `undefined` = sin cambios; la UI limpia la hora con `null` en la fila.
     due_time: "time" in patch ? (patch.time ?? null) : undefined,
+    due_end_time: patch.endTime,
     remind_before_minutes: patch.remindBefore,
     completed: patch.completed,
     completed_at:
@@ -399,7 +419,7 @@ export function habitLogToUpsert(log: Pick<HabitLog, "habitId" | "date" | "value
 }
 
 /* -------------------------------------------------------------------------- */
-/* Fechas importantes                                                         */
+/* Marcas de día                                                              */
 /* -------------------------------------------------------------------------- */
 
 export function specialDateFromRow(row: SpecialDateRow): SpecialDate {
@@ -484,5 +504,40 @@ export function goalToUpdate(patch: GoalPatch) {
           ? null
           : millisToDb(patch.achievedAt),
     milestones: patch.milestones,
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Marcas de día (mappers)                                                    */
+/* -------------------------------------------------------------------------- */
+
+export function dayMarkFromRow(row: DayMarkRow): DayMark {
+  return {
+    id: row.id,
+    title: row.title,
+    color: row.color,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    createdAt: millisFromDb(row.created_at),
+    updatedAt: millisFromDb(row.updated_at),
+  };
+}
+
+export function dayMarkToInsert(input: NewDayMarkInput, id?: string) {
+  return defined({
+    id,
+    title: input.title,
+    color: input.color,
+    start_date: input.startDate,
+    end_date: input.endDate,
+  });
+}
+
+export function dayMarkToUpdate(patch: DayMarkPatch) {
+  return defined({
+    title: patch.title,
+    color: patch.color,
+    start_date: patch.startDate,
+    end_date: patch.endDate,
   });
 }

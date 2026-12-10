@@ -1,5 +1,6 @@
 import { parseISODate, shiftISODate, weekDatesISO } from "@/lib/dates";
 import type { Habit, HabitFrequency, HabitLog } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 /** Fast lookup of "how much of this habit was done on this day". */
 export type HabitLogIndex = Map<string, number>;
@@ -95,14 +96,14 @@ export function formatMinutes(minutes: number): string {
 
 /** Amount of a day, without the goal: "750 ml" style text for the heatmap tooltip. */
 export function formatAmount(habit: Habit, value: number): string {
-  if (habit.kind === "check") return value >= 1 ? "Hecho" : "Sin hacer";
+  if (habit.kind === "check") return value >= 1 ? t("Hecho") : t("Sin hacer");
   if (habit.kind === "time") return formatMinutes(value);
   return `${formatNumber(value)}${habit.unit ? ` ${habit.unit}` : ""}`;
 }
 
 /** "0,5 / 1 L", "30 min / 1 h". */
 export function formatProgress(habit: Habit, value: number): string {
-  if (habit.kind === "check") return value >= 1 ? "Hecho" : "Pendiente";
+  if (habit.kind === "check") return value >= 1 ? t("Hecho") : t("Pendiente");
   if (habit.kind === "time") return `${formatMinutes(value)} / ${formatMinutes(habit.target)}`;
   const unit = habit.unit ? ` ${habit.unit}` : "";
   return `${formatNumber(value)} / ${formatNumber(habit.target)}${unit}`;
@@ -111,13 +112,15 @@ export function formatProgress(habit: Habit, value: number): string {
 const WEEKDAY_SHORT = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"] as const;
 
 export function frequencyLabel(frequency: HabitFrequency): string {
-  if (frequency.type === "daily") return "Cada día";
+  if (frequency.type === "daily") return t("Cada día");
   if (frequency.type === "weekly") {
-    return frequency.times === 1 ? "1 vez por semana" : `${frequency.times} veces por semana`;
+    return frequency.times === 1
+      ? t("1 vez por semana")
+      : t("{n} veces por semana", { n: frequency.times });
   }
-  const names = [...frequency.days].sort((a, b) => a - b).map((day) => WEEKDAY_SHORT[day] ?? "");
+  const names = [...frequency.days].sort((a, b) => a - b).map((day) => t(WEEKDAY_SHORT[day] ?? ""));
   if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(", ")} ${t("y")} ${names[names.length - 1]}`;
 }
 
 /** Habits planned for a day, in creation order. */

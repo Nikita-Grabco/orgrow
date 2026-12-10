@@ -8,6 +8,7 @@ import { NOTE_KIND_IDS, NOTE_KINDS } from "@/config/categories";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "@/store/planner-store";
 import type { Note, NoteKind } from "@/types/planner";
+import { t } from "@/lib/i18n";
 
 export function NoteCard({ note, compact = false }: { note: Note; compact?: boolean }) {
   const { togglePinNote, deleteNote, convertNoteToTask, editNote } = usePlanner();
@@ -38,7 +39,7 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
     }
     if (editNote(note.id, { content: draft, kind: draftKind })) {
       setEditing(false);
-      toast.success("Nota actualizada");
+      toast.success(t("Nota actualizada"));
     }
   }
 
@@ -61,7 +62,7 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           rows={4}
-          aria-label="Editar nota"
+          aria-label={t("Editar nota")}
           className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-foreground focus:outline-none"
         />
         <div className="mt-3 flex gap-1.5 overflow-x-auto">
@@ -90,7 +91,9 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
   return (
     <article
       className={cn(
-        "group relative break-inside-avoid rounded-2xl border border-border/60 transition-shadow hover:shadow-soft",
+        "group relative break-inside-avoid rounded-2xl border border-border/60 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift",
+        !compact && "odd:rotate-[-0.5deg] even:rotate-[0.4deg] hover:rotate-0",
+        note.pinned && !compact && "ring-1 ring-primary/40",
         kind.soft,
         compact ? "p-3.5" : "mb-4 p-4 sm:p-5",
       )}
@@ -106,13 +109,14 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
           {kind.label}
         </span>
         {note.pinned && (
-          <Pin className={cn("size-3.5 fill-current", kind.ink)} aria-label="Fijada" />
+          <Pin className={cn("size-3.5 fill-current", kind.ink)} aria-label={t("Fijada")} />
         )}
       </div>
       <p
         className={cn(
           "mt-2 whitespace-pre-line text-foreground",
           compact ? "line-clamp-2 text-sm" : "text-[15px] leading-relaxed",
+          note.pinned && !compact && "text-base font-medium",
         )}
       >
         {note.content}
@@ -125,18 +129,23 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
             size="sm"
             onClick={() => {
               convertNoteToTask(note.id);
-              toast.success("Convertida en tarea para hoy");
+              toast.success(t("Convertida en tarea para hoy"));
             }}
           >
             <ListPlus /> A tarea
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Editar nota" onClick={startEditing}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("Editar nota")}
+            onClick={startEditing}
+          >
             <Pencil />
           </Button>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={note.pinned ? "Desfijar nota" : "Fijar nota"}
+            aria-label={note.pinned ? t("Desfijar nota") : t("Fijar nota")}
             onClick={() => togglePinNote(note.id)}
           >
             {note.pinned ? <PinOff /> : <Pin />}
@@ -144,11 +153,11 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Eliminar nota"
+            aria-label={t("Eliminar nota")}
             className="ml-auto"
             onClick={() => {
               deleteNote(note.id);
-              toast("Nota eliminada");
+              toast(t("Nota eliminada"));
             }}
           >
             <Trash2 />

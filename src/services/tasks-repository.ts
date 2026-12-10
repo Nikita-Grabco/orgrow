@@ -53,6 +53,7 @@ function normalizeTask(value: unknown, now: number): Task | null {
     priority,
     dueDate: readDueDate(raw),
     time: readTime(raw["time"]),
+    endTime: readTime(raw["endTime"]) ?? null,
     completed: raw["completed"] === true,
     remindBefore: readRemindBefore(raw["remindBefore"]),
     completedAt: typeof raw["completedAt"] === "number" ? raw["completedAt"] : null,
