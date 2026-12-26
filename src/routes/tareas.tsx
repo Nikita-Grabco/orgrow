@@ -41,7 +41,7 @@ function TasksPage() {
   const { tasks, openAddTask, isReady } = usePlanner();
   const today = useToday();
   const [category, setCategory] = useState<CategoryId | "todas">("todas");
-  const [showDone, setShowDone] = useState(true);
+  const [showDone, setShowDone] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const pendingBy = (id: CategoryId | "todas") =>
     tasks.filter((task) => !task.completed && (id === "todas" || task.category === id)).length;
@@ -52,10 +52,18 @@ function TasksPage() {
       return next;
     });
 
-  const filtered = tasks.filter(
-    (t) => (category === "todas" || t.category === category) && (showDone || !t.completed),
-  );
-  const groups = groupTasksByDate(filtered, today);
+  // Los grupos se calculan con todas las tareas (para que "2 de 5 completadas" sea cierto) y
+  // después se ocultan las completadas si no se han pedido.
+  const groups = groupTasksByDate(
+    tasks.filter((task) => category === "todas" || task.category === category),
+    today,
+  )
+    .map((group) => ({
+      ...group,
+      progress: getProgress(group.tasks),
+      tasks: group.tasks.filter((task) => showDone || !task.completed),
+    }))
+    .filter((group) => group.tasks.length > 0);
   // "Hoy" ya lo cubre la tarjeta de arriba, así que no se repite como un grupo más.
   const todayISO = today ? toISODate(today) : null;
   const otherGroups = groups.filter((group) => group.key !== todayISO);
@@ -71,13 +79,19 @@ function TasksPage() {
             : t("Cargando tus tareas…")
         }
         actions={
-          <Button onClick={() => openAddTask()} className="hidden md:inline-flex">
-            <Plus /> Nueva tarea
-          </Button>
+          <>
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-muted-foreground md:mr-3">
+              <Switch checked={showDone} onCheckedChange={setShowDone} />
+              {t("Mostrar completadas")}
+            </label>
+            <Button onClick={() => openAddTask()} className="hidden md:inline-flex">
+              <Plus /> Nueva tarea
+            </Button>
+          </>
         }
       />
 
-      <TodayTasks />
+      <TodayTasks showDone={showDone} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
@@ -93,10 +107,6 @@ function TasksPage() {
             </Chip>
           ))}
         </div>
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-muted-foreground">
-          <Switch checked={showDone} onCheckedChange={setShowDone} />
-          {t("Mostrar completadas")}
-        </label>
       </div>
 
       {!isReady ? (
@@ -113,7 +123,7 @@ function TasksPage() {
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {otherGroups.map((group) => {
-            const progress = getProgress(group.tasks);
+            const { progress } = group;
             const overdue = group.tone === "overdue";
             return (
               <section key={group.key} className="surface p-5 sm:p-6">

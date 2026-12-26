@@ -3,6 +3,8 @@
 export type CategoryId = "trabajo" | "personal" | "salud" | "hogar";
 export type Priority = "alta" | "media" | "baja";
 export type NoteKind = "idea" | "por-hacer" | "recordatorio";
+/** De qué es una lista con casillas (ver `src/lib/checklist.ts`). */
+export type ListKind = "compra" | "hacer" | "ver" | "otra";
 
 export interface Task {
   id: string;

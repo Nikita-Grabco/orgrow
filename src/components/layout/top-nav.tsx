@@ -26,7 +26,7 @@ export function TopNav() {
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.exact ?? false, includeSearch: false }}
-              className="flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-foreground data-[status=active]:text-background lg:px-4"
+              className="flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-block data-[status=active]:text-on-block lg:px-4"
             >
               <item.icon className="hidden size-[18px] shrink-0 lg:block" strokeWidth={2.2} />
               {t(item.label)}
