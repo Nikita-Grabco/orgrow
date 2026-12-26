@@ -10,38 +10,36 @@ function MobileNavLink({ item }: { item: NavItem }) {
   return (
     <Link
       to={item.to}
-      activeOptions={{ exact: item.exact ?? false }}
-      className="group flex flex-col items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
+      activeOptions={{ exact: item.exact ?? false, includeSearch: false }}
+      className="flex h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-semibold text-background/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-block data-[status=active]:text-on-block"
     >
-      <span className="grid h-7 w-12 place-items-center rounded-full transition-colors group-data-[status=active]:bg-primary-soft">
-        <item.icon className="size-[22px]" strokeWidth={1.9} />
-      </span>
-      {t(item.label)}
+      <item.icon className="size-5" strokeWidth={2.1} />
+      {t(item.shortLabel ?? item.label)}
     </Link>
   );
 }
 
-/** Barra inferior del móvil: las cinco secciones a partes iguales y el botón + flotando encima. */
+/** Dock del móvil: las cinco secciones en una píldora de contraste y el botón + al lado. */
 export function MobileNav() {
   return (
-    <>
+    <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-2 md:hidden">
       <nav
-        className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-border bg-card/85 shadow-lift backdrop-blur-xl md:hidden"
+        className="grid min-w-0 flex-1 grid-cols-5 rounded-full bg-foreground p-1 shadow-lift"
         aria-label={t("Principal")}
       >
-        <div className="mx-auto grid h-[64px] max-w-md grid-cols-5 items-center px-2">
-          {NAV_ITEMS.map((item) => (
-            <MobileNavLink key={item.to} item={item} />
-          ))}
-        </div>
+        {NAV_ITEMS.map((item) => (
+          <MobileNavLink key={item.to} item={item} />
+        ))}
       </nav>
-      <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom)+28px)] right-5 z-40 md:hidden">
-        <AddMenu>
-          <Button variant="fab" className="size-14 [&_svg]:size-6" aria-label={t("Añadir")}>
-            <Plus />
-          </Button>
-        </AddMenu>
-      </div>
-    </>
+      <AddMenu>
+        <Button
+          variant="fab"
+          className="size-[60px] shrink-0 bg-foreground text-background shadow-lift hover:bg-foreground/90 [&_svg]:size-7"
+          aria-label={t("Añadir")}
+        >
+          <Plus strokeWidth={2.5} />
+        </Button>
+      </AddMenu>
+    </div>
   );
 }

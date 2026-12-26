@@ -18,10 +18,10 @@ export function TaskCheck({ checked, onToggle, label }: TaskCheckProps) {
       aria-label={label}
       onClick={onToggle}
       className={cn(
-        "grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "grid size-6 shrink-0 cursor-pointer place-items-center rounded-[7px] border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         checked
           ? "border-primary bg-primary text-primary-foreground"
-          : "border-input bg-card text-transparent hover:border-primary/60",
+          : "border-input bg-transparent text-transparent hover:border-primary/60",
       )}
     >
       <Check className={cn("size-3.5", checked && "animate-check-pop")} strokeWidth={3} />

@@ -84,7 +84,7 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
         >
           <ChevronRight />
         </Button>
-        <h2 className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
+        <h2 className="min-w-0 flex-1 truncate font-display text-2xl font-bold tracking-tight text-foreground">
           {monthLabel(monthAnchor)}
         </h2>
         {!isCurrentMonth && <Chip onClick={() => setMonthAnchor(todayISO)}>{t("Este mes")}</Chip>}
@@ -182,7 +182,7 @@ export function HabitRing({ habits, logs, todayISO }: HabitRingProps) {
               x={CENTER}
               y={CENTER - 8}
               textAnchor="middle"
-              className="fill-foreground text-[44px] font-bold"
+              className="fill-foreground font-display text-[56px] font-extrabold"
             >
               {percent}%
             </text>

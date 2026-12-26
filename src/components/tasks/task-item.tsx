@@ -3,7 +3,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { CATEGORIES, PRIORITIES } from "@/config/categories";
+import { PRIORITIES } from "@/config/categories";
 import { useToday } from "@/hooks/use-today";
 import { dueDateLabel, isOverdue } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -75,14 +75,10 @@ export function TaskItem({ task }: { task: Task }) {
         "touch-pan-y",
         dx >= SWIPE_AT && "bg-primary/15",
         dx <= -SWIPE_AT && "bg-destructive/15",
-        "group relative flex items-center gap-3.5 rounded-2xl border border-transparent py-3 pl-4 pr-3 transition-colors hover:border-border hover:bg-secondary/60 sm:pr-4",
+        "group relative flex items-center gap-3.5 rounded-2xl px-2 py-3 transition-colors hover:bg-secondary sm:px-3",
         task.completed && "opacity-70",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("absolute inset-y-3 left-0 w-1 rounded-full", CATEGORIES[task.category].dot)}
-      />
       <TaskCheck
         checked={task.completed}
         onToggle={() => toggleTask(task.id)}
@@ -102,7 +98,7 @@ export function TaskItem({ task }: { task: Task }) {
         >
           <span
             className={cn(
-              "line-clamp-2 text-sm font-semibold text-foreground transition-colors",
+              "line-clamp-2 text-base font-semibold leading-snug text-foreground transition-colors",
               task.completed && "text-muted-foreground line-through decoration-muted-foreground/50",
             )}
           >
@@ -110,7 +106,7 @@ export function TaskItem({ task }: { task: Task }) {
           </span>
         </button>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
           {task.time && (
             <span className="inline-flex items-center gap-1">
               <Clock className="size-3" />
@@ -143,6 +139,7 @@ export function TaskItem({ task }: { task: Task }) {
         <Button
           variant="ghost"
           size="icon-sm"
+          className="max-sm:hidden"
           aria-label={`Editar "${task.title}"`}
           onClick={() => openEditTask(task.id)}
         >

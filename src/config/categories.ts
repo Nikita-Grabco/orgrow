@@ -111,24 +111,24 @@ export const NOTE_KINDS: Record<
       return t("Idea");
     },
     icon: Lightbulb,
-    soft: "bg-home-soft",
-    ink: "text-home-ink",
+    soft: "bg-sun",
+    ink: "text-on-block",
   },
   "por-hacer": {
     get label() {
       return t("Por hacer");
     },
     icon: ListTodo,
-    soft: "bg-work-soft",
-    ink: "text-work-ink",
+    soft: "bg-work",
+    ink: "text-on-block",
   },
   recordatorio: {
     get label() {
       return t("Recordatorio");
     },
     icon: Bell,
-    soft: "bg-personal-soft",
-    ink: "text-personal-ink",
+    soft: "bg-personal",
+    ink: "text-on-block",
   },
 };
 

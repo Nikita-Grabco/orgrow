@@ -91,7 +91,6 @@ function AgendaPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow={t("Planificación")}
         title={t("Agenda")}
         description={t("Tus actividades y tus tareas, por día, semana o mes.")}
         actions={

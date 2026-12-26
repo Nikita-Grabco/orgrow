@@ -15,7 +15,7 @@ export function InstallCard() {
 
   return (
     <section className="surface relative flex items-start gap-4 p-4 pr-12 sm:items-center sm:p-5 sm:pr-14">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-block text-on-block">
         <Download className="size-5" aria-hidden />
       </span>
 

@@ -29,11 +29,7 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader
-        eyebrow={t("Cuenta")}
-        title={t("Ajustes")}
-        description={t("Perfil, avisos y tus datos.")}
-      />
+      <PageHeader title={t("Ajustes")} description={t("Perfil, avisos y tus datos.")} />
       {/* El formulario toma sus valores iniciales del perfil: se vuelve a montar cuando este carga. */}
       <ProfileSection key={`${profileName}:${timezone ?? ""}`} />
       <AppearanceSection />

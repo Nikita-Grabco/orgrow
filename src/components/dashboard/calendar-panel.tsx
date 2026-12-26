@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Gift } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Gift } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useSwipeNav } from "@/hooks/use-swipe-nav";
@@ -56,21 +56,18 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
   const isTodaySelected = selected !== null && selected === todayISO;
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-6 lg:grid-cols-5">
-      <section className="surface min-w-0 lg:col-span-3">
+    <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+      <section className="surface min-w-0 lg:col-span-7">
         <div className="p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-foreground">
-              <span className="text-primary [&_svg]:size-4">
-                <CalendarDays />
-              </span>
-              <span className="truncate">
+            <h2 className="min-w-0 font-display text-3xl font-extrabold tracking-tight text-foreground">
+              <span className="line-clamp-2">
                 {selected ? (isTodaySelected ? t("Mi día") : longDateLabel(selected)) : " "}
               </span>
             </h2>
             <Link
               to="/agenda"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
               Agenda <ArrowRight className="size-3" />
             </Link>
@@ -83,7 +80,7 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
                   <button
                     type="button"
                     onClick={() => openEditSpecialDate(item.id)}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-left text-sm font-semibold text-primary"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-2xl bg-sun px-4 py-3 text-left text-sm font-bold text-on-block"
                   >
                     <Gift className="size-4 shrink-0" />
                     <span className="truncate">{item.title}</span>
@@ -96,8 +93,8 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
           <DayPlan dateISO={selected} />
         </div>
       </section>
-      <div className="flex min-w-0 flex-col gap-4 sm:gap-6 lg:col-span-2">
-        <section className="surface min-w-0 select-none p-4 sm:p-5 " {...swipe}>
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+        <section className="surface min-w-0 select-none p-5 sm:p-6" {...swipe}>
           <div className="mb-3 flex items-center gap-2">
             <Button
               variant="outline"
@@ -115,7 +112,7 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
             >
               <ChevronRight />
             </Button>
-            <h2 className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
+            <h2 className="min-w-0 flex-1 truncate font-display text-2xl font-bold tracking-tight text-foreground">
               {anchor ? monthLabel(anchor) : " "}
             </h2>
             {todayISO && (anchor !== todayISO || selected !== todayISO) && (
@@ -134,7 +131,7 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
             {weekdayInitials().map((initial) => (
               <span
                 key={initial}
-                className="text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                className="text-center text-xs font-semibold text-muted-foreground"
               >
                 {initial}
               </span>
@@ -167,16 +164,15 @@ export function CalendarPanel({ side }: { side?: ReactNode }) {
                     markCellStyle(dayMarkList) ?? loadStyle(dayActivities.length + pendingTasks)
                   }
                   className={cn(
-                    "flex min-h-12 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-xl border border-transparent p-1 text-center transition-colors hover:border-primary/40 hover:bg-secondary/50",
+                    "flex min-h-12 min-w-0 cursor-pointer flex-col items-center gap-1 justify-center rounded-2xl border-2 border-transparent p-1 text-center transition-colors hover:border-input",
                     !inMonth && "opacity-35",
-                    isToday && "border-primary/40",
-                    isSelected && "border-primary/60",
+                    isSelected && "border-foreground hover:border-foreground",
                   )}
                 >
                   <span
                     className={cn(
-                      "text-xs font-semibold tabular-nums",
-                      isToday ? "text-primary" : "text-foreground",
+                      "grid size-6 place-items-center rounded-full text-sm font-semibold leading-none tabular-nums",
+                      isToday ? "bg-foreground text-background" : "text-foreground",
                     )}
                   >
                     {dayOfMonth(dateISO)}

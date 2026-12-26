@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
 
 /** Miniatura de un tema: colores fijos, porque tiene que verse igual con cualquier tema activo. */
 function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
-  const dark = { bg: "#0f0e1a", card: "#1c1b2e", line: "#34325a" };
-  const light = { bg: "#f3f1fa", card: "#ffffff", line: "#d9d5ee" };
+  const dark = { bg: "#0d0d0d", card: "#1a1a1a", line: "#2f2f2f" };
+  const light = { bg: "#ededed", card: "#ffffff", line: "#dcdcdc" };
   const pane = (c: typeof dark) => (
     <div className="flex h-full flex-1 flex-col gap-1 p-1.5" style={{ background: c.bg }}>
-      <span className="h-2 w-8 rounded-full" style={{ background: "#8b6cff" }} />
+      <span className="h-2 w-8 rounded-full" style={{ background: "var(--color-block)" }} />
       <span
         className="h-3 rounded-md"
         style={{ background: c.card, border: `1px solid ${c.line}` }}
@@ -120,7 +120,7 @@ function AccentPicker() {
             title={t(option.label)}
             onClick={() => choose(option.id)}
             className={cn(
-              "grid size-10 cursor-pointer place-items-center rounded-full border-2 text-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "grid size-10 cursor-pointer place-items-center rounded-full border-2 text-on-block transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               accent === option.id ? "border-foreground" : "border-transparent",
             )}
             style={{ backgroundColor: option.swatch }}

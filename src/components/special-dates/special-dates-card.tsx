@@ -72,14 +72,14 @@ export function SpecialDatesCard({ variant }: SpecialDatesCardProps) {
                   aria-label={`Editar "${date.title}"`}
                   className="flex w-full cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sun text-on-block">
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-foreground">
+                    <span className="block truncate text-base font-semibold text-foreground">
                       {date.title}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className="block truncate text-sm text-muted-foreground">
                       {shortDateLabel(on)}
                       {extra && ` · ${extra}`}
                     </span>

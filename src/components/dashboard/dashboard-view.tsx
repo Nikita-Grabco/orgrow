@@ -7,29 +7,28 @@ import { InstallCard } from "@/components/pwa/install-card";
 import { NotificationsCard } from "@/components/pwa/notifications-card";
 
 /**
- * Pantalla de Inicio ("centro de mando"): saludo arriba; a la izquierda "Mi día" en grande y
- * a la derecha el calendario compacto, lo siguiente y los hábitos de hoy. En móvil todo se
- * apila en ese orden. Las tareas de hoy viven en Tareas; las atrasadas salen en "Mi día".
+ * Pantalla de Inicio: arriba, el bloque del día (fecha, saludo y tira horaria) y lo siguiente;
+ * debajo, "Mi día" junto al calendario y los hábitos. En móvil todo se apila en ese orden.
  */
 export function DashboardView() {
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4">
       <WelcomeDialog />
 
-      <GreetingHeader />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
+          <GreetingHeader />
+        </div>
+        <div className="min-w-0 lg:col-span-4">
+          <NextUpCard />
+        </div>
+      </div>
 
       <InstallCard />
 
       <NotificationsCard />
 
-      <CalendarPanel
-        side={
-          <>
-            <NextUpCard />
-            <TodayHabits />
-          </>
-        }
-      />
+      <CalendarPanel side={<TodayHabits />} />
     </div>
   );
 }

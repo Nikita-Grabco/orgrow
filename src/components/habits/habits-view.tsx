@@ -84,14 +84,14 @@ export function HabitsView() {
       )}
 
       {!isReady || !dateISO || !todayISO ? (
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           <Skeleton className="h-72 rounded-2xl" />
           <Skeleton className="h-72 rounded-2xl" />
         </div>
       ) : view === "progreso" ? (
         <HabitRing habits={visible} logs={habitLogs} todayISO={todayISO} />
       ) : visible.length ? (
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           {visible.map((habit) => (
             <HabitCard
               key={habit.id}

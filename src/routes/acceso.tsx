@@ -2,9 +2,9 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Loader2, LogIn } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { AccessPoster } from "@/components/auth/access-poster";
 import { getTurnstileSiteKey, Turnstile } from "@/components/auth/turnstile";
 import { Chip } from "@/components/common/chip";
-import { Brand } from "@/components/layout/brand";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -103,19 +103,21 @@ function AccessPage() {
   const isSignup = mode === "signup";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="sr-only">{t("Acceso a Orgrow")}</h1>
-          <Brand link={false} />
-          <p className="text-sm text-muted-foreground">
+    <div className="grid min-h-screen grid-cols-1 content-start gap-4 bg-background p-3 lg:grid-cols-2 lg:content-stretch">
+      <AccessPoster />
+      <div className="mx-auto flex w-full max-w-md flex-col justify-center gap-6 px-3 py-6">
+        <div>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground">
+            {isSignup ? t("Crear cuenta") : t("Entrar")}
+          </h1>
+          <p className="mt-2 text-base text-muted-foreground">
             {isSignup
               ? t("Crea tu cuenta para empezar a organizar tu día.")
               : t("Entra para ver tus tareas y tus notas.")}
           </p>
         </div>
 
-        <div className="surface space-y-5 p-6">
+        <div className="space-y-6">
           <div className="flex gap-2">
             <Chip selected={!isSignup} onClick={() => switchMode("signin")}>
               {t("Entrar")}
@@ -139,7 +141,7 @@ function AccessPage() {
                   value={nickname}
                   onChange={(event) => setNickname(event.target.value)}
                   placeholder={t("Tu nombre, el que verás en la app")}
-                  className="h-11 rounded-xl"
+                  className="h-12 bg-card"
                 />
               </div>
             )}
@@ -158,7 +160,7 @@ function AccessPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder={t("tucorreo@ejemplo.com")}
-                className="h-11 rounded-xl"
+                className="h-12 bg-card"
               />
             </div>
 
@@ -174,7 +176,7 @@ function AccessPage() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder={isSignup ? t("Al menos 6 caracteres") : t("Tu contraseña")}
-                className="h-11 rounded-xl"
+                className="h-12 bg-card"
               />
             </div>
 
@@ -192,7 +194,7 @@ function AccessPage() {
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   placeholder={t("Escríbela otra vez")}
                   aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
-                  className="h-11 rounded-xl"
+                  className="h-12 bg-card"
                 />
                 {confirmPassword.length > 0 && confirmPassword !== password && (
                   <p className="text-xs font-medium text-destructive">
@@ -245,7 +247,7 @@ function AccessPage() {
 
             <Button
               type="submit"
-              className="h-11 w-full"
+              className="h-12 w-full text-base"
               disabled={
                 pending ||
                 !email.trim() ||

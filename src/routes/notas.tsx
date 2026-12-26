@@ -49,7 +49,6 @@ function NotesPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow={t("Sin fecha")}
         title={t("Notas e ideas")}
         description={t(
           "Lo que tienes en mente para algún día. Conviértelo en tarea cuando llegue el momento.",
@@ -60,7 +59,7 @@ function NotesPage() {
 
       <div className="relative max-w-2xl">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <Input
@@ -70,14 +69,14 @@ function NotesPage() {
           onKeyDown={(event) => event.key === "Escape" && setQuery("")}
           placeholder={t("Buscar en tus notas…")}
           aria-label={t("Buscar notas")}
-          className="h-10 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 rounded-full border-transparent bg-card pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label={t("Borrar búsqueda")}
-            className="absolute right-1 top-1/2 -translate-y-1/2"
+            className="absolute right-2 top-1/2 -translate-y-1/2"
             onClick={() => setQuery("")}
           >
             <X />

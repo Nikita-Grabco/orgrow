@@ -689,4 +689,6 @@ export const EN: Record<string, string> = {
   "Colorea uno o varios días: festivo, exámenes, vacaciones…":
     "Color one or several days: holiday, exams, vacation…",
   "Editar marca {name}": "Edit mark {name}",
+  "Tu día, organizado": "Your day, organized",
+  "Tu día por horas": "Your day by the hour",
 };

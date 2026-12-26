@@ -14,7 +14,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-soft",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-block text-xs font-bold text-on-block",
         className,
       )}
       aria-label={displayName}

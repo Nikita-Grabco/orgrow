@@ -8,21 +8,21 @@ import { DayMarkDialog } from "@/components/day-marks/day-mark-dialog";
 import { SpecialDateDialog } from "@/components/special-dates/special-date-dialog";
 import { HabitDialog } from "@/components/habits/habit-dialog";
 import { TaskDialog } from "@/components/tasks/task-dialog";
-import { AppSidebar } from "./app-sidebar";
 import { Brand } from "./brand";
 import { ConnectionBanner } from "./connection-banner";
 import { MobileNav } from "./mobile-nav";
+import { TopNav } from "./top-nav";
 import { UserAvatar } from "./user-avatar";
 import { t } from "@/lib/i18n";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
-      <AppSidebar />
+      <TopNav />
 
-      <div className="md:pl-20 lg:pl-64">
+      <div>
         <ConnectionBanner />
-        <header className="flex items-center justify-between px-5 pt-5 md:hidden">
+        <header className="flex items-center justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))] md:hidden">
           <Brand />
           <div className="flex items-center gap-0.5">
             <Link
@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SignOutButton />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl px-5 pb-32 pt-6 sm:px-8 md:pb-12 md:pt-10 lg:px-12">
+        <main className="mx-auto w-full max-w-[84rem] px-4 pb-32 pt-5 sm:px-8 md:pb-16 md:pt-4">
           {children}
         </main>
       </div>

@@ -1,6 +1,5 @@
 import { Check, CircleCheck, Pencil, RotateCcw, Trophy } from "lucide-react";
 
-import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, categoryLabel } from "@/config/categories";
 import {
@@ -35,17 +34,10 @@ export function GoalCard({ goal, context }: GoalCardProps) {
   }
 
   return (
-    <article className="surface space-y-4 p-5">
+    <article className="surface space-y-5 p-5 sm:p-6">
       <header className="flex items-start justify-between gap-3">
-        {progress.total > 0 && (
-          <ProgressRing value={progress.percent} size={60} stroke={7}>
-            <span className="text-xs font-extrabold tabular-nums text-foreground">
-              {progress.percent}%
-            </span>
-          </ProgressRing>
-        )}
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
             <category.icon className={cn("size-3.5", category.ink)} aria-hidden="true" />
             {categoryLabel(goal)}
             {achieved && (
@@ -54,7 +46,7 @@ export function GoalCard({ goal, context }: GoalCardProps) {
               </span>
             )}
           </div>
-          <h3 className="break-words font-display text-lg font-semibold leading-snug text-foreground">
+          <h3 className="break-words font-display text-2xl font-bold leading-tight tracking-tight text-foreground">
             {goal.title}
           </h3>
           {!achieved && daysLeft !== null && (
@@ -80,29 +72,33 @@ export function GoalCard({ goal, context }: GoalCardProps) {
       </header>
 
       {progress.total > 0 && (
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
+          <p className="flex items-baseline justify-between gap-3">
+            <span className="font-display text-5xl font-extrabold leading-none tracking-tight tabular-nums text-foreground">
+              {progress.percent}%
+            </span>
+            <span className="text-sm font-semibold tabular-nums text-muted-foreground">
+              {t("{done} de {total} hitos", { done: progress.done, total: progress.total })}
+            </span>
+          </p>
           <div
             role="progressbar"
             aria-valuenow={progress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={t("Progreso de {name}", { name: goal.title })}
-            className="h-2 overflow-hidden rounded-full bg-secondary"
+            className="h-3 overflow-hidden rounded-full bg-secondary"
           >
             <div
-              className="h-full rounded-full bg-primary transition-all"
+              className={cn("h-full rounded-full transition-all", category.dot)}
               style={{ width: `${progress.percent}%` }}
             />
           </div>
-          <p className="text-xs font-semibold tabular-nums text-muted-foreground">
-            {t("{done} de {total} hitos", { done: progress.done, total: progress.total })} ·{" "}
-            {progress.percent}%
-          </p>
         </div>
       )}
 
       {goal.milestones.length > 0 && (
-        <ul className="relative space-y-2 before:absolute before:bottom-3 before:left-[9.5px] before:top-3 before:w-px before:bg-border">
+        <ul className="relative space-y-3 before:absolute before:bottom-3 before:left-[11.5px] before:top-3 before:w-px before:bg-border">
           {goal.milestones.map((milestone) => {
             const state = milestoneState(milestone, goal, context);
             const manual = !milestone.link || state.broken;
@@ -115,10 +111,10 @@ export function GoalCard({ goal, context }: GoalCardProps) {
                   aria-label={`${state.done ? t("Desmarcar") : t("Marcar")} ${milestone.title}`}
                   aria-pressed={state.done}
                   className={cn(
-                    "grid size-5 shrink-0 place-items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "grid size-6 shrink-0 place-items-center rounded-[7px] border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     state.done
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card",
+                      : "border-input bg-card",
                     manual && !achieved ? "cursor-pointer hover:border-primary" : "cursor-default",
                   )}
                 >
@@ -126,7 +122,7 @@ export function GoalCard({ goal, context }: GoalCardProps) {
                 </button>
                 <span
                   className={cn(
-                    "min-w-0 flex-1 break-words text-sm",
+                    "min-w-0 flex-1 break-words text-base",
                     state.done ? "text-muted-foreground line-through" : "text-foreground",
                   )}
                 >

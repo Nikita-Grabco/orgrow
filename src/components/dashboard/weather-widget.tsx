@@ -69,16 +69,21 @@ function CityPicker({
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("Busca tu ciudad")}
           aria-label={t("Ciudad para el tiempo")}
+          className="rounded-full border-transparent bg-card text-foreground"
         />
-        <Button variant="ghost" onClick={onCancel}>
+        <Button
+          variant="ghost"
+          className="text-on-block hover:bg-on-block/12 hover:text-on-block"
+          onClick={onCancel}
+        >
           {t("Cancelar")}
         </Button>
       </div>
       {failed && (
-        <p className="text-xs text-muted-foreground">{t("No se pudo buscar. Prueba de nuevo.")}</p>
+        <p className="text-xs text-on-block">{t("No se pudo buscar. Prueba de nuevo.")}</p>
       )}
       {results.length > 0 && (
-        <ul className="overflow-hidden rounded-xl border border-border">
+        <ul className="overflow-hidden rounded-2xl bg-card">
           {results.map((city) => (
             <li key={`${city.latitude},${city.longitude}`}>
               <button
@@ -106,7 +111,10 @@ export function WeatherWidget() {
   if (picking || !city) {
     if (!picking) {
       return (
-        <Button variant="outline" onClick={() => setPicking(true)}>
+        <Button
+          className="self-start bg-on-block/12 text-on-block hover:bg-on-block/20"
+          onClick={() => setPicking(true)}
+        >
           <MapPin />
           {t("Añade tu ciudad para ver el tiempo")}
         </Button>
@@ -128,26 +136,26 @@ export function WeatherWidget() {
 
   return (
     <div className="flex items-center gap-3">
-      <Icon className="size-10 shrink-0 text-primary" aria-hidden="true" />
+      <Icon className="size-10 shrink-0 text-on-block" aria-hidden="true" />
       <div className="min-w-0">
         {weather && info ? (
           <>
-            <p className="text-2xl font-bold leading-none tabular-nums text-foreground">
+            <p className="font-display text-3xl font-bold leading-none tabular-nums text-on-block">
               {weather.temperature}°C
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-on-block">
               {info.label} · {t("máx")} {weather.max}° {t("mín")} {weather.min}°
             </p>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-on-block">
             {status === "error" ? t("Tiempo no disponible") : t("Cargando el tiempo…")}
           </p>
         )}
         <button
           type="button"
           onClick={() => setPicking(true)}
-          className="mt-0.5 flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="mt-0.5 flex cursor-pointer items-center gap-1 text-xs font-medium text-on-block hover:underline"
         >
           <MapPin className="size-3" />
           <span className="truncate">{city.name}</span>

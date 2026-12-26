@@ -42,7 +42,7 @@ export function NoteComposer({
     <form
       onSubmit={save}
       className={cn(
-        "rounded-2xl border border-border bg-card p-3 transition-shadow focus-within:shadow-soft focus-within:border-primary/40",
+        "rounded-4xl bg-card p-4 focus-within:ring-2 focus-within:ring-foreground",
         className,
       )}
     >
@@ -53,7 +53,7 @@ export function NoteComposer({
         rows={compact ? 2 : 3}
         placeholder={t("Apunta una idea, algo pendiente… sin fecha.")}
         aria-label={t("Nueva nota")}
-        className="w-full resize-none bg-transparent px-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+        className="w-full resize-none bg-transparent px-2 pt-1 text-lg text-foreground placeholder:text-muted-foreground focus:outline-none"
       />
       <div className="mt-2 flex items-center justify-between gap-2">
         {compact ? (
@@ -65,7 +65,12 @@ export function NoteComposer({
             {NOTE_KIND_IDS.map((id) => {
               const Icon = NOTE_KINDS[id].icon;
               return (
-                <Chip key={id} selected={kind === id} onClick={() => setKind(id)}>
+                <Chip
+                  key={id}
+                  className="bg-secondary"
+                  selected={kind === id}
+                  onClick={() => setKind(id)}
+                >
                   <Icon className="size-3" />
                   {NOTE_KINDS[id].label}
                 </Chip>
@@ -73,7 +78,7 @@ export function NoteComposer({
             })}
           </div>
         )}
-        <Button type="submit" size="sm" disabled={!content.trim()} className="ml-auto">
+        <Button type="submit" disabled={!content.trim()} className="ml-auto">
           {t("Guardar")}
         </Button>
       </div>

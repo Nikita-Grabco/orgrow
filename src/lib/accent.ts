@@ -5,11 +5,11 @@
 export type AccentId = "violeta" | "azul" | "verde" | "coral" | "rosa";
 
 export const ACCENTS: readonly { id: AccentId; label: string; swatch: string }[] = [
-  { id: "violeta", label: "Violeta", swatch: "oklch(0.64 0.2 285)" },
-  { id: "azul", label: "Azul", swatch: "oklch(0.64 0.2 255)" },
-  { id: "verde", label: "Verde", swatch: "oklch(0.64 0.17 160)" },
-  { id: "coral", label: "Coral", swatch: "oklch(0.66 0.19 35)" },
-  { id: "rosa", label: "Rosa", swatch: "oklch(0.66 0.2 350)" },
+  { id: "violeta", label: "Violeta", swatch: "oklch(0.76 0.135 285)" },
+  { id: "azul", label: "Azul", swatch: "oklch(0.76 0.135 250)" },
+  { id: "verde", label: "Verde", swatch: "oklch(0.76 0.135 155)" },
+  { id: "coral", label: "Coral", swatch: "oklch(0.76 0.135 35)" },
+  { id: "rosa", label: "Rosa", swatch: "oklch(0.76 0.135 350)" },
 ];
 
 export const ACCENT_STORAGE_KEY = "orgrow:accent";

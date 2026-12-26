@@ -90,14 +90,16 @@ function ChoiceButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-3 rounded-2xl bg-secondary p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-3 cursor-pointer rounded-3xl bg-secondary p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-block text-on-block">
         {icon}
       </span>
       <span className="min-w-0">
-        <span className="block text-sm font-bold text-foreground">{title}</span>
-        <span className="block text-xs text-muted-foreground">{hint}</span>
+        <span className="block font-display text-lg font-bold leading-tight text-foreground">
+          {title}
+        </span>
+        <span className="block text-sm text-muted-foreground">{hint}</span>
       </span>
     </button>
   );

@@ -75,8 +75,8 @@ export function TodayHabits() {
                     aria-pressed={done}
                     aria-label={`${done ? t("Desmarcar") : t("Marcar")} ${habit.name}`}
                     className={cn(
-                      "grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      done ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                      "grid size-6 shrink-0 cursor-pointer place-items-center rounded-[7px] border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      done ? "border-primary bg-primary text-primary-foreground" : "border-input",
                     )}
                   >
                     {done && <Check className="size-4" strokeWidth={3} />}
@@ -99,7 +99,7 @@ export function TodayHabits() {
                 <div className="min-w-0 flex-1">
                   <p
                     className={cn(
-                      "truncate text-sm font-semibold",
+                      "truncate text-base font-semibold",
                       done ? "text-muted-foreground line-through" : "text-foreground",
                     )}
                   >

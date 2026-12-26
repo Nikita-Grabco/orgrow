@@ -19,10 +19,10 @@ export function Brand({ compact = false, className, link = true }: BrandProps) {
         alt=""
         width={36}
         height={36}
-        className="size-9 shrink-0 rounded-xl shadow-soft"
+        className="size-9 shrink-0 rounded-xl"
       />
       {!compact && (
-        <span className="font-display font-semibold text-2xl leading-none text-foreground">
+        <span className="font-display text-[1.7rem] font-extrabold tracking-tight leading-none text-foreground">
           orgrow
         </span>
       )}

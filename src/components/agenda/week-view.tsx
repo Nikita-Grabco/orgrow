@@ -41,14 +41,14 @@ export function WeekView({ dates, activities, tasks, todayISO, onSelectDay }: We
               onClick={() => onSelectDay(dateISO)}
               aria-label={t("Ver el día {day}", { day: dateISO })}
               className={cn(
-                "flex min-h-32 cursor-pointer flex-col gap-2 rounded-2xl border bg-card p-3 text-left transition-colors hover:border-primary/40",
-                isToday ? "border-primary/60 bg-primary-soft/30" : "border-border",
+                "flex cursor-pointer flex-col gap-3 rounded-3xl bg-card p-4 sm:min-h-32 text-left",
+                isToday && "ring-2 ring-foreground",
               )}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span
                   className={cn(
-                    "text-[11px] font-semibold uppercase tracking-wide",
+                    "text-[11px] font-semibold capitalize",
                     isToday ? "text-primary" : "text-muted-foreground",
                   )}
                 >
@@ -56,8 +56,7 @@ export function WeekView({ dates, activities, tasks, todayISO, onSelectDay }: We
                 </span>
                 <span
                   className={cn(
-                    "text-lg font-bold tabular-nums",
-                    isToday ? "text-primary" : "text-foreground",
+                    "font-display text-3xl font-extrabold leading-none tabular-nums text-foreground",
                   )}
                 >
                   {dayOfMonth(dateISO)}
@@ -69,17 +68,10 @@ export function WeekView({ dates, activities, tasks, todayISO, onSelectDay }: We
                   <span
                     key={activity.id}
                     className={cn(
-                      "flex items-center gap-1.5 truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium",
-                      CATEGORIES[activity.category].soft,
-                      CATEGORIES[activity.category].ink,
+                      "flex items-center gap-1.5 truncate rounded-xl px-2.5 py-1.5 text-[13px] font-bold text-on-block",
+                      CATEGORIES[activity.category].dot,
                     )}
                   >
-                    <span
-                      className={cn(
-                        "size-1.5 shrink-0 rounded-full",
-                        CATEGORIES[activity.category].dot,
-                      )}
-                    />
                     <span className="tabular-nums">{activity.start}</span>
                     <span className="truncate">{activity.title}</span>
                   </span>

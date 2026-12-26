@@ -53,15 +53,17 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <category.icon className={cn("size-4 shrink-0", category.ink)} aria-hidden="true" />
-            <h2 className="truncate text-base font-bold text-foreground">{habit.name}</h2>
+            <h2 className="truncate font-display text-2xl font-bold tracking-tight text-foreground">
+              {habit.name}
+            </h2>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {habit.customCategory && `${habit.customCategory} · `}
             {frequencyLabel(habit.frequency)} · {week.done}/{week.goal} {t("esta semana")}
             {offPlan && ` · ${t("hoy no toca")}`}
           </p>
           {streak > 1 && (
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-on-block">
               <Flame className="size-3" />
               {t("{n} días", { n: streak })}
             </span>
@@ -84,16 +86,14 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
           onClick={() => setHabitValue(habit.id, dateISO, done ? 0 : 1)}
           aria-pressed={done}
           className={cn(
-            "flex w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            done
-              ? "border-primary bg-primary-soft text-foreground"
-              : "border-border bg-secondary text-muted-foreground hover:border-primary/40 hover:text-foreground",
+            "flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-3.5 text-left text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            done ? "bg-block text-on-block" : "bg-secondary text-foreground hover:bg-accent",
           )}
         >
           <span
             className={cn(
-              "grid size-6 place-items-center rounded-full border",
-              done ? "border-primary bg-primary text-primary-foreground" : "border-border",
+              "grid size-6 place-items-center rounded-[7px] border-2",
+              done ? "border-on-block bg-on-block text-block" : "border-input",
             )}
           >
             {done && <Check className="size-4" strokeWidth={3} />}
@@ -109,21 +109,21 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
               onClick={() => setHabitValue(habit.id, dateISO, roundValue(value - habit.step))}
               disabled={value <= 0}
               aria-label={t("Restar de {name}", { name: habit.name })}
-              className="size-10 shrink-0 rounded-xl"
+              className="size-11 shrink-0"
             >
               <Minus />
             </Button>
             <div className="min-w-0 flex-1">
               <p
                 className={cn(
-                  "truncate text-center text-sm font-bold tabular-nums",
+                  "truncate text-center text-base font-bold tabular-nums",
                   done ? "text-primary" : "text-foreground",
                 )}
               >
                 {formatProgress(habit, value)}
               </p>
               <div
-                className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
+                className="mt-1.5 h-3 overflow-hidden rounded-full bg-muted"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={habit.target}
@@ -141,7 +141,7 @@ export function HabitCard({ habit, index, dateISO, todayISO, onSelectDay }: Habi
               size="icon"
               onClick={() => setHabitValue(habit.id, dateISO, roundValue(value + habit.step))}
               aria-label={`Sumar a ${habit.name}`}
-              className="size-10 shrink-0 rounded-xl"
+              className="size-11 shrink-0"
             >
               <Plus />
             </Button>

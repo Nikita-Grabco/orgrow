@@ -69,10 +69,10 @@ export const MARK_COLORS: Record<
     get label() {
       return t("Gris");
     },
-    dot: "bg-home",
-    soft: "bg-home/20",
-    ink: "text-home-ink",
-    bar: "bg-home",
-    cssVar: "var(--color-home)",
+    dot: "bg-priority-low",
+    soft: "bg-priority-low/20",
+    ink: "text-muted-foreground",
+    bar: "bg-priority-low",
+    cssVar: "var(--color-priority-low)",
   },
 };

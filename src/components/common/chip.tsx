@@ -17,7 +17,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       aria-pressed={selected}
       data-selected={selected || undefined}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground",
+        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-foreground/8 px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-foreground data-[selected]:text-background data-[selected]:[&_svg]:text-background",
         className,
       )}
       {...props}

@@ -7,7 +7,7 @@ import { timeToMinutes } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/types/planner";
 
-const HOUR_PX = 52;
+const HOUR_PX = 58;
 const GRID = "grid grid-cols-[3rem_repeat(7,minmax(0,1fr))]";
 
 interface WeekTimelineProps {
@@ -51,13 +51,13 @@ export function WeekTimeline({ dates, activities, todayISO, onSelectDay }: WeekT
               aria-label={t("Ver el día {day}", { day: dateISO })}
               className="flex cursor-pointer flex-col items-center gap-0.5 py-3 transition-colors hover:bg-secondary/50"
             >
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="text-sm font-semibold text-muted-foreground">
                 {shortWeekday(dateISO)}
               </span>
               <span
                 className={cn(
-                  "grid size-8 place-items-center rounded-full text-base font-bold tabular-nums",
-                  isToday ? "bg-primary text-primary-foreground" : "text-foreground",
+                  "grid h-11 min-w-11 place-items-center rounded-full font-display text-2xl font-bold tabular-nums",
+                  isToday ? "bg-foreground text-background" : "text-foreground",
                 )}
               >
                 {dayOfMonth(dateISO)}
@@ -84,7 +84,7 @@ export function WeekTimeline({ dates, activities, todayISO, onSelectDay }: WeekT
             key={dateISO}
             className={cn(
               "relative border-l border-border/60",
-              dateISO === todayISO && "bg-primary-soft/20",
+              dateISO === todayISO && "bg-secondary/60",
             )}
           >
             {hours.map((hour) => (
@@ -105,17 +105,15 @@ export function WeekTimeline({ dates, activities, todayISO, onSelectDay }: WeekT
                   onClick={() => onSelectDay(dateISO)}
                   title={`${activity.start} ${activity.title}`}
                   className={cn(
-                    "absolute inset-x-1 cursor-pointer overflow-hidden rounded-lg border-l-4 px-1.5 py-1 text-left text-[11px] font-semibold leading-tight",
-                    category.soft,
-                    category.ink,
-                    category.bar,
+                    "absolute inset-x-1 flex cursor-pointer flex-col justify-start overflow-hidden rounded-xl px-2.5 py-1.5 text-left text-xs font-bold leading-tight text-on-block",
+                    category.dot,
                   )}
                   style={{
                     top: ((start - firstHour * 60) * HOUR_PX) / 60,
                     height: ((end - start) * HOUR_PX) / 60 - 2,
                   }}
                 >
-                  <span className="block truncate">{activity.title}</span>
+                  <span className="block w-full truncate">{activity.title}</span>
                   <span className="block tabular-nums opacity-80">{activity.start}</span>
                 </button>
               );

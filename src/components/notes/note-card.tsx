@@ -55,7 +55,7 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
 
   if (editing && !compact) {
     return (
-      <article className="mb-4 break-inside-avoid rounded-2xl border border-primary/40 bg-card p-4 shadow-soft sm:p-5">
+      <article className="mb-4 break-inside-avoid rounded-3xl bg-card p-5 ring-2 ring-foreground">
         <textarea
           autoFocus
           value={draft}
@@ -91,20 +91,13 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
   return (
     <article
       className={cn(
-        "group relative break-inside-avoid rounded-2xl border border-border/60 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift",
-        !compact && "odd:rotate-[-0.5deg] even:rotate-[0.4deg] hover:rotate-0",
-        note.pinned && !compact && "ring-1 ring-primary/40",
+        "group relative break-inside-avoid rounded-3xl text-on-block",
         kind.soft,
-        compact ? "p-3.5" : "mb-4 p-4 sm:p-5",
+        compact ? "p-3.5" : "mb-4 p-5",
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider",
-            kind.ink,
-          )}
-        >
+        <span className={cn("inline-flex items-center gap-1.5 text-sm font-semibold", kind.ink)}>
           <Icon className="size-3.5" />
           {kind.label}
         </span>
@@ -114,16 +107,21 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
       </div>
       <p
         className={cn(
-          "mt-2 whitespace-pre-line text-foreground",
-          compact ? "line-clamp-2 text-sm" : "text-[15px] leading-relaxed",
-          note.pinned && !compact && "text-base font-medium",
+          "mt-2 whitespace-pre-line",
+          compact ? "line-clamp-2 text-sm" : "font-display text-xl font-semibold leading-snug",
+          note.pinned && !compact && "text-2xl",
         )}
       >
         {note.content}
       </p>
 
       {!compact && (
-        <div className="mt-4 flex items-center gap-1 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100 transition-opacity">
+        <div
+          className={cn(
+            "mt-4 flex items-center gap-1 pointer-fine:absolute pointer-fine:right-3 pointer-fine:top-3 pointer-fine:mt-0 pointer-fine:rounded-full [&_button]:text-on-block [&_button:hover]:bg-on-block/15 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100 transition-opacity",
+            kind.soft,
+          )}
+        >
           <Button
             variant="ghost"
             size="sm"

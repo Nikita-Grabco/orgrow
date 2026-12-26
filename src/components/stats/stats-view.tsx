@@ -172,7 +172,7 @@ function MonthStats({ habits, index, todayISO }: SectionProps) {
         <Button
           variant="outline"
           size="icon"
-          className="size-9 rounded-full"
+          className="size-10 rounded-full bg-card"
           aria-label={t("Mes anterior")}
           onClick={() => setOffset((value) => Math.min(value + 1, 23))}
         >
@@ -181,7 +181,7 @@ function MonthStats({ habits, index, todayISO }: SectionProps) {
         <Button
           variant="outline"
           size="icon"
-          className="size-9 rounded-full"
+          className="size-10 rounded-full bg-card"
           aria-label={t("Mes siguiente")}
           disabled={offset === 0}
           onClick={() => setOffset((value) => Math.max(value - 1, 0))}
@@ -228,7 +228,7 @@ function MonthStats({ habits, index, todayISO }: SectionProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <Card title={t("Calendario del mes")}>
           <MonthHeatmap habits={habits} index={index} anchor={anchor} todayISO={todayISO} />
         </Card>
@@ -397,7 +397,7 @@ function GeneralStats({ habits, index, todayISO }: SectionProps) {
         <YearHeatmap habits={habits} index={index} todayISO={todayISO} />
       </Card>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <Card title={t("Por día de la semana")} hint={t("Últimos 90 días")}>
           <ChartContainer config={RATE_CONFIG} className="aspect-auto h-44 w-full">
             <BarChart data={weekdayData} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
@@ -631,7 +631,7 @@ function Card({
   return (
     <section className="surface space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-foreground">{title}</h2>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">{title}</h2>
         {action ?? (hint && <p className="text-xs font-medium text-muted-foreground">{hint}</p>)}
       </div>
       {children}
@@ -651,12 +651,14 @@ function Kpi({
   icon?: ReactNode;
 }) {
   return (
-    <div className="surface space-y-1 p-4 sm:p-5">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+    <div className="surface space-y-2 p-5 sm:p-6">
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
         {icon}
         {label}
       </p>
-      <p className="font-heading text-3xl font-extrabold tabular-nums text-foreground">{value}</p>
+      <p className="font-display text-5xl font-extrabold leading-none tracking-tight tabular-nums text-foreground">
+        {value}
+      </p>
       <p className="text-xs font-medium text-muted-foreground">{sub}</p>
     </div>
   );
@@ -664,9 +666,9 @@ function Kpi({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/50 px-3 py-2">
+    <div className="rounded-2xl bg-secondary px-4 py-3">
       <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>
-      <p className="text-lg font-bold tabular-nums text-foreground">{value}</p>
+      <p className="font-display text-2xl font-bold tabular-nums text-foreground">{value}</p>
     </div>
   );
 }
@@ -699,7 +701,7 @@ function RankingList({
               {pct(rate)}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-3 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-primary transition-all"
               style={{ width: `${rate ?? 0}%` }}

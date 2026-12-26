@@ -76,14 +76,14 @@ export function DayPlan({ dateISO }: { dateISO: string | null }) {
     ) : null;
 
   const addButtons = (
-    <div className="flex flex-wrap justify-center gap-2">
-      <Button variant="soft" size="sm" disabled={!dateISO} onClick={() => openAddTask(dateISO)}>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="secondary" disabled={!dateISO} onClick={() => openAddTask(dateISO)}>
         <Plus /> {t("Tarea")}
       </Button>
-      <Button variant="soft" size="sm" disabled={!dateISO} onClick={() => openAddActivity(dateISO)}>
+      <Button variant="secondary" disabled={!dateISO} onClick={() => openAddActivity(dateISO)}>
         <CalendarPlus /> {t("Actividad")}
       </Button>
-      <Button variant="soft" size="sm" disabled={!dateISO} onClick={() => openAddDayMark(dateISO)}>
+      <Button variant="secondary" disabled={!dateISO} onClick={() => openAddDayMark(dateISO)}>
         <Flag /> {t("Marcar")}
       </Button>
     </div>
@@ -108,7 +108,7 @@ export function DayPlan({ dateISO }: { dateISO: string | null }) {
       {marksBanner}
 
       {plan.total > 0 && (
-        <p className="text-xs font-medium text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           {t("{done} de {total} tareas hechas", { done: plan.done, total: plan.total })}
         </p>
       )}

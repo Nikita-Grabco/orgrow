@@ -35,19 +35,31 @@ export function AgendaToolbar({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-2">
-        <Button variant="outline" size="icon-sm" aria-label={t("Anterior")} onClick={onPrev}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10 bg-card"
+          aria-label={t("Anterior")}
+          onClick={onPrev}
+        >
           <ChevronLeft />
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label={t("Siguiente")} onClick={onNext}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10 bg-card"
+          aria-label={t("Siguiente")}
+          onClick={onNext}
+        >
           <ChevronRight />
         </Button>
-        <p className="min-w-0 flex-1 truncate font-display font-semibold text-xl text-foreground sm:text-2xl">
+        <p className="min-w-0 flex-1 truncate px-1 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {label}
         </p>
         {!isToday && <Chip onClick={onToday}>{t("Hoy")}</Chip>}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-card p-1">
+      <div className="flex shrink-0 items-center gap-1 rounded-full self-start bg-card p-1 sm:self-auto">
         {VIEWS.map((item) => (
           <button
             key={item.id}
@@ -56,8 +68,8 @@ export function AgendaToolbar({
             aria-pressed={view === item.id}
             className={
               view === item.id
-                ? "cursor-pointer rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
-                : "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                ? "cursor-pointer rounded-full bg-foreground px-5 py-2 text-sm font-semibold text-background"
+                : "cursor-pointer rounded-full px-5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             }
           >
             {t(item.label)}

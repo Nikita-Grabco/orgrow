@@ -47,7 +47,6 @@ function ProductivityPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow={t("Productividad")}
         title={
           vista === "objetivos"
             ? t("Objetivos")

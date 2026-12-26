@@ -21,7 +21,7 @@ export function GoalsView() {
 
   if (!isReady || !todayISO) {
     return (
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <Skeleton className="h-56 rounded-3xl" />
         <Skeleton className="h-56 rounded-3xl" />
       </div>
@@ -43,7 +43,7 @@ export function GoalsView() {
   return (
     <div className="space-y-8">
       {active.length > 0 && (
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           {active.map((goal) => (
             <GoalCard key={goal.id} goal={goal} context={context} />
           ))}
@@ -52,7 +52,7 @@ export function GoalsView() {
       {achieved.length > 0 && (
         <section className="space-y-4">
           <p className="eyebrow">{t("Logrados")}</p>
-          <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 xl:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
             {achieved.map((goal) => (
               <GoalCard key={goal.id} goal={goal} context={context} />
             ))}

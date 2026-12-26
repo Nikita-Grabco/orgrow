@@ -8,7 +8,6 @@ import { toISODate } from "@/lib/dates";
 import { getProgress, getProgressMessage, getTasksDueOn } from "@/lib/planner";
 import { t } from "@/lib/i18n";
 import { usePlanner } from "@/store/planner-store";
-import { ProgressRing } from "./progress-ring";
 
 /** Today's tasks with the completed percentage. */
 export function TodayTasks() {
@@ -23,39 +22,41 @@ export function TodayTasks() {
       {!isReady ? (
         <Skeleton className="h-40 rounded-2xl" />
       ) : (
-        <>
-          <div className="mb-4 flex items-center gap-4">
-            <ProgressRing value={percent} size={88} stroke={9}>
-              <p className="text-xl font-bold tabular-nums text-foreground">{percent}%</p>
-            </ProgressRing>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8">
+          <div className="flex items-center justify-between gap-4 self-start rounded-3xl bg-block p-5 text-on-block lg:min-h-60 lg:flex-col lg:items-start">
+            <p className="font-display text-6xl font-extrabold leading-none tracking-[-0.04em] tabular-nums lg:text-8xl">
+              {percent}%
+            </p>
+            <div className="min-w-0 max-lg:text-right">
+              <p className="font-display text-lg font-bold leading-tight">
                 {t(getProgressMessage(percent, total))}
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-sm font-medium">
                 {t("{completed} de {total} hechas", { completed, total })}
                 {pending > 0 && ` · ${t("quedan {pending}", { pending })}`}
               </p>
             </div>
           </div>
 
-          <TaskList
-            tasks={todaysTasks}
-            emptyTitle="Sin tareas para hoy"
-            emptyDescription="Añade una o disfruta del día."
-          />
+          <div className="min-w-0">
+            <TaskList
+              tasks={todaysTasks}
+              emptyTitle="Sin tareas para hoy"
+              emptyDescription="Añade una o disfruta del día."
+            />
 
-          <button
-            type="button"
-            onClick={() => openAddTask()}
-            className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft/40 hover:text-primary"
-          >
-            <span className="grid size-6 place-items-center rounded-full bg-primary-soft text-primary">
-              <Plus className="size-3.5" />
-            </span>
-            {t("Añadir tarea para hoy")}
-          </button>
-        </>
+            <button
+              type="button"
+              onClick={() => openAddTask()}
+              className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-secondary px-4 py-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <span className="grid size-6 place-items-center rounded-full bg-block text-on-block">
+                <Plus className="size-3.5" />
+              </span>
+              {t("Añadir tarea para hoy")}
+            </button>
+          </div>
+        </div>
       )}
     </SectionCard>
   );

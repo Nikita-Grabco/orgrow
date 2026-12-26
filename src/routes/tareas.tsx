@@ -64,7 +64,6 @@ function TasksPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow={t("Gestión")}
         title={t("Tareas")}
         description={
           isReady
@@ -101,7 +100,7 @@ function TasksPage() {
       </div>
 
       {!isReady ? (
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Skeleton className="h-48 rounded-2xl" />
           <Skeleton className="h-48 rounded-2xl" />
         </div>
@@ -112,7 +111,7 @@ function TasksPage() {
           description={t("Prueba con otra categoría o añade una tarea nueva.")}
         />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {otherGroups.map((group) => {
             const progress = getProgress(group.tasks);
             const overdue = group.tone === "overdue";
@@ -134,7 +133,7 @@ function TasksPage() {
                     <div>
                       <h2
                         className={cn(
-                          "font-display font-semibold text-2xl leading-none",
+                          "font-display text-2xl font-bold leading-none tracking-tight",
                           overdue ? "text-priority-high" : "text-foreground",
                         )}
                       >
@@ -156,7 +155,7 @@ function TasksPage() {
                     </Button>
                   )}
                 </div>
-                <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="mb-4 h-2.5 overflow-hidden rounded-full bg-muted">
                   <div
                     className={cn(
                       "h-full rounded-full transition-all duration-500",

@@ -1,8 +1,7 @@
-import { ChevronRight, Clock, MapPin, Sparkles } from "lucide-react";
+import { ChevronRight, Clock, MapPin } from "lucide-react";
 import { useState } from "react";
 
 import { UpcomingDialog } from "@/components/dashboard/upcoming-dialog";
-import { CategoryBadge } from "@/components/tasks/category-badge";
 import { useToday } from "@/hooks/use-today";
 import {
   currentTimeString,
@@ -40,24 +39,22 @@ export function NextUpCard() {
       <section
         onClick={week.length > 0 ? () => setOpen(true) : undefined}
         className={cn(
-          "relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-hero p-5 shadow-soft sm:p-6",
-          week.length > 0 && "cursor-pointer transition-colors hover:border-primary/40",
+          "flex h-full min-h-56 flex-col justify-between gap-6 rounded-4xl bg-sun p-5 text-on-block sm:p-7",
+          week.length > 0 && "cursor-pointer",
         )}
       >
-        <div className="flex items-center justify-between">
-          <p className="eyebrow">{t("Siguiente evento")}</p>
-          <Sparkles className="size-4 text-primary" />
-        </div>
+        <p className="text-base font-bold">{t("Siguiente evento")}</p>
         {next ? (
-          <div className="mt-4">
-            <p className="text-sm font-semibold text-primary">
-              {dueDateLabel(next.date, today)} · {next.start}
-              {countdown && <span className="text-muted-foreground"> · {countdown}</span>}
+          <div>
+            <p className="font-display text-7xl font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+              {next.start}
             </p>
-            <h3 className="mt-1 font-display font-semibold text-2xl leading-tight text-foreground">
-              {next.title}
-            </h3>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground">
+            <p className="mt-2 text-sm font-semibold">
+              {dueDateLabel(next.date, today)}
+              {countdown && ` · ${countdown}`}
+            </p>
+            <h3 className="mt-4 font-display text-3xl font-bold leading-[1.05]">{next.title}</h3>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
               {next.end && (
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="size-3.5" />
@@ -70,7 +67,6 @@ export function NextUpCard() {
                   {next.location}
                 </span>
               )}
-              <CategoryBadge category={next.category} />
             </div>
             {week.length > 0 && (
               <button
@@ -79,7 +75,7 @@ export function NextUpCard() {
                   event.stopPropagation();
                   setOpen(true);
                 }}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-4 inline-flex cursor-pointer items-center gap-1 rounded-full text-sm font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-block"
               >
                 {more > 0 ? t("Ver {n} más", { n: more }) : t("Ver próximos")}
                 <ChevronRight className="size-3.5" />
@@ -87,7 +83,7 @@ export function NextUpCard() {
             )}
           </div>
         ) : (
-          <p className="mt-4 font-display font-semibold text-xl text-foreground">
+          <p className="font-display text-3xl font-bold leading-tight">
             {t("Sin más actividades. Disfruta.")}
           </p>
         )}

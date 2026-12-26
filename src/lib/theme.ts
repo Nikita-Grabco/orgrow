@@ -15,7 +15,7 @@ export const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[]
 ];
 
 /** Color de la barra del navegador (`theme-color`) para cada tema. */
-export const THEME_COLORS: Record<ResolvedTheme, string> = { dark: "#0b0a14", light: "#f3f1fa" };
+export const THEME_COLORS: Record<ResolvedTheme, string> = { dark: "#0d0d0d", light: "#ededed" };
 
 /** Quien entra por primera vez (sin preferencia guardada) ve el tema oscuro. */
 export const DEFAULT_THEME: ThemePreference = "dark";
