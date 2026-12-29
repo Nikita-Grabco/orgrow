@@ -2,6 +2,7 @@ import { CalendarClock, Clock, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import { PRIORITIES } from "@/config/categories";
 import { useToday } from "@/hooks/use-today";
@@ -20,10 +21,29 @@ export function TaskItem({ task }: { task: Task }) {
   const overdue = isOverdue(task.dueDate, task.completed, today);
   const dueLabel = task.dueDate ? dueDateLabel(task.dueDate, today) : null;
 
-  // Deslizar en el móvil: a la derecha completa la tarea, a la izquierda la borra (con deshacer).
+  // Deslizar en el móvil: a la derecha completa la tarea, a la izquierda la borra (tras confirmar).
   const [dx, setDx] = useState(0);
   const drag = useRef<{ x: number; y: number; active: boolean } | null>(null);
   const SWIPE_AT = 90;
+
+  function askDelete() {
+    const { title, category, priority, dueDate, time, endTime, remindBefore } = task;
+    confirmDelete({
+      title: t("¿Eliminar esta tarea?"),
+      description: title,
+      onConfirm: () => {
+        deleteTask(task.id);
+        toast(t("Tarea eliminada"), {
+          description: title,
+          action: {
+            label: t("Deshacer"),
+            onClick: () =>
+              addTask({ title, category, priority, dueDate, time, endTime, remindBefore }),
+          },
+        });
+      },
+    });
+  }
 
   function onPointerDown(event: PointerEvent<HTMLLIElement>) {
     if (event.pointerType !== "touch") return;
@@ -51,16 +71,7 @@ export function TaskItem({ task }: { task: Task }) {
       toggleTask(task.id);
     } else if (moved <= -SWIPE_AT) {
       navigator.vibrate?.(20);
-      const { title, category, priority, dueDate, time, endTime, remindBefore } = task;
-      deleteTask(task.id);
-      toast(t("Tarea eliminada"), {
-        description: title,
-        action: {
-          label: t("Deshacer"),
-          onClick: () =>
-            addTask({ title, category, priority, dueDate, time, endTime, remindBefore }),
-        },
-      });
+      askDelete();
     }
   }
 
@@ -149,10 +160,7 @@ export function TaskItem({ task }: { task: Task }) {
           variant="ghost"
           size="icon-sm"
           aria-label={`Eliminar "${task.title}"`}
-          onClick={() => {
-            deleteTask(task.id);
-            toast(t("Tarea eliminada"), { description: task.title });
-          }}
+          onClick={askDelete}
         >
           <Trash2 />
         </Button>

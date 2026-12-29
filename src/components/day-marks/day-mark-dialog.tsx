@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Chip } from "@/components/common/chip";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -179,9 +180,15 @@ export function DayMarkDialog() {
 
   function handleDelete() {
     if (!editing) return;
-    deleteDayMark(editing.id);
-    toast.success(t("Marca eliminada"), { description: editing.title });
-    setDayMarkDialogOpen(false);
+    confirmDelete({
+      title: t("¿Eliminar esta marca?"),
+      description: editing.title,
+      onConfirm: () => {
+        deleteDayMark(editing.id);
+        toast.success(t("Marca eliminada"), { description: editing.title });
+        setDayMarkDialogOpen(false);
+      },
+    });
   }
 
   return (

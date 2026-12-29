@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ListChecks, NotebookPen, Plus, Search, SearchX, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Chip } from "@/components/common/chip";
 import { EmptyState } from "@/components/common/empty-state";
@@ -12,11 +12,11 @@ import { NoteComposer } from "@/components/notes/note-composer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NOTE_KIND_IDS, NOTE_KINDS } from "@/config/categories";
-import { LIST_KINDS } from "@/config/list-kinds";
-import { parseChecklist, serializeChecklist } from "@/lib/checklist";
+import { focusNewList, useCreateList, useNewListFocus } from "@/hooks/use-new-list";
+import { parseChecklist } from "@/lib/checklist";
 import { filterNotes, sortNotes } from "@/lib/planner";
 import { usePlanner } from "@/store/planner-store";
-import type { ListKind, NoteKind } from "@/types/planner";
+import type { NoteKind } from "@/types/planner";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/notas")({
@@ -41,13 +41,19 @@ export const Route = createFileRoute("/notas")({
 });
 
 function NotesPage() {
-  const { notes, addNote } = usePlanner();
+  const { notes } = usePlanner();
+  const createList = useCreateList();
   const [filter, setFilter] = useState<NoteKind | "todas" | "listas">("todas");
-  // Momento en que se creó la última lista. Recibe el foco cuando el menú termina de cerrarse;
-  // antes, el propio menú se lo quitaría.
   const created = useRef<number | null>(null);
-  const [focusSince, setFocusSince] = useState<number | null>(null);
+  const focusSince = useNewListFocus();
   const [query, setQuery] = useState("");
+
+  // Una lista nueva (de aquí o del botón +) tiene que verse, aunque hubiera un filtro puesto.
+  useEffect(() => {
+    if (focusSince === null) return;
+    setQuery("");
+    setFilter((current) => (current === "listas" ? current : "todas"));
+  }, [focusSince]);
 
   const searching = query.trim().length > 0;
   // Los contadores de los chips respetan la búsqueda: muestran cuántas notas verás al elegirlos.
@@ -60,18 +66,6 @@ function NotesPage() {
   const lists = filter === "todas" || filter === "listas" ? allLists : [];
   const visible = plain.filter((note) => filter === "todas" || note.kind === filter);
 
-  function createList(kind: ListKind) {
-    setQuery("");
-    setFilter((current) => (current === "listas" ? current : "todas"));
-    created.current = Date.now();
-    // Si quedara la marca de una lista anterior, esta pediría el foco con el menú aún abierto.
-    setFocusSince(null);
-    addNote({
-      content: serializeChecklist({ kind, title: LIST_KINDS[kind].title, items: [] }),
-      kind: "por-hacer",
-    });
-  }
-
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
@@ -82,11 +76,13 @@ function NotesPage() {
         actions={
           <ListKindMenu
             align="end"
-            onSelect={createList}
+            onSelect={(kind) => {
+              created.current = createList(kind);
+            }}
             onCloseAutoFocus={(event) => {
               if (created.current === null) return;
               event.preventDefault();
-              setFocusSince(created.current);
+              focusNewList(created.current);
               created.current = null;
             }}
           >

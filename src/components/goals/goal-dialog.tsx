@@ -7,6 +7,7 @@ import {
   cleanCustomCategory,
   type CategoryValue,
 } from "@/components/common/category-picker";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -313,9 +314,15 @@ export function GoalDialog() {
 
   function handleDelete() {
     if (!editing) return;
-    deleteGoal(editing.id);
-    toast.success(t("Objetivo eliminado"), { description: editing.title });
-    setGoalDialogOpen(false);
+    confirmDelete({
+      title: t("¿Eliminar este objetivo?"),
+      description: editing.title,
+      onConfirm: () => {
+        deleteGoal(editing.id);
+        toast.success(t("Objetivo eliminado"), { description: editing.title });
+        setGoalDialogOpen(false);
+      },
+    });
   }
 
   return (

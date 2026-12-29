@@ -5,10 +5,14 @@ import { AddMenu } from "@/components/layout/add-menu";
 
 const openAddTask = vi.fn();
 const openAddActivity = vi.fn();
+const openAddHabit = vi.fn();
+const addNote = vi.fn();
+const navigate = vi.fn();
 
 vi.mock("@/store/planner-store", () => ({
-  usePlanner: () => ({ openAddTask, openAddActivity }),
+  usePlanner: () => ({ openAddTask, openAddActivity, openAddHabit, addNote }),
 }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => navigate }));
 
 function setup() {
   render(
@@ -45,5 +49,25 @@ describe("AddMenu", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Actividad/ }));
     expect(openAddActivity).toHaveBeenCalledTimes(1);
     expect(openAddTask).not.toHaveBeenCalled();
+  });
+
+  it("ofrece hábito y lista, y ya no fecha importante ni marcar días", async () => {
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: /Hábito/ }));
+    expect(openAddHabit).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Fecha importante")).toBeNull();
+    expect(screen.queryByText("Marcar días")).toBeNull();
+  });
+
+  it("Lista pregunta el tipo, la crea y lleva a Notas", async () => {
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: /^Lista/ }));
+    expect(addNote).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Compra" }));
+    expect(addNote).toHaveBeenCalledWith({
+      content: "🛒 Lista de la compra\n- [ ]",
+      kind: "por-hacer",
+    });
+    expect(navigate).toHaveBeenCalledWith({ to: "/notas" });
   });
 });

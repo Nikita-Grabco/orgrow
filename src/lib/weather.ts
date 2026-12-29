@@ -1,14 +1,15 @@
 import { t } from "@/lib/i18n";
 /**
- * Tiempo actual con Open-Meteo (gratis, sin clave). La ciudad se guarda por
- * dispositivo en localStorage; no se usa geolocalización del navegador (la
- * política de permisos de la app la bloquea).
+ * Tiempo actual con Open-Meteo (gratis, sin clave). El sitio es una ciudad elegida o la ubicación
+ * del dispositivo (si la persona la permite); se guarda por dispositivo en localStorage.
  */
 
 export interface WeatherCity {
   name: string;
   latitude: number;
   longitude: number;
+  /** Es la ubicación del dispositivo: se vuelve a mirar cada vez que se pide el tiempo. */
+  auto?: true;
 }
 
 export interface WeatherNow {
@@ -122,6 +123,30 @@ export async function searchCities(query: string, signal?: AbortSignal): Promise
   return parseCities(await response.json());
 }
 
+/** Dos decimales (≈ 1 km) bastan para el tiempo; la posición exacta no sale del dispositivo. */
+const roundCoordinate = (value: number) => Math.round(value * 100) / 100;
+
+/** Dónde está el dispositivo. Rechaza con el error del navegador (código 1: sin permiso). */
+export function locateDevice(): Promise<WeatherCity> {
+  return new Promise((resolve, reject) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      reject(new Error("Este navegador no ofrece la ubicación"));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) =>
+        resolve({
+          name: "",
+          latitude: roundCoordinate(coords.latitude),
+          longitude: roundCoordinate(coords.longitude),
+          auto: true,
+        }),
+      reject,
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 10 * 60 * 1000 },
+    );
+  });
+}
+
 /* ---- Persistencia por dispositivo (todo con try/catch: puede no haber storage) ---- */
 
 export function loadCity(): WeatherCity | null {
@@ -135,7 +160,12 @@ export function loadCity(): WeatherCity | null {
       isNum(value["latitude"]) &&
       isNum(value["longitude"])
     ) {
-      return { name: value["name"], latitude: value["latitude"], longitude: value["longitude"] };
+      return {
+        name: value["name"],
+        latitude: value["latitude"],
+        longitude: value["longitude"],
+        ...(value["auto"] === true ? { auto: true as const } : {}),
+      };
     }
   } catch {
     // sin storage o JSON roto: se trata como "sin ciudad"

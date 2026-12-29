@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ActivityDialog } from "@/components/activities/activity-dialog";
+import { ConfirmDeleteHost } from "@/components/common/confirm-delete";
 import { GoalDialog } from "@/components/goals/goal-dialog";
 import { DayMarkDialog } from "@/components/day-marks/day-mark-dialog";
 import { SpecialDateDialog } from "@/components/special-dates/special-date-dialog";
@@ -48,6 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <DayMarkDialog />
       <GoalDialog />
       <HabitDialog />
+      <ConfirmDeleteHost />
     </div>
   );
 }

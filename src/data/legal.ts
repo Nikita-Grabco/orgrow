@@ -20,7 +20,7 @@ export interface LegalDocument {
 }
 
 /** Fecha de la última revisión de los textos (YYYY-MM-DD). Súbela al cambiarlos. */
-export const LEGAL_UPDATED = "2026-11-30";
+export const LEGAL_UPDATED = "2026-12-29";
 
 const PRIVACY_ES: LegalDocument = {
   title: "Política de privacidad",
@@ -59,7 +59,7 @@ const PRIVACY_ES: LegalDocument = {
       heading: "Servicios que intervienen",
       paragraphs: [
         "Supabase guarda la base de datos y gestiona el acceso a tu cuenta. Cloudflare sirve la aplicación y, si está activado, comprueba con un captcha (Turnstile) que quien entra no es un robot.",
-        "Si usas el tiempo en el Inicio, el nombre de la ciudad se envía a Open-Meteo para obtener el pronóstico. La ciudad solo se guarda en tu dispositivo.",
+        "Si usas el tiempo en el Inicio, la ciudad que elijas se envía a Open-Meteo para obtener el pronóstico. Si prefieres usar tu ubicación, tu navegador te pide permiso y solo se envía una posición aproximada (alrededor de 1 km). Ni la ciudad ni la ubicación se guardan en la base de datos, solo en tu dispositivo, y puedes retirar el permiso cuando quieras en los ajustes del navegador.",
         "Estos proveedores pueden tratar datos en servidores fuera de tu país, con las garantías que ofrecen en sus propias políticas.",
       ],
     },
@@ -128,7 +128,7 @@ const PRIVACY_EN: LegalDocument = {
       heading: "Services involved",
       paragraphs: [
         "Supabase stores the database and manages access to your account. Cloudflare serves the app and, when enabled, checks with a captcha (Turnstile) that the visitor is not a robot.",
-        "If you use the weather on Home, the city name is sent to Open-Meteo to get the forecast. The city is only saved on your device.",
+        "If you use the weather on Home, the city you choose is sent to Open-Meteo to get the forecast. If you prefer to use your location, your browser asks for permission and only an approximate position (about 1 km) is sent. Neither the city nor the location is stored in the database, only on your device, and you can withdraw the permission at any time in your browser settings.",
         "These providers may process data on servers outside your country, with the safeguards described in their own policies.",
       ],
     },

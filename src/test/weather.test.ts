@@ -1,8 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { currentStreak, indexLogs } from "@/lib/habits";
 import { formatCountdown, minutesUntil } from "@/lib/dates";
-import { describeWeather, isFresh, parseCities, parseForecast } from "@/lib/weather";
+import {
+  describeWeather,
+  isFresh,
+  loadCity,
+  locateDevice,
+  parseCities,
+  parseForecast,
+  saveCity,
+} from "@/lib/weather";
 import type { Habit, HabitLog } from "@/types/planner";
 
 describe("weather", () => {
@@ -108,5 +116,37 @@ describe("currentStreak", () => {
     expect(currentStreak(weekdays, index, "2026-11-27")).toBe(2);
     const weekly: Habit = { ...habit, frequency: { type: "weekly", times: 3 } };
     expect(currentStreak(weekly, index, "2026-11-27")).toBe(0);
+  });
+});
+
+describe("ubicación del dispositivo", () => {
+  const withGeolocation = (getCurrentPosition: unknown) =>
+    vi.stubGlobal("navigator", { geolocation: { getCurrentPosition } });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+  });
+
+  it("redondea la posición a unos 1 km y la recuerda como automática", async () => {
+    withGeolocation((ok: (position: unknown) => void) =>
+      ok({ coords: { latitude: 40.416775, longitude: -3.70379 } }),
+    );
+    const place = await locateDevice();
+    expect(place).toEqual({ name: "", latitude: 40.42, longitude: -3.7, auto: true });
+    saveCity(place);
+    expect(loadCity()).toEqual(place);
+  });
+
+  it("una ciudad elegida a mano no queda como automática", () => {
+    saveCity({ name: "Madrid", latitude: 40.4, longitude: -3.7 });
+    expect(loadCity()).toEqual({ name: "Madrid", latitude: 40.4, longitude: -3.7 });
+  });
+
+  it("rechaza si no hay permiso o el navegador no la ofrece", async () => {
+    withGeolocation((_ok: unknown, fail: (error: unknown) => void) => fail({ code: 1 }));
+    await expect(locateDevice()).rejects.toMatchObject({ code: 1 });
+    vi.stubGlobal("navigator", {});
+    await expect(locateDevice()).rejects.toThrow();
   });
 });

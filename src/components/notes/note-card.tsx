@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
 import { Chip } from "@/components/common/chip";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import { NOTE_KIND_IDS, NOTE_KINDS } from "@/config/categories";
 import { cn } from "@/lib/utils";
@@ -153,10 +154,16 @@ export function NoteCard({ note, compact = false }: { note: Note; compact?: bool
             size="icon-sm"
             aria-label={t("Eliminar nota")}
             className="ml-auto"
-            onClick={() => {
-              deleteNote(note.id);
-              toast(t("Nota eliminada"));
-            }}
+            onClick={() =>
+              confirmDelete({
+                title: t("¿Eliminar esta nota?"),
+                description: note.content,
+                onConfirm: () => {
+                  deleteNote(note.id);
+                  toast(t("Nota eliminada"));
+                },
+              })
+            }
           >
             <Trash2 />
           </Button>

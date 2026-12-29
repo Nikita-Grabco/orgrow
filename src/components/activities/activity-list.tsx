@@ -1,6 +1,7 @@
 import { MapPin, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/categories";
 import { cn } from "@/lib/utils";
@@ -75,10 +76,16 @@ export function ActivityItem({
             size="icon-sm"
             className="text-on-block hover:bg-on-block/15 hover:text-on-block"
             aria-label={`Eliminar "${activity.title}"`}
-            onClick={() => {
-              deleteActivity(activity.id);
-              toast(t("Actividad eliminada"), { description: activity.title });
-            }}
+            onClick={() =>
+              confirmDelete({
+                title: t("¿Eliminar esta actividad?"),
+                description: activity.title,
+                onConfirm: () => {
+                  deleteActivity(activity.id);
+                  toast(t("Actividad eliminada"), { description: activity.title });
+                },
+              })
+            }
           >
             <Trash2 />
           </Button>

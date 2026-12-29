@@ -14,16 +14,20 @@ export const EN: Record<string, string> = {
   Añadir: "Add",
   Ajustes: "Settings",
   "¿Qué quieres añadir?": "What do you want to add?",
-  "Elige si es una tarea, una actividad, una fecha importante o un objetivo.":
-    "Choose a task, an activity, an important date or a goal.",
+  "Elige si es una tarea, una actividad, un hábito, una lista o un objetivo.":
+    "Choose a task, an activity, a habit, a list or a goal.",
+  "¿De qué es la lista?": "What is the list for?",
+  "Elige el tipo de lista.": "Choose the type of list.",
   Tarea: "Task",
   Actividad: "Activity",
-  "Fecha importante": "Important date",
+  Lista: "List",
   Objetivo: "Goal",
   "Algo por hacer, con fecha límite y prioridad": "Something to do, with a deadline and priority",
   "Un evento con hora de inicio y fin, o lugar": "An event with a start and end time, or a place",
-  "Cumpleaños o aniversario que se repite cada año":
-    "A birthday or anniversary that repeats every year",
+  "Algo que quieres repetir, con su racha y progreso":
+    "Something you want to repeat, with its streak and progress",
+  "La compra, películas por ver o lo que quieras ir tachando":
+    "Shopping, films to watch or anything you want to tick off",
   "Una meta a largo plazo dividida en hitos": "A long-term goal split into milestones",
 
   // Saludo y fechas
@@ -212,7 +216,14 @@ export const EN: Record<string, string> = {
   "Ciudad para el tiempo": "City for the weather",
   Cancelar: "Cancel",
   "No se pudo buscar. Prueba de nuevo.": "Search failed. Try again.",
-  "Añade tu ciudad para ver el tiempo": "Add your city to see the weather",
+  "Elegir ciudad": "Choose a city",
+  "Usar mi ubicación": "Use my location",
+  "Mi ubicación": "My location",
+  "Buscando dónde estás…": "Finding where you are…",
+  "La ubicación está bloqueada. Permítela en los ajustes del sitio o busca tu ciudad.":
+    "Location is blocked. Allow it in the site settings or search for your city.",
+  "No se pudo saber dónde estás. Prueba de nuevo o busca tu ciudad.":
+    "Could not find where you are. Try again or search for your city.",
   máx: "max",
   mín: "min",
   "Tiempo no disponible": "Weather unavailable",
@@ -278,7 +289,7 @@ export const EN: Record<string, string> = {
   "Días de la semana": "Days of the week",
   "por semana": "per week",
   "Elige al menos un día.": "Pick at least one day.",
-  "Confirmar: se borra también su progreso": "Confirm: its progress is deleted too",
+  "{name}: se borra también todo su progreso.": "{name}: all its progress is deleted too.",
   Eliminar: "Delete",
   "Añadir hábito": "Add habit",
   "Hábito actualizado": "Habit updated",
@@ -686,8 +697,6 @@ export const EN: Record<string, string> = {
   "Marcar días": "Mark days",
   "Colorea uno o varios días en el calendario: un festivo, vacaciones, exámenes…":
     "Color one or several days on the calendar: a holiday, vacation, exams…",
-  "Colorea uno o varios días: festivo, exámenes, vacaciones…":
-    "Color one or several days: holiday, exams, vacation…",
   "Editar marca {name}": "Edit mark {name}",
   "Tu día, organizado": "Your day, organized",
   "Tu día por horas": "Your day by the hour",
@@ -736,4 +745,19 @@ export const EN: Record<string, string> = {
   "Quitar marcados": "Remove ticked",
   "{done} de {total} marcados": "{done} of {total} ticked",
   "Tipo de lista: {name}": "List type: {name}",
+  "Editar elemento": "Edit item",
+  "Editar {name}": "Edit {name}",
+
+  // Confirmar antes de borrar
+  "Sí, eliminar": "Yes, delete",
+  "¿Eliminar esta tarea?": "Delete this task?",
+  "¿Eliminar esta actividad?": "Delete this activity?",
+  "¿Eliminar esta nota?": "Delete this note?",
+  "¿Eliminar esta lista?": "Delete this list?",
+  "¿Quitar de la lista?": "Remove from the list?",
+  "¿Quitar los marcados?": "Remove the ticked items?",
+  "¿Eliminar este hábito?": "Delete this habit?",
+  "¿Eliminar este objetivo?": "Delete this goal?",
+  "¿Eliminar esta marca?": "Delete this mark?",
+  "¿Eliminar esta fecha?": "Delete this date?",
 };

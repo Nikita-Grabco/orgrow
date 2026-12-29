@@ -34,7 +34,8 @@ export const CSP_VALUE = CSP_DIRECTIVES.join("; ");
 const STATIC_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  // La ubicación, solo para la propia app (el tiempo del Inicio) y con permiso de la persona.
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(self), payment=(), usb=()",
   "Content-Security-Policy-Report-Only": CSP_VALUE,
 };
 

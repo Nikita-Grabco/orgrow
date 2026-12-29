@@ -4,6 +4,7 @@ import {
   CloudLightning,
   CloudRain,
   CloudSun,
+  LocateFixed,
   MapPin,
   Moon,
   Snowflake,
@@ -11,11 +12,18 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWeather } from "@/hooks/use-weather";
-import { describeWeather, searchCities, type WeatherCity, type WeatherIcon } from "@/lib/weather";
+import {
+  describeWeather,
+  locateDevice,
+  searchCities,
+  type WeatherCity,
+  type WeatherIcon,
+} from "@/lib/weather";
 import { t } from "@/lib/i18n";
 
 const ICONS: Record<WeatherIcon, LucideIcon> = {
@@ -28,6 +36,37 @@ const ICONS: Record<WeatherIcon, LucideIcon> = {
   snow: Snowflake,
   storm: CloudLightning,
 };
+
+const BLOCK_BUTTON = "bg-on-block/12 text-on-block hover:bg-on-block/20";
+
+/** Pide permiso al navegador (la primera vez) y pone el tiempo de donde está el dispositivo. */
+function LocationButton({ onLocate }: { onLocate: (place: WeatherCity) => void }) {
+  const [locating, setLocating] = useState(false);
+
+  function locate() {
+    setLocating(true);
+    locateDevice()
+      .then(onLocate)
+      .catch((error: unknown) => {
+        const denied = (error as { code?: unknown } | null)?.code === 1;
+        toast.error(
+          denied
+            ? t(
+                "La ubicación está bloqueada. Permítela en los ajustes del sitio o busca tu ciudad.",
+              )
+            : t("No se pudo saber dónde estás. Prueba de nuevo o busca tu ciudad."),
+        );
+      })
+      .finally(() => setLocating(false));
+  }
+
+  return (
+    <Button className={BLOCK_BUTTON} disabled={locating} onClick={locate}>
+      <LocateFixed />
+      {locating ? t("Buscando dónde estás…") : t("Usar mi ubicación")}
+    </Button>
+  );
+}
 
 function CityPicker({
   onPick,
@@ -79,6 +118,7 @@ function CityPicker({
           {t("Cancelar")}
         </Button>
       </div>
+      <LocationButton onLocate={onPick} />
       {failed && (
         <p className="text-xs text-on-block">{t("No se pudo buscar. Prueba de nuevo.")}</p>
       )}
@@ -101,7 +141,7 @@ function CityPicker({
   );
 }
 
-/** Tiempo y temperatura de la ciudad elegida (por dispositivo). */
+/** Tiempo y temperatura de donde estás o de la ciudad elegida (por dispositivo). */
 export function WeatherWidget() {
   const { city, weather, status, hydrated, setCity } = useWeather();
   const [picking, setPicking] = useState(false);
@@ -111,13 +151,13 @@ export function WeatherWidget() {
   if (picking || !city) {
     if (!picking) {
       return (
-        <Button
-          className="self-start bg-on-block/12 text-on-block hover:bg-on-block/20"
-          onClick={() => setPicking(true)}
-        >
-          <MapPin />
-          {t("Añade tu ciudad para ver el tiempo")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <LocationButton onLocate={setCity} />
+          <Button className={BLOCK_BUTTON} onClick={() => setPicking(true)}>
+            <MapPin />
+            {t("Elegir ciudad")}
+          </Button>
+        </div>
       );
     }
     return (
@@ -157,8 +197,8 @@ export function WeatherWidget() {
           onClick={() => setPicking(true)}
           className="mt-0.5 flex cursor-pointer items-center gap-1 text-xs font-medium text-on-block hover:underline"
         >
-          <MapPin className="size-3" />
-          <span className="truncate">{city.name}</span>
+          {city.auto ? <LocateFixed className="size-3" /> : <MapPin className="size-3" />}
+          <span className="truncate">{city.auto ? t("Mi ubicación") : city.name}</span>
         </button>
       </div>
     </div>

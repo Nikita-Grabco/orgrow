@@ -3,6 +3,7 @@ import {
   ChevronDown,
   Eraser,
   ListPlus,
+  Pencil,
   Pin,
   PinOff,
   Plus,
@@ -13,9 +14,11 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { ListKindMenu } from "@/components/notes/list-kind-menu";
 import { Button } from "@/components/ui/button";
 import { LIST_KINDS } from "@/config/list-kinds";
+import { focusNewList } from "@/hooks/use-new-list";
 import {
   addItems,
   MAX_NOTE_LENGTH,
@@ -45,6 +48,12 @@ export function ChecklistCard({
   const { editNote, deleteNote, addNote, addTask, togglePinNote } = usePlanner();
   const [draft, setDraft] = useState("");
   const [title, setTitle] = useState<string | null>(null);
+  // Elemento que se está corrigiendo. `original` evita pisar otro si la lista cambia entretanto.
+  const [editing, setEditing] = useState<{
+    index: number;
+    original: string;
+    text: string;
+  } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const titleInput = useRef<HTMLInputElement>(null);
   // "Otra cosa" no dice de qué va, así que lo primero es ponerle nombre.
@@ -57,6 +66,7 @@ export function ChecklistCard({
     if (!isNew) return;
     if (nameFirst) titleInput.current?.select();
     else input.current?.focus();
+    focusNewList(null);
   }, [isNew, nameFirst]);
 
   const rows = list.items.map((item, index) => ({ ...item, index }));
@@ -90,6 +100,26 @@ export function ChecklistCard({
     });
   }
 
+  function saveEdit() {
+    if (!editing) return;
+    const { index, original } = editing;
+    const text = editing.text.trim();
+    // En blanco no se guarda: para quitarlo está la X, que pregunta antes.
+    if (text && text !== original && list.items[index]?.text === original) {
+      const items = list.items.map((item, i) => (i === index ? { ...item, text } : item));
+      if (!save({ ...list, items })) return;
+    }
+    setEditing(null);
+  }
+
+  function removeItem(index: number, text: string) {
+    confirmDelete({
+      title: t("¿Quitar de la lista?"),
+      description: text,
+      onConfirm: () => save({ ...list, items: list.items.filter((_, i) => i !== index) }),
+    });
+  }
+
   function changeKind(next: ListKind) {
     // Un nombre puesto por la persona se respeta; el de serie cambia con el tipo.
     const title = list.title === kind.title ? LIST_KINDS[next].title : list.title;
@@ -104,24 +134,87 @@ export function ChecklistCard({
 
   function clearDone() {
     const previous = note.content;
-    if (!save({ ...list, items: pending.map(({ text }) => ({ text, done: false })) })) return;
-    toast(t("Marcados quitados de la lista"), {
-      action: { label: t("Deshacer"), onClick: () => editNote(note.id, { content: previous }) },
-    });
-  }
-
-  function remove() {
-    deleteNote(note.id);
-    toast(t("Lista eliminada"), {
-      description: list.title,
-      action: {
-        label: t("Deshacer"),
-        onClick: () => addNote({ content: note.content, kind: note.kind }),
+    confirmDelete({
+      title: t("¿Quitar los marcados?"),
+      description: done.map(({ text }) => text).join(", "),
+      onConfirm: () => {
+        if (!save({ ...list, items: pending.map(({ text }) => ({ text, done: false })) })) return;
+        toast(t("Marcados quitados de la lista"), {
+          action: { label: t("Deshacer"), onClick: () => editNote(note.id, { content: previous }) },
+        });
       },
     });
   }
 
-  const row = ({ text, done: checked, index }: (typeof rows)[number]) => (
+  function remove() {
+    confirmDelete({
+      title: t("¿Eliminar esta lista?"),
+      description: list.title,
+      onConfirm: () => {
+        deleteNote(note.id);
+        toast(t("Lista eliminada"), {
+          description: list.title,
+          action: {
+            label: t("Deshacer"),
+            onClick: () => addNote({ content: note.content, kind: note.kind }),
+          },
+        });
+      },
+    });
+  }
+
+  const editRow = (index: number, draftText: string) => (
+    <li key={index}>
+      <form
+        className="flex min-h-11 items-center gap-1 py-0.5 pl-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          saveEdit();
+        }}
+      >
+        <input
+          autoFocus
+          value={draftText}
+          onChange={(event) => {
+            const text = event.target.value;
+            setEditing((current) => current && { ...current, text });
+          }}
+          onBlur={saveEdit}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setEditing(null);
+          }}
+          enterKeyHint="done"
+          autoComplete="off"
+          aria-label={t("Editar elemento")}
+          className="h-10 min-w-0 flex-1 rounded-xl bg-on-block/12 px-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-block"
+        />
+        <Button
+          type="submit"
+          variant="ghost"
+          size="icon-sm"
+          className={cn(ACTION, "shrink-0")}
+          aria-label={t("Guardar")}
+          // Sin esto, el campo perdería el foco y la fila cambiaría antes de llegar el clic.
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          <Check />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className={cn(ACTION, "shrink-0")}
+          aria-label={t("Cancelar")}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setEditing(null)}
+        >
+          <X />
+        </Button>
+      </form>
+    </li>
+  );
+
+  const itemRow = ({ text, done: checked, index }: (typeof rows)[number]) => (
     <li key={index} className="flex items-center rounded-2xl hover:bg-on-block/8">
       <button
         type="button"
@@ -152,13 +245,27 @@ export function ChecklistCard({
         variant="ghost"
         size="icon-sm"
         className={cn(ACTION, "shrink-0")}
+        aria-label={t("Editar {name}", { name: text })}
+        onClick={() => setEditing({ index, original: text, text })}
+      >
+        <Pencil />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className={cn(ACTION, "shrink-0")}
         aria-label={t("Quitar {name}", { name: text })}
-        onClick={() => save({ ...list, items: list.items.filter((_, i) => i !== index) })}
+        onClick={() => removeItem(index, text)}
       >
         <X />
       </Button>
     </li>
   );
+
+  const row = (item: (typeof rows)[number]) =>
+    editing?.index === item.index && editing.original === item.text
+      ? editRow(item.index, editing.text)
+      : itemRow(item);
 
   return (
     <article className={cn("min-w-0 rounded-4xl p-5 text-on-block sm:p-6", kind.block)}>

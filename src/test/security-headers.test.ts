@@ -17,6 +17,7 @@ describe("withSecurityHeaders", () => {
     expect(out.headers.get("x-content-type-options")).toBe("nosniff");
     expect(out.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
     expect(out.headers.get("permissions-policy")).toContain("camera=()");
+    expect(out.headers.get("permissions-policy")).toContain("geolocation=(self)");
     expect(out.headers.get("strict-transport-security")).toBe("max-age=31536000");
   });
 

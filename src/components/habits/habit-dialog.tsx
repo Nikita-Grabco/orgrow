@@ -7,6 +7,7 @@ import {
   type CategoryValue,
 } from "@/components/common/category-picker";
 import { Chip } from "@/components/common/chip";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -88,7 +89,6 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
     category: habit?.category ?? "salud",
     customCategory: habit?.customCategory,
   });
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   function changeKind(next: HabitKind) {
     if (next === kind) return;
@@ -291,9 +291,9 @@ function HabitForm({ mode, habit, onSubmit, onDelete }: HabitFormProps) {
             type="button"
             variant="ghost"
             className="text-priority-high hover:text-priority-high"
-            onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+            onClick={onDelete}
           >
-            {confirmDelete ? t("Confirmar: se borra también su progreso") : t("Eliminar")}
+            {t("Eliminar")}
           </Button>
         ) : (
           <span />
@@ -333,9 +333,15 @@ export function HabitDialog() {
 
   function handleDelete() {
     if (!editing) return;
-    deleteHabit(editing.id);
-    toast.success(t("Hábito eliminado"), { description: editing.name });
-    setHabitDialogOpen(false);
+    confirmDelete({
+      title: t("¿Eliminar este hábito?"),
+      description: t("{name}: se borra también todo su progreso.", { name: editing.name }),
+      onConfirm: () => {
+        deleteHabit(editing.id);
+        toast.success(t("Hábito eliminado"), { description: editing.name });
+        setHabitDialogOpen(false);
+      },
+    });
   }
 
   return (

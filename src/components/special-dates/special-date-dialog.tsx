@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Chip } from "@/components/common/chip";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -223,9 +224,15 @@ export function SpecialDateDialog() {
 
   function handleDelete() {
     if (!editing) return;
-    deleteSpecialDate(editing.id);
-    toast.success(t("Fecha eliminada"), { description: editing.title });
-    setSpecialDateDialogOpen(false);
+    confirmDelete({
+      title: t("¿Eliminar esta fecha?"),
+      description: editing.title,
+      onConfirm: () => {
+        deleteSpecialDate(editing.id);
+        toast.success(t("Fecha eliminada"), { description: editing.title });
+        setSpecialDateDialogOpen(false);
+      },
+    });
   }
 
   return (
